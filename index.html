@@ -572,7 +572,7 @@ function fromText(src,base){
     t.clips.push(c);
   });
   if(!hadStart){t.setup.pos={...ATTPOS,...(SYS[t.system]||SYS['6-0'])};t.setup.ball=t.setup.ball||'MB'}
-  if(!t.name)t.name=(base&&base.name)||'Ny taktik';
+  if(!t.name)t.name=(base&&base.name)||'Ny kombination';
   for(const c of t.clips){if(!t.setup.pos[c.p])errs.push(`${c.p} används men står inte i start`);if((c.on&&!t.setup.pos[c.on])||(c.t==='pass'&&!t.setup.pos[c.to]))errs.push(`${c.on||c.to} används men står inte i start`)}
   t.markers.sort((a,b)=>a.t-b.t);
   if(!t.markers.length)t.markers.push({t:0,note:''});
@@ -623,11 +623,11 @@ function home(){
   const q=HS.q.toLowerCase();
   const shown=list.filter(t=>(!HS.tag||(t.tags||[]).includes(HS.tag))&&(!q||(t.name+' '+(t.call||'')+' '+(t.desc||'')).toLowerCase().includes(q)));
   root.innerHTML=header()+`<main class="g"><div class="wrap">
-  <div class="homehead"><div><h1>Våra taktiker</h1><p class="muted" style="margin:6px 0 0">Välj en taktik, välj din position och följ ditt jobb steg för steg.</p></div>${ROLE==='admin'?'<button class="btn pri" id="new">+ Ny taktik</button>':''}</div>
+  <div class="homehead"><div><h1>Våra kombinationer</h1><p class="muted" style="margin:6px 0 0">Välj en kombination, välj din position och följ ditt jobb steg för steg.</p></div>${ROLE==='admin'?'<button class="btn pri" id="new">+ Ny kombination</button>':''}</div>
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
   <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
-  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${Math.max(1,t.markers.length)} steg · ${fmt(tLen(t))} s</div></div></a>`).join('')||`<div class="empty">Inga taktiker här än${ROLE==='admin'?' – skapa en med “+ Ny taktik”.':'.'}</div>`}</div>
+  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${Math.max(1,t.markers.length)} steg · ${fmt(tLen(t))} s</div></div></a>`).join('')||`<div class="empty">Inga kombinationer här än${ROLE==='admin'?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
   ${ROLE==='admin'?settingsHTML():''}
   </div></main>`;
   bindHeader();
@@ -639,13 +639,13 @@ function home(){
 function blankTactic(name,type,sys,call=''){return{v:2,id:newTid(),name,call,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:'MB'},markers:[{t:0,note:''}],clips:[]}}
 function newForm(){
   const sysOpts=Object.keys(SYS).map(s=>`<option>${s}</option>`).join('');
-  $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny taktik</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss MB–HB"><label class="f" for="ncs">Call-sign (internt smeknamn, valfritt)</label><input type="text" id="ncs" placeholder="T.ex. Röd" maxlength="40">
+  $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny kombination</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss MB–HB"><label class="f" for="ncs">Call-sign (internt smeknamn, valfritt)</label><input type="text" id="ncs" placeholder="T.ex. Röd" maxlength="40">
   <div class="row2"><div><label class="f" for="nt">Typ</label><select id="nt"><option value="off">Anfall</option><option value="def">Försvar</option></select></div><div><label class="f" for="nsys">Försvarssystem (startuppställning)</label><select id="nsys">${sysOpts}</select></div></div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">I editorn kan du beskriva rörelsen i text och låta AI:n bygga den.</p>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="nok">Skapa och öppna editorn</button><button class="btn" id="nno">Avbryt</button></div><div class="status" id="nst"></div></div>`;
   $('#nt').value=HS.tab;$('#nn').focus();
   $('#nno').onclick=()=>$('#newf').innerHTML='';
-  $('#nok').onclick=()=>{const name=$('#nn').value.trim()||'Ny taktik';openEditor(blankTactic(name,$('#nt').value,$('#nsys').value,$('#ncs').value.trim()),true)};
+  $('#nok').onclick=()=>{const name=$('#nn').value.trim()||'Ny kombination';openEditor(blankTactic(name,$('#nt').value,$('#nsys').value,$('#ncs').value.trim()),true)};
 }
 function settingsHTML(){
   const bk=ls.get('kv-backup');
@@ -664,7 +664,7 @@ function bindSettings(){
   $('#pins').onclick=async()=>{const v=$('#vp').value.trim(),a=$('#ap').value.trim();if(v.length<4||a.length<4||v===a){st.textContent='Koderna måste vara minst 4 tecken och olika.';return}
     st.textContent='Sparar…';try{await rpc('set_pins',{pin:PIN,new_view:v,new_admin:a});PIN=a;ss.set('kv-pin',a);st.textContent='Koderna är bytta. Berätta de nya för laget.';$('#vp').value='';$('#ap').value=''}catch(e){st.textContent=errMsg(e)}};
   $('#imp').onclick=async()=>{let list;try{const d=JSON.parse($('#json').value);list=Array.isArray(d)?d:d.tactics;if(!Array.isArray(list)||list.some(t=>!t||!t.id||!t.setup||!(Array.isArray(t.steps)||Array.isArray(t.clips))))throw 0}catch(e){st.textContent='Ogiltig JSON – inget ändrades.';return}
-    st.textContent='Sparar '+list.length+' taktiker…';let ok=0,err='';for(const t of list){const r=await saveTactic(t);if(r.ok)ok++;else err=r.msg}
+    st.textContent='Sparar '+list.length+' kombinationer…';let ok=0,err='';for(const t of list){const r=await saveTactic(t);if(r.ok)ok++;else err=r.msg}
     st.textContent=ok+' av '+list.length+' sparade.'+(err?' '+err:'');};
   const rb=$('#rest');if(rb)rb.onclick=()=>{try{const b=JSON.parse(ls.get('kv-backup'));$('#json').value=JSON.stringify({tactics:b.data.tactics});st.textContent='Lokal kopia från '+new Date(b.at).toLocaleString('sv-SE')+' inläst i rutan. Tryck “Importera och spara”.'}catch(e){st.textContent='Kunde inte läsa lokal kopia.'}};
 }
@@ -682,7 +682,7 @@ function openView(t0,preview,side,keepTm){
   VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla taktiker</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
+  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
     <div class="courtwrap">${visTog()}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
@@ -731,7 +731,7 @@ function drawView(){
   if(VW.lastK!==k){
     VW.lastK=k;
     $('#sn').textContent=`Steg ${k+1}/${N}`;
-    $('#note').textContent=steps[k].note||(t.clips.length?'—':'Taktiken har inga rörelser än.');
+    $('#note').textContent=steps[k].note||(t.clips.length?'—':'Kombinationen har inga rörelser än.');
     root.querySelectorAll('#tl li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
   }
   updCtrl();
@@ -805,7 +805,7 @@ function renderEditor(){
   const t=ED.t;
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
-  <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny taktik':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera taktik</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
+  <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny kombination':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera kombination</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="status" id="svst"></div>
   <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”MB studsar höger, passar HB i fart, LS spärrar H2 och HB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
   <div class="aist" id="aist">AI:n (Claude) bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
@@ -949,12 +949,12 @@ function snapT(v,alt,self,dur){
 function drawSide(){
   const el=$('#side');
   if(ED.prop){const P=ED.prop;el.innerHTML=`<div class="panel prop"><h3>AI-förslag</h3><p style="margin:6px 0">${esc(P.summary||'')}</p>
-    ${P.asNew?'<p class="muted" style="font-size:14px">Blir en ny taktik – originalet ändras inte.</p>':''}
+    ${P.asNew?'<p class="muted" style="font-size:14px">Blir en ny kombination – originalet ändras inte.</p>':''}
     <p class="muted" style="font-size:14px;margin:6px 0">${P.newIds.size} nya eller ändrade klipp (gröna) · ${P.gone.length} borttagna (överstrukna).</p>
     ${P.errs.length?`<div class="warnbox">${P.errs.length} rad(er) i svaret kunde inte läsas och hoppades över:<ul>${P.errs.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="pkeep">✓ Behåll</button><button class="btn" id="pundo">✕ Ångra</button></div>
     <p class="help" style="margin-top:10px">Du kan justera allt efteråt, och ⌘Z tar bort förslaget igen.</p></div>`;return}
-  const tabs=[['clip','Klipp'],['text','Text'],['meta','Om taktiken'],['setup','Uppställning']];
+  const tabs=[['clip','Klipp'],['text','Text'],['meta','Om kombinationen'],['setup','Uppställning']];
   el.innerHTML=`<div class="ptabs">${tabs.map(([v,l])=>`<button data-ptab="${v}" aria-selected="${ED.tab===v}">${l}</button>`).join('')}</div>`+
     (ED.tab==='clip'?clipPanel():ED.tab==='text'?textPanel():ED.tab==='meta'?metaPanel():setupPanel());
 }
@@ -986,7 +986,7 @@ function clipPanel(){
   ${warns.length?`<div class="warnbox">Att titta på:<ul>${warns.map(([id,w])=>{const c=t.clips.find(x=>x.id===id);return`<li>${esc(c?c.p+' '+VERB[c.t]+' @'+fmt(c.s)+': ':'')}${esc(w)}</li>`}).join('')}</ul></div>`:''}</div>`;
 }
 function textPanel(){
-  return `<div class="panel"><h3>Text</h3><p class="help" style="margin:0 0 8px">Hela taktiken som text. Ändra och tryck <b>Använd texten</b>.</p>
+  return `<div class="panel"><h3>Text</h3><p class="help" style="margin:0 0 8px">Hela kombinationen som text. Ändra och tryck <b>Använd texten</b>.</p>
   <textarea id="src" class="mono" spellcheck="false" style="min-height:400px;white-space:pre;overflow-x:auto">${esc(ED.src??toText(ED.t))}</textarea>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm pri" id="srcok">Använd texten</button><button class="btn sm" id="srcreset">Återställ</button></div>
   <div id="srcerr"></div>
@@ -1081,7 +1081,7 @@ function startProp(nt,summary,mode,errs){
 function keepProp(){
   const P=ED.prop;if(!P)return;stopEd();
   snapHist();ED.t=P.t;ED.prop=null;
-  if(P.asNew){ED.isNew=true;ED.msg='Inlagt som ny taktik – spara för att behålla den. ⌘Z ångrar.'}else ED.msg='Förslaget är inlagt. ⌘Z ångrar.';
+  if(P.asNew){ED.isNew=true;ED.msg='Inlagt som ny kombination – spara för att behålla den. ⌘Z ångrar.'}else ED.msg='Förslaget är inlagt. ⌘Z ångrar.';
   ED.ok=true;renderEditor();
 }
 function discardProp(){stopEd();ED.prop=null;ED.time=0;ED.msg='Förslaget togs bort – inget ändrades.';ED.ok=true;refresh()}
@@ -1111,7 +1111,7 @@ function bindEditor(){
   svg.addEventListener('dblclick',e=>{const h=e.target.closest('[data-h="via"]'),c=selClip();if(h&&c&&c.via)mut(()=>delete c.via,c.p+' springer rakt igen.')});
   $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const v=b.dataset.tool;if(v==='place'||v==='ball')ED.setupBall=v==='ball';else{ED.tool=v;if(v==='pass'||v==='shot')ED.selP=null}ED.msg='';refresh()};
   root.querySelectorAll('[data-n]').forEach(inp=>{
-    inp.onchange=()=>{if(ED.prop)return;const k=inp.dataset.n,v=inp.value.trim();if(k==='name'&&!v){inp.value=ED.t.name;emsg('Taktiken måste ha ett klassiskt namn.');return}if((ED.t[k]||'')===v)return;mut(()=>ED.t[k]=v,k==='name'?'Namnet ändrat till ”'+v+'”.':(v?'Call-sign: ”'+v+'”.':'Call-sign borttaget.'))};
+    inp.onchange=()=>{if(ED.prop)return;const k=inp.dataset.n,v=inp.value.trim();if(k==='name'&&!v){inp.value=ED.t.name;emsg('Kombinationen måste ha ett klassiskt namn.');return}if((ED.t[k]||'')===v)return;mut(()=>ED.t[k]=v,k==='name'?'Namnet ändrat till ”'+v+'”.':(v?'Call-sign: ”'+v+'”.':'Call-sign borttaget.'))};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}if(e.key==='Escape'){inp.value=k0(inp);inp.blur()}};
   });
   const side=$('#side');
@@ -1189,7 +1189,7 @@ root.addEventListener('click',async e=>{
   if(id==='prev'){stopEd();openView(clone(curT()),true);return}
   if(id==='save'){
     if(ED.prop){$('#svst').textContent='Behåll eller ångra AI-förslaget först.';return}
-    const t=ED.t;if(!t.name.trim()){$('#svst').textContent='Taktiken behöver ett namn.';return}
+    const t=ED.t;if(!t.name.trim()){$('#svst').textContent='Kombinationen behöver ett namn.';return}
     $('#svst').textContent='Sparar…';const r=await saveTactic(clone(t));$('#svst').textContent=r.msg;
     if(r.ok){stopEd();ED=null;if(location.hash==='#t-'+t.id)route();else location.hash='t-'+t.id}
     return;
