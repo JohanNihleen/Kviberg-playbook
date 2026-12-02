@@ -208,7 +208,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .nogrid .vgrid,.nozone .vzone,.noatt .sd-A,.nodef .sd-D,.nodef .sd-ball{display:none}
 .courtwrap{background:#3383b4!important}
 .vis{flex-wrap:wrap}
-.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#fff;fill-opacity:.5;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#2373a3;fill-opacity:1;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .vis{display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end}
 .vis button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px;cursor:pointer;min-height:32px;color:var(--muted)}
 .vis button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
@@ -395,7 +395,7 @@ function courtSVG(){
   let lab='';
   for(let i=0;i<20;i++)lab+=`<text x="${i+.5}" y="15.85" class="lb">${COLS[i]}</text>`;
   for(let r=1;r<=15;r++)lab+=`<text x="-.7" y="${r-.5}" class="lb">${r}</text>`;
-  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:#fff;fill-opacity:.8;text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#fff;fill-opacity:.5;text-anchor:middle;dominant-baseline:central;pointer-events:none}</style>
+  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:#fff;fill-opacity:.8;text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#2373a3;fill-opacity:1;text-anchor:middle;dominant-baseline:central;pointer-events:none}</style>
 <rect x="-1.4" y="-1.5" width="22" height="17.9" fill="#3383b4"/><rect x="0" y="0" width="20" height="15" fill="url(#floor)"/>
 <g class="vgrid"><path d="${gl}" stroke="#fff" stroke-opacity=".16" stroke-width=".035"/>
 <path d="M5 0V15M10 0V15M15 0V15M0 5H20M0 10H20" stroke="#fff" stroke-opacity=".2" stroke-width=".05"/></g>
