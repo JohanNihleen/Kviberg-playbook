@@ -758,7 +758,7 @@ function homeKinds(t,sim){
   return{shot,k};
 }
 /* lägger automatiskt in ett hemgångssteg efter skottet (bara i visningen, sparas inte) */
-const HOME_TO={VK:'G13',HK:'N13',VB:'E14',MB:'K15',HB:'P14',LS:'H15'};
+const HOME_TO={VK:'E15',HK:'P15',VB:'G15',MB:'J15',HB:'N15'};
 function withHome(t0){
   const H=homeKinds(t0,prep(t0));if(!H)return t0;
   const t=clone(t0),ts=H.shot.s+.4,T0=ts+.25;
@@ -766,11 +766,9 @@ function withHome(t0){
   const add=(p,to,s,d)=>{s=Math.max(s,endOf(p)+.05);t.clips.push({id:nid(),p,t:'run',to,s:r2(s),d:r2(d),gen:true})};
   for(const id in H.k){
     const kind=H.k[id];
-    if(kind==='bal')add(id,'J15',ts-.3,1.7);
-    else if(kind==='kant')add(id,HOME_TO[id],T0,1.6);
+    if(kind==='bal'||kind==='kant')add(id,HOME_TO[id],H.shot.s-1,kind==='kant'?2.4:2);
   }
-  const who=Object.keys(H.k).filter(id=>H.k[id]==='kant'||H.k[id]==='bal');if(!who.length)return t0;
-  t.markers=[...t.markers,{t:r2(ts+.1),note:`Hemgång: ${who.join(', ')} springer hem direkt när skottet går – via mitten först, sedan ut.`,gen:true}];
+    if(!t.clips.some(c=>c.gen))return t0;
   return t;
 }
 function homeTasks(t,sim){
