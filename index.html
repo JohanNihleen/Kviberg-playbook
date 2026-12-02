@@ -752,9 +752,10 @@ function homeKinds(t,sim){
   if(t.type!=='off')return null;
   const shot=[...t.clips].filter(c=>c.t==='shot'&&!c.gen&&sim.home[c.p]).sort((a,b)=>b.s-a.s)[0];if(!shot)return null;
   const sh=shot.p,ids=ourIds(t),k={};
-  const backs=['VB','MB','HB'].filter(id=>ids.includes(id)&&id!==sh);
+  const stay={VK:'HK',HK:'VK',VB:'HB',HB:'VB'}[sh];
+  const backs=['VB','MB','HB'].filter(id=>ids.includes(id)&&id!==sh&&id!==stay);
   let bal=null,by=-1;for(const id of backs){const y=pos(sim,id,shot.s)[1];if(y>by){by=y;bal=id}}
-  for(const id of ids)k[id]=id===sh?'shooter':id==='LS'?'ls':(id==='VK'||id==='HK')?'kant':id===bal?'bal':'back';
+  for(const id of ids)k[id]=id===sh?'shooter':id===stay?'stay':id==='LS'?'ls':(id==='VK'||id==='HK')?'kant':id===bal?'bal':'back';
   return{shot,k};
 }
 /* lägger automatiskt in ett hemgångssteg efter skottet (bara i visningen, sparas inte) */
@@ -776,6 +777,7 @@ function homeTasks(t,sim){
   const out={};
   for(const id in H.k){const kind=H.k[id];
     if(kind==='shooter')out[id]='Du sköt: stör målvaktens utkast och jaga returen (om det inte blev mål) – spring sedan hem via mitten.';
+    else if(kind==='stay')out[id]=`Stanna kvar när ${H.shot.p} avslutar – du är inte den som ska springa hem först.`;
     else if(kind==='ls')out[id]='Stör målvaktens utkast och jaga returen – spring sedan hem via mitten.';
     else if(kind==='kant')out[id]='Hemgång direkt: spring raka vägen hem mot egen 6-meterslinje. Centrera först, sprid sedan ut mot kanten – tvinga dem att sakta ner.';
     else if(kind==='bal')out[id]='Balansspelare: vänd hem så fort skottet går – du är första hindret i mitten.';
