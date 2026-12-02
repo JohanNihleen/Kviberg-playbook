@@ -740,7 +740,7 @@ function stepLines(t,steps,k,role){
   const st=steps[k],out=[];
   for(const c of clipsOfStep(t,steps,k)){
     if(c.gen)continue;
-    const off=c.s-st.t0,tt=off>.05?` (+${fmt(off)} s)`:'';
+    const tt='';
     if(role){if(c.p===role)out.push(phrase(c)+tt);else if(c.t==='pass'&&c.to===role)out.push(`Ta emot från ${c.p}`+tt)}
     else if(isOurs(t,c.p))out.push(`${c.p}: ${lc(phrase(c))}`);
   }
