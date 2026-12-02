@@ -166,7 +166,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .tlnames>.dv,.tltracks>.dv{height:26px;font-size:12px;font-weight:700;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
 .sw{width:11px;height:11px;display:inline-block}
 .sw.o{background:#c8102e;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.sw.t{background:#5d7385;border-radius:50%}
+.sw.t{background:#1d2d3b;border-radius:50%}
 .tlsc{overflow-x:auto}
 .tltracks{position:relative;min-width:100%}
 .ruler{height:30px;position:relative;border-bottom:1.5px solid var(--line);background:var(--panel);cursor:ew-resize}
@@ -185,7 +185,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .clip.new{box-shadow:0 0 0 3px #1d9a4e}
 .clip.gone{opacity:.6;background:transparent!important;color:var(--ink);border:1.5px dashed var(--redt);text-decoration:line-through;pointer-events:none;z-index:1}
 .k-run{background:#c8102e}.k-dribble{background:#7d0619}.k-feint{background:#e0602a}.k-screen{background:#111}.k-mark{background:#6d1a28}
-.clip.th{background:#5d7385}.clip.th.k-mark{background:#3e5262}.clip.th.k-dribble{background:#2c4152}
+.clip.th{background:#1d2d3b}.clip.th.k-mark{background:#3e5262}.clip.th.k-dribble{background:#2c4152}
 .k-pass,.k-shot,.clip.th.k-pass,.clip.th.k-shot{background:#ffd21f;color:#3a2a00}
 .ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--red);pointer-events:none;z-index:5}
 .ph:before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--red)}
@@ -205,8 +205,10 @@ details.set summary{cursor:pointer;font-weight:700}
 .ecall{font:700 20px/1.2 "Barlow Condensed",sans-serif!important;color:var(--redt)}
 .ename:hover,.ecall:hover{border-color:var(--line)!important}
 .ename:focus,.ecall:focus{border-style:solid!important;border-color:var(--ink)!important;outline:none}
-.nogrid .vgrid,.nozone .vzone{display:none}
-.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#1f3fbf;fill-opacity:.45;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nogrid .vgrid,.nozone .vzone,.noatt .sd-A,.nodef .sd-D,.nodef .sd-ball{display:none}
+.courtwrap{background:#3383b4!important}
+.vis{flex-wrap:wrap}
+.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#fff;fill-opacity:.5;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .vis{display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end}
 .vis button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px;cursor:pointer;min-height:32px;color:var(--muted)}
 .vis button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
@@ -229,10 +231,10 @@ async function rpc(fn,args){
   return j;
 }
 const root=document.getElementById('root');
-const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0'};
+const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0',att:ls0('kv-att')!=='0',def:ls0('kv-def')!=='0'};
 function ls0(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
-const visTog=()=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button></div>`;
+function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);c.toggle('noatt',!VIS.att);c.toggle('nodef',!VIS.def);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
+const visTog=()=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar + boll</button></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis()});
 applyVis();
 const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
@@ -381,11 +383,11 @@ const clipsOfStep=(t,steps,k)=>t.clips.filter(c=>stepIdx(steps,c.s)===k).sort((a
 /* ---------- SVG ---------- */
 const VB='-1.4 -1.5 22 17.9';
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="floor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efc48c"/><stop offset="1" stop-color="#e2a966"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b97c9"/><stop offset="1" stop-color="#3690c2"/></linearGradient>
 <pattern id="planks" width="1.6" height="20" patternUnits="userSpaceOnUse"><rect width="1.6" height="20" fill="none"/><path d="M1.6 0V20" stroke="#a8682a" stroke-opacity=".12" stroke-width=".04"/></pattern>
 <pattern id="net" width=".3" height=".3" patternUnits="userSpaceOnUse"><path d="M0 0H.3M0 0V.3" stroke="#fff" stroke-width=".03"/></pattern>
 <marker id="ar-o" viewBox="0 0 10 10" refX="7" refY="5" markerWidth=".7" markerHeight=".7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d0619"/></marker>
-<marker id="ar-t" viewBox="0 0 10 10" refX="7" refY="5" markerWidth=".7" markerHeight=".7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c4152"/></marker>
+<marker id="ar-t" viewBox="0 0 10 10" refX="7" refY="5" markerWidth=".7" markerHeight=".7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f1e2b"/></marker>
 <marker id="ar-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth=".75" markerHeight=".75" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
 </defs></svg>`);
 function courtSVG(){
@@ -393,13 +395,13 @@ function courtSVG(){
   let lab='';
   for(let i=0;i<20;i++)lab+=`<text x="${i+.5}" y="15.85" class="lb">${COLS[i]}</text>`;
   for(let r=1;r<=15;r++)lab+=`<text x="-.7" y="${r-.5}" class="lb">${r}</text>`;
-  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#1f3fbf;fill-opacity:.45;text-anchor:middle;dominant-baseline:central;pointer-events:none}</style>
-<rect x="0" y="0" width="20" height="15" fill="url(#floor)"/><rect x="0" y="0" width="20" height="15" fill="url(#planks)"/>
-<g class="vgrid"><path d="${gl}" stroke="#6b3d12" stroke-opacity=".17" stroke-width=".035"/>
-<path d="M5 0V15M10 0V15M15 0V15M0 5H20M0 10H20" stroke="#6b3d12" stroke-opacity=".14" stroke-width=".05"/></g>
-<g class="vzone"><path d="M7.8 5.96L6.1 15M12.2 5.96L13.9 15M3.9 3.86L0 8.9M16.1 3.86L20 8.9" stroke="#1f3fbf" stroke-opacity=".7" stroke-width=".09"/>
+  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:#fff;fill-opacity:.8;text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#fff;fill-opacity:.5;text-anchor:middle;dominant-baseline:central;pointer-events:none}</style>
+<rect x="-1.4" y="-1.5" width="22" height="17.9" fill="#3383b4"/><rect x="0" y="0" width="20" height="15" fill="url(#floor)"/>
+<g class="vgrid"><path d="${gl}" stroke="#fff" stroke-opacity=".16" stroke-width=".035"/>
+<path d="M5 0V15M10 0V15M15 0V15M0 5H20M0 10H20" stroke="#fff" stroke-opacity=".2" stroke-width=".05"/></g>
+<g class="vzone"><path d="M7.8 5.96L6.1 15M12.2 5.96L13.9 15M3.9 3.86L0 8.9M16.1 3.86L20 8.9" stroke="#0b2c48" stroke-opacity=".6" stroke-width=".09"/>
 ${[[1.6,3.4,1],[4.8,6.9,2],[10,7.7,3],[15.2,6.9,2],[18.4,3.4,1]].map(([x,y,z])=>`<text x="${x}" y="${y}" class="zn">${z}</text>`).join('')}</g>
-<path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#c9783a" fill-opacity=".5" stroke="#fff" stroke-width=".1"/>
+<path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#da9a48" stroke="#fff" stroke-width=".1"/>
 <path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".1" stroke-dasharray=".45 .35"/>
 <path d="M9.5 7H10.5M9.92 4H10.08" stroke="#fff" stroke-width=".1"/>
 <path d="M0 15V0H20V15" fill="none" stroke="#fff" stroke-width=".12"/>
@@ -414,7 +416,7 @@ function pieceSVG(t,id,p,o={}){
   if(o.hi)s+=`<circle cx="${x}" cy="${y}" r="1.05" fill="#ffd21f" fill-opacity=".55" stroke="#111" stroke-width=".06"/>`;
   if(o.sel)s+=`<circle cx="${x}" cy="${y}" r="1" fill="none" stroke="#111" stroke-width=".12" stroke-dasharray=".25 .15"/>`;
   if(ours)s+=`<g${op}><path d="M${x} ${y-.8}L${x-.74} ${y+.52}L${x+.74} ${y+.52}Z" fill="#c8102e" stroke="#111" stroke-width=".12" stroke-linejoin="round"/><text x="${x}" y="${y+.17}" class="pl" fill="#fff" style="font-size:.42px">${esc(id)}</text></g>`;
-  else s+=`<g${op}><circle cx="${x}" cy="${y}" r=".58" fill="#5d7385" stroke="#22323f" stroke-width=".09"/><text x="${x}" y="${y+.02}" class="pl" fill="#fff">${esc(id)}</text></g>`;
+  else s+=`<g${op}><circle cx="${x}" cy="${y}" r=".58" fill="#1d2d3b" stroke="#fff" stroke-width=".07"/><text x="${x}" y="${y+.02}" class="pl" fill="#fff">${esc(id)}</text></g>`;
   return s;
 }
 const f=p=>p[0].toFixed(2)+' '+p[1].toFixed(2);
@@ -432,7 +434,7 @@ function clipPts(sim,c,n=24){
 }
 function clipArrow(sim,c,o={}){
   const t=sim.t;if(!sim.home[c.p])return'';
-  const ours=isOurs(t,c.p),col=ours?'#7d0619':'#2c4152',mk=ours?'ar-o':'ar-t',op=o.dim?' opacity=".22"':'',k=o.sel?1.7:1;
+  const ours=isOurs(t,c.p),col=ours?'#7d0619':'#0f1e2b',mk=ours?'ar-o':'ar-t',op=o.dim?' opacity=".22"':'',k=o.sel?1.7:1;
   if(c.t==='pass'||c.t==='shot'){
     if(!sim.bt.includes(c))return'';
     const fl=c.t==='pass'?(c.fly||.4):.35,A=withOff(pos(sim,c.p,c.s)),B=c.t==='pass'?withOff(pos(sim,c.to,c.s+fl)):[10.6,-.2];
@@ -451,19 +453,19 @@ function clipArrow(sim,c,o={}){
 }
 function sceneSVG(sim,tm,o={}){
   const t=sim.t;let s='';
-  for(const c of (o.clips||[]))s+=clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id});
+  for(const c of (o.clips||[]))s+=`<g class="sd-${sideOf(c.p)}${c.t==='pass'||c.t==='shot'?' sd-ball':''}">`+clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id})+'</g>';
   const ids=Object.keys(sim.home);ids.sort((a,b)=>(a===o.role)-(b===o.role));
-  for(const id of ids)s+=pieceSVG(t,id,pos(sim,id,tm),{dim:o.role&&id!==o.role,hi:o.role===id,sel:o.sel===id});
+  for(const id of ids)s+=`<g class="sd-${sideOf(id)}">`+pieceSVG(t,id,pos(sim,id,tm),{dim:o.role&&id!==o.role,hi:o.role===id,sel:o.sel===id})+'</g>';
   const b=ball(sim,tm);
-  if(b&&b.xy)s+=`<circle cx="${b.xy[0].toFixed(3)}" cy="${b.xy[1].toFixed(3)}" r="${(.27*b.s).toFixed(3)}" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`;
+  if(b&&b.xy)s+=`<circle class="sd-ball" cx="${b.xy[0].toFixed(3)}" cy="${b.xy[1].toFixed(3)}" r="${(.27*b.s).toFixed(3)}" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`;
   if(b&&b.goal!=null&&b.goal<1.6)s+=`<rect x="8.5" y="-.95" width="3" height=".95" fill="#ffd21f" opacity="${(.45+.35*Math.sin(b.goal*20)).toFixed(2)}"/>`;
   return s;
 }
 function miniSVG(t){
   const sim=prep(t);let pts=[],s='';
   for(let i=0;i<=60;i++){const b=ball(sim,sim.T*i/60);if(b&&b.xy)pts.push(b.xy)}
-  for(const id in sim.home){const [x,y]=sim.home[id];s+=isOurs(t,id)?`<path d="M${x} ${y-.75}L${x-.7} ${y+.5}L${x+.7} ${y+.5}Z" fill="#c8102e" stroke="#111" stroke-width=".14" stroke-linejoin="round"/>`:`<circle cx="${x}" cy="${y}" r=".55" fill="#5d7385"/>`}
-  return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true"><rect width="20" height="15" fill="url(#floor)"/><path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#c9783a" fill-opacity=".5" stroke="#fff" stroke-width=".18"/><path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".16" stroke-dasharray=".6 .45"/><rect x="8.5" y="-.9" width="3" height=".9" fill="#fff" fill-opacity=".6"/>${s}${pts.length>1?`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="#111" stroke-width=".22" stroke-linejoin="round"/>`:''}${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r=".45" fill="#ffd21f" stroke="#111" stroke-width=".12"/>`:''}</svg>`;
+  for(const id in sim.home){const [x,y]=sim.home[id];s+=isOurs(t,id)?`<path d="M${x} ${y-.75}L${x-.7} ${y+.5}L${x+.7} ${y+.5}Z" fill="#c8102e" stroke="#111" stroke-width=".14" stroke-linejoin="round"/>`:`<circle cx="${x}" cy="${y}" r=".55" fill="#1d2d3b"/>`}
+  return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true"><rect width="20" height="15" fill="url(#floor)"/><path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#da9a48" stroke="#fff" stroke-width=".18"/><path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".16" stroke-dasharray=".6 .45"/><rect x="8.5" y="-.9" width="3" height=".9" fill="#fff" fill-opacity=".6"/>${s}${pts.length>1?`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="#111" stroke-width=".22" stroke-linejoin="round"/>`:''}${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r=".45" fill="#ffd21f" stroke="#111" stroke-width=".12"/>`:''}</svg>`;
 }
 
 /* ---------- text ---------- */
