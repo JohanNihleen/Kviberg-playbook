@@ -618,6 +618,8 @@ function bindSettings(){
 }
 
 /* ---------- viewer ---------- */
+const SPEEDS=[.1,.25,.5,1,2];
+const spLab=v=>v===.1?'🐢 0,1×':v===.25?'🐢 0,25×':String(v).replace('.',',')+'×';
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null}
 function openView(t,preview){
   stopEd();
@@ -631,7 +633,7 @@ function openView(t,preview){
     <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
-    <div class="sp">${[.5,1,2].map(v=>`<button data-sp="${v}" aria-pressed="${v===1}">${String(v).replace('.',',')}×</button>`).join('')}</div></div>
+    <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
     <div class="note" id="note"></div>
   </div>
   <aside class="side"><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div>
@@ -705,7 +707,7 @@ const PAD=14;
 function stopEd(){if(ED&&ED.raf)cancelAnimationFrame(ED.raf);if(ED)ED.playing=false}
 function openEditor(t,isNew){
   stopView();
-  ED={t:norm(t),isNew,orig:isNew?null:t.id,time:0,selP:null,selC:null,selM:null,tool:'run',tab:'clip',pxs:110,hideTh:false,hist:[],fut:[],prop:null,playing:false,raf:0,aiBusy:false,src:null,setupBall:false,msg:'',ok:false,sim:null};
+  ED={t:norm(t),isNew,orig:isNew?null:t.id,time:0,selP:null,selC:null,selM:null,tool:'run',tab:'clip',speed:1,pxs:110,hideTh:false,hist:[],fut:[],prop:null,playing:false,raf:0,aiBusy:false,src:null,setupBall:false,msg:'',ok:false,sim:null};
   renderEditor();
 }
 const curT=()=>ED.prop?ED.prop.t:ED.t;
@@ -836,7 +838,7 @@ function drawTL(){
   const lane=id=>{let h='';for(const c of t.clips.filter(c=>c.p===id))h+=clipHTML(c,sim,X,pxs,'');if(ED.prop)for(const c of ED.prop.gone.filter(c=>c.p===id))h+=clipHTML(c,sim,X,pxs,'gone');return `<div class="lane${ED.selP===id?' sel':''}" data-lane="${id}">${h}</div>`};
   const nm=id=>`<div data-pn="${id}" class="${ED.selP===id?'sel':''}"><span class="sw ${isOurs(t,id)?'o':'t'}"></span>${id}</div>`;
   const sc=$('#tlsc'),sl=sc?sc.scrollLeft:0;
-  $('#tlw').innerHTML=`<div class="tlbar"><button class="pb" id="tplay" aria-label="Spela">${ED.playing?'❚❚':'▶'}</button><span class="tm" id="ttime" style="min-width:52px">${fmt(ED.time)} s</span>
+  $('#tlw').innerHTML=`<div class="tlbar"><button class="pb" id="tplay" aria-label="Spela">${ED.playing?'❚❚':'▶'}</button><span class="tm" id="ttime" style="min-width:52px">${fmt(ED.time)} s</span><select id="tspeed" aria-label="Uppspelningsfart" style="width:auto;padding:4px 8px;font-size:14px">${SPEEDS.map(v=>`<option value="${v}" ${v===ED.speed?'selected':''}>${spLab(v)}</option>`).join('')}</select>
    <button class="btn sm" id="addmk" ${ED.prop?'disabled':''}>+ Stegmarkör vid ${fmt(ED.time)} s</button>
    <button class="btn sm" id="tundo" ${ED.prop||!ED.hist.length?'disabled':''} title="⌘Z">↶ Ångra</button><button class="btn sm" id="tredo" ${ED.prop||!ED.fut.length?'disabled':''} title="⇧⌘Z">↷ Gör om</button>
    <span class="muted" style="margin-left:auto">Dra klipp = flytta · kanten = längd · Alt = utan magnet · Delete = ta bort · mellanslag = spela</span></div>
@@ -855,7 +857,7 @@ function edPlay(){
 function edTick(ts){
   if(!ED||!ED.playing)return;
   const dt=ED.last==null?0:Math.min(.1,(ts-ED.last)/1000);ED.last=ts;
-  ED.time=Math.min(ED.sim.T,ED.time+dt);if(ED.time>=ED.sim.T)ED.playing=false;
+  ED.time=Math.min(ED.sim.T,ED.time+dt*ED.speed);if(ED.time>=ED.sim.T)ED.playing=false;
   drawCourt();updPh();
   if(ED.playing)ED.raf=requestAnimationFrame(edTick);
 }
@@ -1052,6 +1054,7 @@ function bindEditor(){
     if(id==='dvt'){ED.hideTh=!ED.hideTh;drawTL();return}
     const pn=e.target.closest('[data-pn]');if(pn){ED.selP=ED.selP===pn.dataset.pn?null:pn.dataset.pn;ED.selC=null;refresh()}
   });
+  tlw.addEventListener('change',e=>{if(e.target.id==='tspeed')ED.speed=+e.target.value});
   tlw.addEventListener('dblclick',e=>{if(ED.prop||!e.target.closest('#ruler')||e.target.closest('[data-mk]'))return;const r=$('#tracks').getBoundingClientRect(),tm=r2(Math.max(0,(e.clientX-r.left-PAD)/ED.pxs));mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s.')});
   tlw.addEventListener('pointerdown',e=>{
     if(e.button!==0||!e.target.closest('#tracks'))return;
