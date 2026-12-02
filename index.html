@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Kviberg Playbook</title>
+<title>Kviberg e-Playbook</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style id="st">
@@ -621,7 +621,7 @@ function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossar
 
 /* ---------- shell ---------- */
 function header(){
-  return `<header class="top g"><div class="wrap"><a class="brand" href="#">${LOGO}Kvibergs HK <span>Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':''}<button id="lock">Lås</button></div></div></header>`;
+  return `<header class="top g"><div class="wrap"><a class="brand" href="#">${LOGO}Kvibergs HK <span>e-Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':''}<button id="lock">Lås</button></div></div></header>`;
 }
 function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();stopEd();ED=null;location.hash='';route()}}
 const TEAMS=[{id:'kviberg',name:'Kvibergs HK',logo:'logos/kviberg.png',pb:true},
@@ -632,7 +632,7 @@ function gate(msg){
   let team=null;
   root.innerHTML=`<div class="login"><div class="lphoto" role="img" aria-label="Handbollsspelare i hoppskott"><span class="credit">Foto: Miguel Puig / Unsplash</span></div>
   <div class="lmain"><div class="lbox">
-    <h1>Playbook</h1><p class="lsub" id="lsub"></p>
+    <h1>e-Playbook</h1><p class="lsub" id="lsub"></p>
     <form id="pinf" autocomplete="off">
       <label class="lbl" id="tlbl">Lag</label>
       <div class="tsel"><button type="button" id="tbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tlbl tbtn"></button>
