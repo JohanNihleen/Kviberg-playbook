@@ -18,7 +18,7 @@ PLANEN
 - Målet ligger mitt på mållinjen mellan kolumn I och L (målburen ungefär J1–K1). 6-metersområdet (målgården) är ungefär rutorna inom 6 m från målet, t.ex. A1–A3, C1–C5, J1–J6, Q1–Q5. Ingen utespelare får stå i målgården (rad ≤ 6 i mitten, ≤ 3 vid kanterna) – lägg dem precis utanför.
 - 9-metersstrecket går ungefär genom A4, E9, J10, P9, T4.
 - Anfall: VK (vänsterkant), VB (vänsterback), MB (mittback), HB (högerback), HK (högerkant), LS (linjespelare).
-  Normal start: VK A3, VB E10, MB J11, HB P10, HK T3, LS K8.
+  Normal start: VK A3, VB C10, MB J11, HB R10, HK T3, LS K8.
 - Försvar: V1 V2 V3 H3 H2 H1 (vänster→höger sett från anfallet, V1 står mot VK), MV målvakt.
   6-0: V1 C3, V2 F6, V3 I7, H3 L7, H2 O6, H1 R3, MV K1.  5-1: V3 J7, H3 K9.  3-2-1: V1 C4, V2 F9, V3 J7, H3 K12, H2 O9, H1 R4.  4-2: V2 G7, V3 H10, H3 M10, H2 N7.
 

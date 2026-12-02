@@ -244,7 +244,7 @@ const COLS='ABCDEFGHIJKLMNOPQRST';
 const ATT=['VK','VB','MB','HB','HK','LS'];
 const DEF=['V1','V2','V3','H3','H2','H1','MV'];
 const ALLP=[...ATT,...DEF];
-const ATTPOS={VK:'A3',VB:'E10',MB:'J11',HB:'P10',HK:'T3',LS:'K8'};
+const ATTPOS={VK:'A3',VB:'C10',MB:'J11',HB:'R10',HK:'T3',LS:'K8'};
 const SYS={'6-0':{V1:'C3',V2:'F6',V3:'I7',H3:'L7',H2:'O6',H1:'R3',MV:'K1'},'5-1':{V1:'C3',V2:'F6',V3:'J7',H3:'K9',H2:'O6',H1:'R3',MV:'K1'},'3-2-1':{V1:'C4',V2:'F9',V3:'J7',H3:'K12',H2:'O9',H1:'R4',MV:'K1'},'4-2':{V1:'C3',V2:'G7',V3:'H10',H3:'M10',H2:'N7',H1:'R3',MV:'K1'}};
 const OFFTAGS=['mot 6-0','mot 5-1','mot 3-2-1','mot 4-2','Kontring','Överläge','Underläge','Frikast'];
 const DEFTAGS=['6-0','5-1','3-2-1','4-2'];
@@ -990,7 +990,7 @@ function textPanel(){
   <textarea id="src" class="mono" spellcheck="false" style="min-height:400px;white-space:pre;overflow-x:auto">${esc(ED.src??toText(ED.t))}</textarea>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm pri" id="srcok">Använd texten</button><button class="btn sm" id="srcreset">Återställ</button></div>
   <div id="srcerr"></div>
-  <details style="margin-top:10px"><summary class="help" style="cursor:pointer">Hur skriver man?</summary><pre class="mono help" style="white-space:pre-wrap">start VK A3, VB E10, … boll M9
+  <details style="margin-top:10px"><summary class="help" style="cursor:pointer">Hur skriver man?</summary><pre class="mono help" style="white-space:pre-wrap">start VK A3, VB C10, … boll M9
 ## 0 Kommentar för steg 1
 MB studs M11 0-1.6
 VB spring H12 0-1.2 via G11
