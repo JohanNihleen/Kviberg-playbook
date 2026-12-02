@@ -636,7 +636,7 @@ function gate(msg){
     <form id="pinf" autocomplete="off">
       <label class="lbl" id="tlbl">Lag</label>
       <div class="tsel"><button type="button" id="tbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tlbl tbtn"></button>
-      <ul id="tlist" role="listbox" aria-labelledby="tlbl" tabindex="-1" hidden>${TEAMS.map((t,i)=>`<li role="option" id="opt-${t.id}" data-i="${i}">${crest(t)}<span>${esc(t.name)}</span>${t.pb?'':'<em>ingen playbook än</em>'}</li>`).join('')}</ul></div>
+      <ul id="tlist" role="listbox" aria-labelledby="tlbl" tabindex="-1" hidden>${TEAMS.map((t,i)=>`<li role="option" id="opt-${t.id}" data-i="${i}">${crest(t)}<span>${esc(t.name)}</span></li>`).join('')}</ul></div>
       <label class="lbl" for="pin">Playbook-pin</label>
       <div class="prow"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"><button class="go" type="submit">Öppna</button></div>
       <div class="err" id="err" role="alert">${esc(msg||'')}</div>
