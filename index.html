@@ -641,7 +641,7 @@ function gate(msg){
       <div class="err" id="err" role="alert">${esc(msg||'')}</div>
     </form></div></div></div>`;
   const btn=$('#tbtn'),lst=$('#tlist');let act=TEAMS.indexOf(team);
-  const paint=()=>{btn.innerHTML=`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent=team.name+' – anfall och försvar, steg för steg.';
+  const paint=()=>{btn.innerHTML=`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent='Anfall och försvar, animerat steg för steg.';
     lst.querySelectorAll('li').forEach((li,i)=>{li.setAttribute('aria-selected',TEAMS[i]===team);li.classList.toggle('act',i===act)});lst.setAttribute('aria-activedescendant','opt-'+TEAMS[act].id)};
   const open=o=>{lst.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){act=TEAMS.indexOf(team);paint();lst.focus();lst.querySelector('.act')?.scrollIntoView({block:'nearest'})}};
   const pick=i=>{team=TEAMS[i];ls.set('kv-team',team.id);$('#err').textContent='';open(false);paint();btn.focus()};
