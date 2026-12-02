@@ -205,6 +205,11 @@ details.set summary{cursor:pointer;font-weight:700}
 .ecall{font:700 20px/1.2 "Barlow Condensed",sans-serif!important;color:var(--redt)}
 .ename:hover,.ecall:hover{border-color:var(--line)!important}
 .ename:focus,.ecall:focus{border-style:solid!important;border-color:var(--ink)!important;outline:none}
+.nogrid .vgrid,.nozone .vzone{display:none}
+.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#6b3d12;fill-opacity:.28;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.vis{display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end}
+.vis button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px;cursor:pointer;min-height:32px;color:var(--muted)}
+.vis button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -224,6 +229,12 @@ async function rpc(fn,args){
   return j;
 }
 const root=document.getElementById('root');
+const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0'};
+function ls0(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
+const visTog=()=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis()});
+applyVis();
 const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
 const COLS='ABCDEFGHIJKLMNOPQRST';
 const ATT=['VY','VN','M9','HN','HY','LS'];
@@ -276,8 +287,19 @@ function toV2(t){
   }
   return o;
 }
-function norm(t){if(!t)return t;if(t.v!==2)t=toV2(t);t.markers=t.markers||[];t.clips=t.clips||[];t.call=t.call||'';t.roles=t.roles||{};t.tags=t.tags||[];for(const c of t.clips)if(!c.id)c.id=nid();return t}
+function norm(t){if(!t)return t;if(t.v!==2)t=toV2(t);t.markers=t.markers||[];t.clips=t.clips||[];t.call=t.call||'';t.start=t.start==='H'?'H':'V';t.roles=t.roles||{};t.tags=t.tags||[];for(const c of t.clips)if(!c.id)c.id=nid();return t}
 
+/* spegling: start vänster <-> start höger */
+const mId=id=>/^[VH][YN123]$/.test(id||'')?(id[0]==='V'?'H':'V')+id[1]:id;
+const mCell=c=>isCell(c)?COLS[19-COLS.indexOf(c[0])]+c.slice(1):c;
+function mirrorT(t0){
+  const t=clone(t0),pos={},roles={};
+  for(const id in t.setup.pos)pos[mId(id)]=mCell(t.setup.pos[id]);t.setup.pos=pos;
+  t.setup.ball=mId(t.setup.ball);
+  for(const id in t.roles)roles[mId(id)]=t.roles[id];t.roles=roles;
+  for(const c of t.clips){c.p=mId(c.p);if(c.to)c.to=isCell(c.to)?mCell(c.to):mId(c.to);if(c.on)c.on=mId(c.on);if(c.via)c.via=mCell(c.via);if(c.side)c.side=c.side==='L'?'R':'L'}
+  t.start=t.start==='H'?'V':'H';return t;
+}
 /* ---------- engine ---------- */
 function holderAt(sim,tm){let h=sim.h0;for(const e of sim.bt){if(tm<e.s)break;h=e.t==='pass'?(tm>=e.s+(e.fly||.4)?e.to:null):null}return h}
 function prep(t){
@@ -358,17 +380,19 @@ function courtSVG(){
   let lab='';
   for(let i=0;i<20;i++)lab+=`<text x="${i+.5}" y="15.85" class="lb">${COLS[i]}</text>`;
   for(let r=1;r<=15;r++)lab+=`<text x="-.7" y="${r-.5}" class="lb">${r}</text>`;
-  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}</style>
+  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}.zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#6b3d12;fill-opacity:.28;text-anchor:middle;dominant-baseline:central;pointer-events:none}</style>
 <rect x="0" y="0" width="20" height="15" fill="url(#floor)"/><rect x="0" y="0" width="20" height="15" fill="url(#planks)"/>
-<path d="${gl}" stroke="#6b3d12" stroke-opacity=".17" stroke-width=".035"/>
-<path d="M5 0V15M10 0V15M15 0V15M0 5H20M0 10H20" stroke="#6b3d12" stroke-opacity=".14" stroke-width=".05"/>
+<g class="vgrid"><path d="${gl}" stroke="#6b3d12" stroke-opacity=".17" stroke-width=".035"/>
+<path d="M5 0V15M10 0V15M15 0V15M0 5H20M0 10H20" stroke="#6b3d12" stroke-opacity=".14" stroke-width=".05"/></g>
+<g class="vzone"><path d="M4 0V15M8 0V15M12 0V15M16 0V15" stroke="#6b3d12" stroke-opacity=".45" stroke-width=".08" stroke-dasharray=".5 .3"/>
+${[1,2,3,2,1].map((z,i)=>`<text x="${i*4+2}" y="13.9" class="zn">${z}</text>`).join('')}</g>
 <path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#c9783a" fill-opacity=".5" stroke="#fff" stroke-width=".1"/>
 <path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".1" stroke-dasharray=".45 .35"/>
 <path d="M9.5 7H10.5M9.92 4H10.08" stroke="#fff" stroke-width=".1"/>
 <path d="M0 15V0H20V15" fill="none" stroke="#fff" stroke-width=".12"/>
 <rect x="8.5" y="-.95" width="3" height=".95" fill="#3a3a3a" fill-opacity=".25"/><rect x="8.5" y="-.95" width="3" height=".95" fill="url(#net)"/>
 <path d="M8.5 0V-.95H11.5V0" fill="none" stroke="#c8102e" stroke-width=".14" stroke-dasharray=".2 .2"/>
-${lab}`;
+<g class="vgrid">${lab}</g>`;
 }
 function pieceSVG(t,id,p,o={}){
   if(!p)return'';
@@ -455,7 +479,7 @@ function clipLine(c){
   return `${c.p} ${VERB[c.t]} ${c.to}`+(c.t==='feint'?' '+(c.side==='L'?'vänster':'höger'):'')+(c.t==='screen'&&c.on?' på '+c.on:'')+` ${nn(c.s)}-${nn(c.s+c.d)}`+(c.via?' via '+c.via:'');
 }
 function toText(t){
-  const L=['namn '+t.name];if(t.call)L.push('callsign '+t.call);L.push('typ '+(t.type==='off'?'anfall':'försvar'));
+  const L=['namn '+t.name];if(t.call)L.push('callsign '+t.call);L.push('typ '+(t.type==='off'?'anfall':'försvar'));if(t.start==='H')L.push('start höger');
   if(t.system)L.push('system '+t.system);
   if(t.tags&&t.tags.length)L.push('taggar '+t.tags.join(', '));
   if(t.desc)L.push('beskrivning '+t.desc.replace(/\s*\n\s*/g,' '));
@@ -472,7 +496,7 @@ function toText(t){
 const NUM=s=>{const v=parseFloat(String(s??'').replace(',','.'));return isFinite(v)?v:null};
 const NRE='(\\d+(?:[.,]\\d+)?)';
 function fromText(src,base){
-  const t={v:2,id:base&&base.id||newTid(),name:'',call:'',type:'off',system:'6-0',tags:[],draft:false,desc:'',roles:{},setup:{pos:{},ball:null},markers:[],clips:[]};
+  const t={v:2,id:base&&base.id||newTid(),name:'',call:'',start:'V',type:'off',system:'6-0',tags:[],draft:false,desc:'',roles:{},setup:{pos:{},ball:null},markers:[],clips:[]};
   const errs=[];let hadStart=false;
   String(src||'').replace(/\r/g,'').split('\n').forEach((raw,i)=>{
     const line=raw.trim();if(!line||line.startsWith('//'))return;
@@ -482,6 +506,7 @@ function fromText(src,base){
     switch(kw){
       case'namn':t.name=rest;return;
       case'callsign':case'call-sign':case'call':case'anrop':t.call=rest;return;
+      case'start':t.start=/^h/i.test(rest)?'H':'V';return;
       case'typ':t.type=/^(f|def)/i.test(rest)?'def':'off';return;
       case'system':t.system=rest;return;
       case'taggar':t.tags=rest.split(',').map(s=>s.trim()).filter(Boolean);return;
@@ -630,26 +655,29 @@ function bindSettings(){
 const SPEEDS=[.1,.25,.5,1,2];
 const spLab=v=>v===.1?'🐢 0,1×':v===.25?'🐢 0,25×':String(v).replace('.',',')+'×';
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null}
-function openView(t,preview){
+function openView(t0,preview,side,keepTm){
   stopEd();
+  const base=t0.start==='H'?'H':'V';side=side||ls.get('kv-side-'+t0.id)||base;if(side!=='V'&&side!=='H')side=base;
+  const t=side===base?t0:mirrorT(t0);
   const sim=prep(t),steps=stepList(t,sim.T);
   let role=ls.get('kv-me');if(role&&!ourIds(t).includes(role))role=null;
-  VW={t,sim,steps,tm:0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
+  VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
   <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla taktiker</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
-    <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
+    <div class="courtwrap">${visTog()}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
     <div class="note" id="note"></div>
   </div>
-  <aside class="side"><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div>
+  <aside class="side"><div class="roles" style="margin-bottom:14px"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">◀ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ▶</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div>
   <div id="task"></div><ol class="tl" id="tl"></ol></aside></div></div></main>`;
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
-  const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t),false);
+  const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t0),false);
+  root.querySelectorAll('#sch [data-sd]').forEach(b=>b.onclick=()=>{const sd=b.dataset.sd;if(sd===VW.side)return;if(!preview)ls.set('kv-side-'+t0.id,sd);const tm=VW.tm,sp=VW.speed;openView(t0,preview,sd,tm);VW.speed=sp;root.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.sp===sp))});
   const T=sim.T;
   $('#pp').onclick=()=>{if(VW.playing){VW.playing=false;updCtrl();return}if(VW.tm>=T-.01)VW.tm=0;VW.until=null;play()};
   $('#nx').onclick=()=>{const k=stepIdx(steps,VW.tm);gotoStep(VW.tm<=steps[k].t0+.02&&!VW.playing?k:Math.min(steps.length-1,k+1))};
@@ -742,7 +770,7 @@ function renderEditor(){
   <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”M9 studsar höger, passar HN i fart, LS spärrar H2 och HN skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
   <div class="aist" id="aist">AI:n (Claude) bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
   <div class="ed2">
-   <section><div class="tools" id="tools"></div>
+   <section><div style="display:flex;gap:10px;align-items:start;justify-content:space-between;flex-wrap:wrap"><div class="tools" id="tools"></div>${visTog()}</div>
     <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg></div>
     <div class="edinfo"><span class="msg" id="emsg"></span><span class="muted" id="ecell">Ruta: –</span></div></section>
    <aside id="side"></aside>
@@ -935,6 +963,7 @@ VY skott @4.2</pre></details></div>`;
 function metaPanel(){
   const t=ED.t,tags=t.type==='off'?OFFTAGS:DEFTAGS;
   return `<div class="panel"><label class="f" style="margin-top:0">Klassiskt namn (huvudnamn)</label><input type="text" data-f="name" value="${esc(t.name)}"><label class="f">Call-sign (internt smeknamn)</label><input type="text" data-f="call" maxlength="40" value="${esc(t.call||'')}">
+  <label class="f">Ritad med start</label><select data-f="start"><option value="V" ${t.start!=='H'?'selected':''}>Vänster</option><option value="H" ${t.start==='H'?'selected':''}>Höger</option></select><div class="muted" style="font-size:13px;margin-top:4px">Spelarna kan välja start vänster/höger – rörelsen speglas då.</div>
   <label class="f">Taggar (kommaseparerade)</label><input type="text" data-f="tags" value="${esc((t.tags||[]).join(', '))}"><div class="muted" style="font-size:13px;margin-top:4px">Förslag: ${tags.join(', ')}</div>
   <label class="f">Beskrivning</label><textarea data-f="desc">${esc(t.desc||'')}</textarea>
   <label class="chk"><input type="checkbox" data-f="draft" ${t.draft?'checked':''}>Markera som utkast</label>
@@ -952,6 +981,7 @@ function onSideChange(e){
   const t=ED.t,c=selClip(),v=el.type==='checkbox'?el.checked:el.value;
   if(fk==='name'){mut(()=>t.name=String(v).trim()||t.name);return}
   if(fk==='call'){mut(()=>t.call=String(v).trim());return}
+  if(fk==='start'){mut(()=>t.start=v==='H'?'H':'V');return}
   if(fk==='tags'){mut(()=>t.tags=String(v).split(',').map(s=>s.trim()).filter(Boolean));return}
   if(fk==='desc'){mut(()=>t.desc=String(v).trim());return}
   if(fk==='draft'){mut(()=>t.draft=v);return}
@@ -1003,7 +1033,7 @@ function startProp(nt,summary,mode,errs){
   const sig=c=>[c.p,c.t,c.to||'',c.on||'',c.via||'',c.side||'',r1(c.s),r1(c.d),r1(c.t==='pass'?(c.fly||.4):0)].join('|');
   const os=new Set(old.clips.map(sig)),ns=new Set(nt.clips.map(sig));
   const asNew=mode==='new'&&!ED.isNew&&old.clips.length>0;
-  if(!asNew&&!nt.call&&old.call)nt.call=old.call;
+  if(!asNew&&!nt.call&&old.call)nt.call=old.call;if(!asNew&&old.start==='H'&&nt.start!=='H')nt.start='H';
   nt.id=asNew?newTid():old.id;
   ED.prop={t:nt,summary,errs,asNew,newIds:new Set(nt.clips.filter(c=>!os.has(sig(c))).map(c=>c.id)),gone:old.clips.filter(c=>!ns.has(sig(c)))};
   stopEd();ED.selC=null;ED.selM=null;ED.selP=null;ED.time=0;ED.msg='';refresh();edPlay();
