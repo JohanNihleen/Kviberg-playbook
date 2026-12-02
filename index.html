@@ -688,7 +688,7 @@ function openView(t0,preview,side,keepTm){
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
     <div class="note" id="note"></div>
   </div>
-  <aside class="side"><div class="roles" style="margin-bottom:14px"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">◀ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ▶</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div>
+  <aside class="side"><div class="roles" style="margin-bottom:14px"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div>
   <div id="task"></div><ol class="tl" id="tl"></ol></aside></div></div></main>`;
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
