@@ -835,8 +835,8 @@ function renderEditor(){
   <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”MB studsar höger, passar HB i fart, LS spärrar H2 och HB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
   <div class="aist" id="aist">AI:n (Claude) bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
   <div class="ed2">
-   <section><div style="display:flex;gap:10px;align-items:start;justify-content:space-between;flex-wrap:wrap"><div class="tools" id="tools"></div>${visTog()}</div>
-    <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg></div>
+   <section><div class="tools" id="tools"></div>
+    <div class="courtwrap">${visTog()}<svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg></div>
     <div class="edinfo"><span class="msg" id="emsg"></span><span class="muted" id="ecell">Ruta: –</span></div></section>
    <aside id="side"></aside>
   </div>
