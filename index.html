@@ -624,7 +624,7 @@ function header(){
 }
 function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();stopEd();ED=null;location.hash='';route()}}
 const TEAMS=[{id:'kviberg',name:'Kvibergs HK',logo:'logo.png',pb:true},
- ...['Alingsås HK','Amo HK','HF Karlskrona','HK Malmö','Hammarby IF','IF Hallby','IFK Kristianstad','IFK Skövde','IK Sävehof','Lugi HF','OV Helsingborg','Skånela IF','Ystads IF','Önnereds HK'].map(n=>({id:n.toLowerCase().replace(/[^a-zåäö0-9]+/g,'-'),name:n}))];
+ ...[['Alingsås HK','alingsas'],['Amo HK','amo'],['HF Karlskrona','karlskrona'],['HK Malmö','malmo'],['Hammarby IF','hammarby'],['IF Hallby','hallby'],['IFK Kristianstad','kristianstad'],['IFK Skövde','skovde'],['IK Sävehof','savehof'],['Lugi HF','lugi'],['OV Helsingborg','ovh'],['Skånela IF','skanela'],['Ystads IF','ystad'],['Önnereds HK','onnered']].map(([n,f])=>({id:f,name:n,logo:'logos/'+f+'.png'}))];
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
 function gate(msg){
