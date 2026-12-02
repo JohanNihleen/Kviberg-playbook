@@ -233,7 +233,7 @@ details.set summary{cursor:pointer;font-weight:700}
 #tlist li em{margin-left:auto;font-style:normal;font-weight:500;font-size:12px;color:#888}
 #tlist li.act{background:#f1eee8}
 #tlist li[aria-selected=true]{color:#c8102e}
-.crest{width:32px;height:32px;object-fit:contain;flex:none;display:inline-block}
+.crest{width:34px;height:34px;object-fit:contain;flex:none;display:block;align-self:center}
 .crest.ini{width:32px;height:32px;border-radius:50%;background:#2b2b2b;color:#fff;display:inline-grid;place-items:center;font:700 13px "Barlow Condensed",sans-serif}
 .prow{display:flex;gap:10px}
 .login input{flex:1;background:#fff;color:#111;border:1.5px solid #d6d2ca;font-size:24px;letter-spacing:.3em;text-align:center;border-radius:10px;min-height:56px}
@@ -623,7 +623,7 @@ function header(){
   return `<header class="top g"><div class="wrap"><a class="brand" href="#">${LOGO}Kvibergs HK <span>Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':''}<button id="lock">Lås</button></div></div></header>`;
 }
 function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();stopEd();ED=null;location.hash='';route()}}
-const TEAMS=[{id:'kviberg',name:'Kvibergs HK',logo:'logo.png',pb:true},
+const TEAMS=[{id:'kviberg',name:'Kvibergs HK',logo:'logos/kviberg.png',pb:true},
  ...[['Alingsås HK','alingsas'],['Amo HK','amo'],['HF Karlskrona','karlskrona'],['HK Malmö','malmo'],['Hammarby IF','hammarby'],['IF Hallby','hallby'],['IFK Kristianstad','kristianstad'],['IFK Skövde','skovde'],['IK Sävehof','savehof'],['Lugi HF','lugi'],['OV Helsingborg','ovh'],['Skånela IF','skanela'],['Ystads IF','ystad'],['Önnereds HK','onnered']].map(([n,f])=>({id:f,name:n,logo:'logos/'+f+'.png'}))];
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
