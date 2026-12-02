@@ -766,12 +766,11 @@ function withHome(t0){
   const add=(p,to,s,d)=>{s=Math.max(s,endOf(p)+.05);t.clips.push({id:nid(),p,t:'run',to,s:r2(s),d:r2(d),gen:true})};
   for(const id in H.k){
     const kind=H.k[id];
-    if(kind==='shooter'||kind==='ls'){add(id,kind==='shooter'?'K7':'J7',T0,.6);add(id,kind==='shooter'?'M15':'H15',T0+.75,1.9)}
-    else if(kind==='bal')add(id,'J15',ts-.3,1.7);
+    if(kind==='bal')add(id,'J15',ts-.3,1.7);
     else if(kind==='kant')add(id,HOME_TO[id],T0,1.6);
-    else add(id,HOME_TO[id]||'K14',T0+.15,1.8);
   }
-  t.markers=[...t.markers,{t:r2(ts+.1),note:'Hemgång – spring hem via mitten först, sprid sedan ut.',gen:true}];
+  const who=Object.keys(H.k).filter(id=>H.k[id]==='kant'||H.k[id]==='bal');if(!who.length)return t0;
+  t.markers=[...t.markers,{t:r2(ts+.1),note:`Hemgång: ${who.join(', ')} springer hem direkt när skottet går – via mitten först, sedan ut.`,gen:true}];
   return t;
 }
 function homeTasks(t,sim){
@@ -782,7 +781,6 @@ function homeTasks(t,sim){
     else if(kind==='ls')out[id]='Stör målvaktens utkast och jaga returen – spring sedan hem via mitten.';
     else if(kind==='kant')out[id]='Hemgång direkt: spring raka vägen hem mot egen 6-meterslinje. Centrera först, sprid sedan ut mot kanten – tvinga dem att sakta ner.';
     else if(kind==='bal')out[id]='Balansspelare: vänd hem så fort skottet går – du är första hindret i mitten.';
-    else out[id]='Spring hem raka vägen mot mitten och täck farligaste ytan, sprid sedan ut dig.';
   }
   return out;
 }
@@ -798,7 +796,8 @@ function renderSide(){
   $('#task').innerHTML=role&&t.roles&&t.roles[role]?`<div class="task"><b>Din uppgift som ${esc(role)}</b>${esc(t.roles[role])}</div>`:'';
   $('#tl').innerHTML=steps.map((st,i)=>{
     const L=stepLines(t,steps,i,role),hg=st.mi>=0&&t.markers[st.mi]&&t.markers[st.mi].gen,idle=!hg&&role&&!L.length;
-    const main=hg?'Hemgång':idle?'Stå kvar / håll din motspelare':L.join(' · ')||'—';
+    const HK2=hg&&role?homeKinds(t,VW.sim):null,urgent=HK2&&['kant','bal'].includes(HK2.k[role]);
+    const main=hg?(role?(urgent?'Hemgång – spring hem direkt!':'Ingen akut hemgång för dig'):'Hemgång'):idle?'Stå kvar / håll din motspelare':L.join(' · ')||'—';
     return `<li data-k="${i}" class="${VW.lastK===i?'on':''}"><button><span class="n">${i+1}</span><span><span class="a${idle?' idle':''}">${esc(main)}</span>${st.note?`<div class="s">${esc(st.note)}</div>`:''}${i===steps.length-1?hgHTML(t,VW.sim,role):''}</span></button></li>`;
   }).join('');
   root.querySelectorAll('#tl>li').forEach(li=>li.querySelector('button').onclick=()=>gotoStep(+li.dataset.k));
