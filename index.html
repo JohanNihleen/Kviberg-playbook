@@ -243,6 +243,15 @@ details.set summary{cursor:pointer;font-weight:700}
 #tbtn .tph{color:#777;font-weight:500}
 .hl{border-bottom:1.5px dotted currentColor;cursor:help;border-radius:2px}
 .hl:hover,.hl:focus{background:color-mix(in srgb,#ffd21f 45%,transparent);outline:none}
+.vtl{margin-top:18px}
+.vtl .tltracks{width:auto;min-width:0;margin:0 16px 0 12px;cursor:pointer}
+.vtl .tlsc{overflow:hidden}
+.vtl .clip,.vtl .mk,.vtl .ruler{cursor:pointer}
+.vtl .clip{padding:0 6px}
+.vtl .clip.gen{opacity:.75;border-style:dashed}
+.vtl .clip.k-pass,.vtl .clip.k-shot{z-index:3}
+.vtl .tlnames>div{cursor:default}
+.vtl .tlbar{gap:12px}
 </style>
 </head>
 <body>
@@ -750,7 +759,8 @@ function openView(t0,preview,side,keepTm){
     <div class="note" id="note"></div>
   </div>
   <aside class="side"><div class="roles" style="margin-bottom:14px"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div>
-  <div id="task"></div><ol class="tl" id="tl"></ol></aside></div></div></main>`;
+  <div id="task"></div><ol class="tl" id="tl"></ol></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
+  $('#vtl').innerHTML=vtlHTML();bindVtl();
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
   const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t0),false);
@@ -800,6 +810,27 @@ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.cl
 document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.hl');if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget)))hideHL()});
 document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('.hl');if(el&&$('#vhl'))showHL(el)});
 document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.hl'))hideHL()});
+/* skrivskyddad tidslinje i visningen */
+function vtlHTML(){
+  const{t,sim,steps}=VW,T=sim.T||1,P=v=>(clamp(v/T,0,1)*100).toFixed(3)+'%';
+  let ru='';for(let v=0;v<=T+1e-6;v+=.5){const mj=Math.abs(v-Math.round(v))<1e-6;ru+=`<i class="tk${mj?' mj':''}" style="left:${P(v)}">${mj?`<span>${v}</span>`:''}</i>`}
+  let ml='';if(steps.length>1)steps.forEach((s,i)=>{ru+=`<div class="mk" style="left:${P(s.t0)}" title="Steg ${i+1}${s.note?': '+esc(s.note):''}">${i+1}</div>`;if(i)ml+=`<i class="ml" style="left:${P(s.t0)}"></i>`});
+  const clip=c=>{let d,lab;if(c.t==='pass'){d=c.fly||.4;lab='→ '+c.to}else if(c.t==='shot'){d=.4;lab='Skott'}else{d=c.d;lab=VERB[c.t]+' '+(c.t==='mark'?c.on:c.to)+(c.via?' ⌒':'')}
+    if(c.gen)lab='Hemgång '+c.to;
+    return `<div class="clip k-${c.t}${isOurs(t,c.p)?'':' th'}${c.gen?' gen':''}" style="left:${P(c.s)};width:max(18px,${P(d)})" title="${esc(c.p+': '+(c.gen?'hemgång mot '+c.to:phrase(c))+' · '+fmt(c.s)+'–'+fmt(c.s+d)+' s')}">${esc(lab)}</div>`};
+  const ours=ourIds(t),th=theirIds(t);
+  const lane=id=>`<div class="lane" data-lane="${id}">${t.clips.filter(c=>c.p===id).map(clip).join('')}</div>`;
+  const nm=id=>`<div><span class="sw ${isOurs(t,id)?'o':'t'}"></span>${id}</div>`;
+  return `<div class="tlbar"><b>Tidslinje</b><span class="muted">Klicka för att hoppa i tiden</span></div>
+  <div class="tlgrid"><div class="tlnames"><div class="rul"></div>${ours.map(nm).join('')}<div class="dv">Motst.</div>${th.map(nm).join('')}</div>
+  <div class="tlsc"><div class="tltracks" id="vtr"><div class="ruler">${ru}</div>${ours.map(lane).join('')}<div class="dv"></div>${th.map(lane).join('')}${ml}<div class="ph" id="vph" style="left:${P(VW.tm)}"></div></div></div></div>`;
+}
+function bindVtl(){
+  const tr=$('#vtr');if(!tr)return;
+  const seek=e=>{const r=tr.getBoundingClientRect();VW.playing=false;VW.until=null;VW.tm=r2(clamp((e.clientX-r.left)/r.width,0,1)*VW.sim.T);drawView()};
+  tr.addEventListener('pointerdown',e=>{seek(e);tr.setPointerCapture(e.pointerId);tr.onpointermove=seek});
+  tr.addEventListener('pointerup',()=>{tr.onpointermove=null});
+}
 function drawView(){
   const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
   $('#dyn').innerHTML=sceneSVG(sim,tm,{role,clips:clipsOfStep(t,steps,k),noDef:true});
@@ -813,6 +844,8 @@ function drawView(){
     root.querySelectorAll('#tl>li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
   }
   if(VW.hl)showHL(VW.hl);
+  const vph=$('#vph');if(vph)vph.style.left=(tm/sim.T*100)+'%';
+  root.querySelectorAll('#vtl .lane').forEach(l=>l.classList.toggle('sel',l.dataset.lane===role));
   updCtrl();
 }
 function stepLines(t,steps,k,role){
