@@ -234,7 +234,7 @@ const root=document.getElementById('root');
 const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0',att:ls0('kv-att')!=='0',def:ls0('kv-def')!=='0'};
 function ls0(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);c.toggle('noatt',!VIS.att);c.toggle('nodef',!VIS.def);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
-const visTog=()=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar + boll</button></div>`;
+const visTog=()=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar</button></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis()});
 applyVis();
 const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
