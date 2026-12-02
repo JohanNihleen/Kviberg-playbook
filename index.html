@@ -241,6 +241,8 @@ details.set summary{cursor:pointer;font-weight:700}
 .login .err{min-height:24px;margin-top:12px;font-weight:600;color:#a00d25}
 @media(max-width:760px){.login{grid-template-columns:1fr}.lphoto{min-height:30svh}.lmain{padding-top:24px}}
 #tbtn .tph{color:#777;font-weight:500}
+.hl{border-bottom:1.5px dotted currentColor;cursor:help;border-radius:2px}
+.hl:hover,.hl:focus{background:color-mix(in srgb,#ffd21f 45%,transparent);outline:none}
 </style>
 </head>
 <body>
@@ -739,9 +741,9 @@ function openView(t0,preview,side,keepTm){
   VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
+  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
-    <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
+    <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
@@ -779,6 +781,25 @@ function tick(ts){
   if(VW.playing)VW.raf=requestAnimationFrame(tick);
 }
 function updCtrl(){const b=$('#pp');if(b){b.textContent=VW.playing?'❚❚':'▶';b.setAttribute('aria-label',VW.playing?'Pausa':'Spela')}}
+/* hovra över spelare / ruta / zon i texten → markeras på planen */
+const HL_RE=/\b(VK|VB|MB|HB|HK|LS|MV|[VH][123])\b|\b([A-T](?:1[0-5]|[1-9]))\b|\b([Zz]on(?:en)?\s+([123]))\b/g;
+function hl(x){return esc(x).replace(HL_RE,(m,p,c,z,zn)=>`<span class="hl" data-hl="${p?'p':c?'c':'z'}${p||c||zn}">${m}</span>`)}
+const ZARC=(a0,a1)=>{const o=[];for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;o.push([8.5-6*Math.cos(a),6*Math.sin(a)])}return o};
+const ZA=Math.acos(4.6/6),ZB=Math.acos(.7/6);
+const ZPOLY={1:ZARC(0,ZA).concat([[0,8.9],[0,0]]),2:ZARC(ZA,ZB).concat([[6.1,15],[0,15],[0,8.9]]),3:ZARC(ZB,Math.PI/2).concat(ZARC(ZB,Math.PI/2).reverse().map(([x,y])=>[20-x,y]),[[13.9,15],[6.1,15]])};
+function showHL(el){
+  const g=$('#vhl');if(!g||!VW)return;VW.hl=el;
+  const k=el.dataset.hl[0],v=el.dataset.hl.slice(1),mir=VW.side!==(VW.t0.start==='H'?'H':'V'),Y='#ffd21f';let s='';
+  if(k==='p'){const P=VW.sim.home[mir?mId(v):v]?pos(VW.sim,mir?mId(v):v,VW.tm):null;if(P)s=`<circle cx="${P[0]}" cy="${P[1]}" r="1.15" fill="${Y}" fill-opacity=".3" stroke="${Y}" stroke-width=".18"/>`}
+  else if(k==='c'){const[x,y]=cellXY(mir?mCell(v):v);s=`<rect x="${x-.5}" y="${y-.5}" width="1" height="1" fill="${Y}" fill-opacity=".6" stroke="${Y}" stroke-width=".12"/>`}
+  else{const P=ZPOLY[v],f=L=>L.map(q=>q.map(n=>n.toFixed(2)).join(',')).join(' ');const sh=L=>`<polygon points="${f(L)}" fill="${Y}" fill-opacity=".28" stroke="${Y}" stroke-width=".12"/>`;s=sh(P)+(v==='3'?'':sh(P.map(([x,y])=>[20-x,y])))}
+  g.innerHTML=s;
+}
+function hideHL(){if(VW)VW.hl=null;const g=$('#vhl');if(g)g.innerHTML=''}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.hl');if(el&&$('#vhl'))showHL(el)});
+document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.hl');if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget)))hideHL()});
+document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('.hl');if(el&&$('#vhl'))showHL(el)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.hl'))hideHL()});
 function drawView(){
   const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
   $('#dyn').innerHTML=sceneSVG(sim,tm,{role,clips:clipsOfStep(t,steps,k),noDef:true});
@@ -788,9 +809,10 @@ function drawView(){
   if(VW.lastK!==k){
     VW.lastK=k;
     $('#sn').textContent=`Steg ${k+1}/${N}`;
-    $('#note').textContent=steps[k].note||(t.clips.length?'—':'Kombinationen har inga rörelser än.');
+    $('#note').innerHTML=hl(steps[k].note||(t.clips.length?'—':'Kombinationen har inga rörelser än.'));
     root.querySelectorAll('#tl>li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
   }
+  if(VW.hl)showHL(VW.hl);
   updCtrl();
 }
 function stepLines(t,steps,k,role){
@@ -845,17 +867,17 @@ function onHomeToggle(){if(!VW)return;const tm=VW.tm,sp=VW.speed;openView(VW.t0,
 function hgHTML(t,sim,role){
   if(!VIS.home)return'';
   const H=homeTasks(t,sim);if(!H)return'';
-  if(role)return H[role]?`<div class="hg"><b>Efter avslutet</b>${esc(H[role])}<div class="muted">${esc(HG_BYTE)}</div></div>`:'';
-  return `<div class="hg"><b>Efter avslutet – hemgång</b><ul>${Object.keys(H).map(id=>`<li><b>${id}:</b> ${esc(H[id])}</li>`).join('')}</ul><div class="muted">Spring alltid i mitten först. ${esc(HG_BYTE)}</div></div>`;
+  if(role)return H[role]?`<div class="hg"><b>Efter avslutet</b>${hl(H[role])}<div class="muted">${esc(HG_BYTE)}</div></div>`:'';
+  return `<div class="hg"><b>Efter avslutet – hemgång</b><ul>${Object.keys(H).map(id=>`<li><b>${hl(id)}:</b> ${hl(H[id])}</li>`).join('')}</ul><div class="muted">Spring alltid i mitten först. ${esc(HG_BYTE)}</div></div>`;
 }
 function renderSide(){
   const{t,role,steps}=VW;
-  $('#task').innerHTML=role&&t.roles&&t.roles[role]?`<div class="task"><b>Din uppgift som ${esc(role)}</b>${esc(t.roles[role])}</div>`:'';
+  $('#task').innerHTML=role&&t.roles&&t.roles[role]?`<div class="task"><b>Din uppgift som ${esc(role)}</b>${hl(t.roles[role])}</div>`:'';
   $('#tl').innerHTML=steps.map((st,i)=>{
     const L=stepLines(t,steps,i,role),hg=st.mi>=0&&t.markers[st.mi]&&t.markers[st.mi].gen,idle=!hg&&role&&!L.length;
     const HK2=hg&&role?homeKinds(t,VW.sim):null,urgent=HK2&&['kant','bal'].includes(HK2.k[role]);
     const main=hg?(role?(urgent?'Hemgång – spring hem direkt!':'Ingen akut hemgång för dig'):'Hemgång'):idle?'Stå kvar / håll din motspelare':L.join(' · ')||'—';
-    return `<li data-k="${i}" class="${VW.lastK===i?'on':''}"><button><span class="n">${i+1}</span><span><span class="a${idle?' idle':''}">${esc(main)}</span>${st.note?`<div class="s">${esc(st.note)}</div>`:''}${i===steps.length-1?hgHTML(t,VW.sim,role):''}</span></button></li>`;
+    return `<li data-k="${i}" class="${VW.lastK===i?'on':''}"><button><span class="n">${i+1}</span><span><span class="a${idle?' idle':''}">${hl(main)}</span>${st.note?`<div class="s">${hl(st.note)}</div>`:''}${i===steps.length-1?hgHTML(t,VW.sim,role):''}</span></button></li>`;
   }).join('');
   root.querySelectorAll('#tl>li').forEach(li=>li.querySelector('button').onclick=()=>gotoStep(+li.dataset.k));
 }
