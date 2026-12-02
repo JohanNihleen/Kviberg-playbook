@@ -631,7 +631,6 @@ function gate(msg){
   let team=TEAMS.find(t=>t.id===ls.get('kv-team'))||TEAMS[0];
   root.innerHTML=`<div class="login"><div class="lphoto" role="img" aria-label="Handbollsspelare i hoppskott"><span class="credit">Foto: Miguel Puig / Unsplash</span></div>
   <div class="lmain"><div class="lbox">
-    <div class="lhead" id="lhead"></div>
     <h1>Playbook</h1><p class="lsub" id="lsub"></p>
     <form id="pinf" autocomplete="off">
       <label class="lbl" id="tlbl">Lag</label>
@@ -642,7 +641,7 @@ function gate(msg){
       <div class="err" id="err" role="alert">${esc(msg||'')}</div>
     </form></div></div></div>`;
   const btn=$('#tbtn'),lst=$('#tlist');let act=TEAMS.indexOf(team);
-  const paint=()=>{btn.innerHTML=`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`;$('#lhead').innerHTML=crest(team,'big');$('#lsub').textContent=team.name+' – anfall och försvar, steg för steg.';
+  const paint=()=>{btn.innerHTML=`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent=team.name+' – anfall och försvar, steg för steg.';
     lst.querySelectorAll('li').forEach((li,i)=>{li.setAttribute('aria-selected',TEAMS[i]===team);li.classList.toggle('act',i===act)});lst.setAttribute('aria-activedescendant','opt-'+TEAMS[act].id)};
   const open=o=>{lst.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){act=TEAMS.indexOf(team);paint();lst.focus();lst.querySelector('.act')?.scrollIntoView({block:'nearest'})}};
   const pick=i=>{team=TEAMS[i];ls.set('kv-team',team.id);$('#err').textContent='';open(false);paint();btn.focus()};
