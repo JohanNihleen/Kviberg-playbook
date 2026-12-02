@@ -1,4 +1,4 @@
-// Kviberg Playbook – tolkar en fritextbeskrivning till taktikens textformat.
+// Kviberg Playbook – tolkar en fritextbeskrivning till kombinationens textformat.
 // Bara admin (PIN kontrolleras via pin_role). Nyckeln ligger i ANTHROPIC_API_KEY (Edge Function secret).
 import Anthropic from "npm:@anthropic-ai/sdk";
 
@@ -10,8 +10,8 @@ const CORS = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const SYSTEM = `Du hjälper tränaren i Kvibergs Handbollsklubb att skriva taktiker för lagets playbook.
-Du får en beskrivning på svenska (ofta slarvig, med klubbens egna ord) och svarar med taktiken i ett strikt textformat som editorn läser.
+const SYSTEM = `Du hjälper tränaren i Kvibergs Handbollsklubb att skriva kombinationer (klubbens ord för taktiker/anfallsrörelser) för lagets playbook. Kalla dem alltid "kombination", aldrig "taktik".
+Du får en beskrivning på svenska (ofta slarvig, med klubbens egna ord) och svarar med kombinationen i ett strikt textformat som editorn läser.
 
 PLANEN
 - Halvplan i ett rutnät om 1×1 m: kolumner A–T (vänster→höger sett från anfallarna mot mål), rader 1–15 (rad 1 vid mållinjen, 15 längst ut).
@@ -23,10 +23,10 @@ PLANEN
   6-0: V1 C3, V2 F6, V3 I7, H3 L7, H2 O6, H1 R3, MV K1.  5-1: V3 J7, H3 K9.  3-2-1: V1 C4, V2 F9, V3 J7, H3 K12, H2 O9, H1 R4.  4-2: V2 G7, V3 H10, H3 M10, H2 N7.
 
 TEXTFORMATET (en sak per rad, tider i sekunder med punkt som decimaltecken)
-namn <taktikens klassiska namn (huvudnamn)>
+namn <kombinationens klassiska namn (huvudnamn)>
 callsign <lagets interna smeknamn – valfritt; behåll det som finns vid ändringar>
 typ anfall|försvar
-sida höger                                            (bara om taktiken är ritad med start höger; behåll raden om den finns)
+sida höger                                            (bara om kombinationen är ritad med start höger; behåll raden om den finns)
 system 6-0|5-1|3-2-1|4-2
 taggar <kommaseparerade>
 beskrivning <en eller två meningar>
@@ -49,13 +49,13 @@ REGLER
 - Stegmarkörerna delar upp rörelsen i begripliga moment för spelarna (normalt 3–5 steg). Varje rörelse hör till det steg där den startar.
 - Motståndarna ska reagera realistiskt (kliva ut mot bollhållaren, glida i sidled, backa) men håll det enkelt.
 - Skriv kommentarer och rolltexter på enkel svenska, riktade till spelarna.
-- Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig taktik ("som jugge men åt vänster") – utgå från den mallen.
+- Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig kombination ("som jugge men åt vänster") – utgå från den mallen.
 
 LÄGE
-- Om det finns en aktuell taktik och beskrivningen är en ändring ("gör pausen längre", "låt LS spärra V2 istället") → mode "edit": returnera HELA den ändrade taktiken; behåll allt som inte ska ändras exakt som det var.
+- Om det finns en aktuell kombination och beskrivningen är en ändring ("gör pausen längre", "låt LS spärra V2 istället") → mode "edit": returnera HELA den ändrade kombinationen; behåll allt som inte ska ändras exakt som det var.
 - Om beskrivningen är en ny rörelse → mode "new".
 - summary: en kort mening på svenska om vad du gjorde, och nämn osäkerheter eller antaganden.
-- source: hela taktiken i textformatet ovan, inget annat (ingen markdown, inga kodblock).`;
+- source: hela kombinationen i textformatet ovan, inget annat (ingen markdown, inga kodblock).`;
 
 const SCHEMA = {
   type: "object",
@@ -104,9 +104,9 @@ Deno.serve(async (req) => {
     : "";
   const context =
     `KLUBBENS ORDLISTA\n${String(glossary || "(tom)")}\n\n` +
-    `BEFINTLIGA TAKTIKER (mallar)\n${tpl || "(inga)"}`;
+    `BEFINTLIGA KOMBINATIONER (mallar)\n${tpl || "(inga)"}`;
   const ask =
-    (current ? `AKTUELL TAKTIK I EDITORN\n${String(current)}\n\n` : "AKTUELL TAKTIK I EDITORN\n(ingen – ny taktik)\n\n") +
+    (current ? `AKTUELL KOMBINATION I EDITORN\n${String(current)}\n\n` : "AKTUELL KOMBINATION I EDITORN\n(ingen – ny kombination)\n\n") +
     `TRÄNARENS BESKRIVNING\n${prompt}`;
 
   const params: any = {
