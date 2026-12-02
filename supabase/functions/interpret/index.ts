@@ -23,7 +23,8 @@ PLANEN
   6-0: V1 C3, V2 F6, V3 I7, H3 L7, H2 O6, H1 R3, MV K1.  5-1: V3 J7, H3 K9.  3-2-1: V1 C4, V2 F9, V3 J7, H3 K12, H2 O9, H1 R4.  4-2: V2 G7, V3 H10, H3 M10, H2 N7.
 
 TEXTFORMATET (en sak per rad, tider i sekunder med punkt som decimaltecken)
-namn <taktikens namn>
+namn <taktikens klassiska namn (huvudnamn)>
+callsign <lagets interna smeknamn – valfritt; behåll det som finns vid ändringar>
 typ anfall|försvar
 system 6-0|5-1|3-2-1|4-2
 taggar <kommaseparerade>

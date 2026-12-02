@@ -197,6 +197,14 @@ details.set summary{cursor:pointer;font-weight:700}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
 .fgrid label.f{margin-top:8px}
 #ecv{max-height:min(56vh,620px);margin:0 auto}
+.cs{font:700 17px/1.2 "Barlow Condensed",sans-serif;color:var(--redt);letter-spacing:.02em;margin:-2px 0 6px}
+.cs.big{font-size:22px;margin:6px 0 0}
+.names{display:grid;gap:2px}
+.ename,.ecall{border:1.5px dashed transparent!important;background:transparent!important;border-radius:8px;margin-left:-8px;padding:2px 8px!important;width:min(640px,80vw)!important}
+.ename{font:700 clamp(30px,4.5vw,44px)/1.1 "Barlow Condensed",sans-serif!important}
+.ecall{font:700 20px/1.2 "Barlow Condensed",sans-serif!important;color:var(--redt)}
+.ename:hover,.ecall:hover{border-color:var(--line)!important}
+.ename:focus,.ecall:focus{border-style:solid!important;border-color:var(--ink)!important;outline:none}
 </style>
 </head>
 <body>
@@ -268,7 +276,7 @@ function toV2(t){
   }
   return o;
 }
-function norm(t){if(!t)return t;if(t.v!==2)t=toV2(t);t.markers=t.markers||[];t.clips=t.clips||[];t.roles=t.roles||{};t.tags=t.tags||[];for(const c of t.clips)if(!c.id)c.id=nid();return t}
+function norm(t){if(!t)return t;if(t.v!==2)t=toV2(t);t.markers=t.markers||[];t.clips=t.clips||[];t.call=t.call||'';t.roles=t.roles||{};t.tags=t.tags||[];for(const c of t.clips)if(!c.id)c.id=nid();return t}
 
 /* ---------- engine ---------- */
 function holderAt(sim,tm){let h=sim.h0;for(const e of sim.bt){if(tm<e.s)break;h=e.t==='pass'?(tm>=e.s+(e.fly||.4)?e.to:null):null}return h}
@@ -447,7 +455,7 @@ function clipLine(c){
   return `${c.p} ${VERB[c.t]} ${c.to}`+(c.t==='feint'?' '+(c.side==='L'?'vänster':'höger'):'')+(c.t==='screen'&&c.on?' på '+c.on:'')+` ${nn(c.s)}-${nn(c.s+c.d)}`+(c.via?' via '+c.via:'');
 }
 function toText(t){
-  const L=['namn '+t.name,'typ '+(t.type==='off'?'anfall':'försvar')];
+  const L=['namn '+t.name];if(t.call)L.push('callsign '+t.call);L.push('typ '+(t.type==='off'?'anfall':'försvar'));
   if(t.system)L.push('system '+t.system);
   if(t.tags&&t.tags.length)L.push('taggar '+t.tags.join(', '));
   if(t.desc)L.push('beskrivning '+t.desc.replace(/\s*\n\s*/g,' '));
@@ -464,7 +472,7 @@ function toText(t){
 const NUM=s=>{const v=parseFloat(String(s??'').replace(',','.'));return isFinite(v)?v:null};
 const NRE='(\\d+(?:[.,]\\d+)?)';
 function fromText(src,base){
-  const t={v:2,id:base&&base.id||newTid(),name:'',type:'off',system:'6-0',tags:[],draft:false,desc:'',roles:{},setup:{pos:{},ball:null},markers:[],clips:[]};
+  const t={v:2,id:base&&base.id||newTid(),name:'',call:'',type:'off',system:'6-0',tags:[],draft:false,desc:'',roles:{},setup:{pos:{},ball:null},markers:[],clips:[]};
   const errs=[];let hadStart=false;
   String(src||'').replace(/\r/g,'').split('\n').forEach((raw,i)=>{
     const line=raw.trim();if(!line||line.startsWith('//'))return;
@@ -473,6 +481,7 @@ function fromText(src,base){
     const sp=line.search(/\s/),kw=(sp<0?line:line.slice(0,sp)).toLowerCase().replace(/:$/,''),rest=sp<0?'':line.slice(sp+1).trim();
     switch(kw){
       case'namn':t.name=rest;return;
+      case'callsign':case'call-sign':case'call':case'anrop':t.call=rest;return;
       case'typ':t.type=/^(f|def)/i.test(rest)?'def':'off';return;
       case'system':t.system=rest;return;
       case'taggar':t.tags=rest.split(',').map(s=>s.trim()).filter(Boolean);return;
@@ -569,13 +578,13 @@ function home(){
   const tags=[...new Set(list.flatMap(t=>t.tags||[]))];
   if(HS.tag&&!tags.includes(HS.tag))HS.tag=null;
   const q=HS.q.toLowerCase();
-  const shown=list.filter(t=>(!HS.tag||(t.tags||[]).includes(HS.tag))&&(!q||(t.name+' '+(t.desc||'')).toLowerCase().includes(q)));
+  const shown=list.filter(t=>(!HS.tag||(t.tags||[]).includes(HS.tag))&&(!q||(t.name+' '+(t.call||'')+' '+(t.desc||'')).toLowerCase().includes(q)));
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   <div class="homehead"><div><h1>Våra taktiker</h1><p class="muted" style="margin:6px 0 0">Välj en taktik, välj din position och följ ditt jobb steg för steg.</p></div>${ROLE==='admin'?'<button class="btn pri" id="new">+ Ny taktik</button>':''}</div>
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
-  <div class="filters"><input type="text" id="q" placeholder="Sök taktik" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
-  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3><div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${Math.max(1,t.markers.length)} steg · ${fmt(tLen(t))} s</div></div></a>`).join('')||`<div class="empty">Inga taktiker här än${ROLE==='admin'?' – skapa en med “+ Ny taktik”.':'.'}</div>`}</div>
+  <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
+  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${Math.max(1,t.markers.length)} steg · ${fmt(tLen(t))} s</div></div></a>`).join('')||`<div class="empty">Inga taktiker här än${ROLE==='admin'?' – skapa en med “+ Ny taktik”.':'.'}</div>`}</div>
   ${ROLE==='admin'?settingsHTML():''}
   </div></main>`;
   bindHeader();
@@ -584,16 +593,16 @@ function home(){
   const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const p=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   if(ROLE==='admin'){$('#new').onclick=newForm;bindSettings()}
 }
-function blankTactic(name,type,sys){return{v:2,id:newTid(),name,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:'M9'},markers:[{t:0,note:''}],clips:[]}}
+function blankTactic(name,type,sys,call=''){return{v:2,id:newTid(),name,call,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:'M9'},markers:[{t:0,note:''}],clips:[]}}
 function newForm(){
   const sysOpts=Object.keys(SYS).map(s=>`<option>${s}</option>`).join('');
-  $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny taktik</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss M9–HN">
+  $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny taktik</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss M9–HN"><label class="f" for="ncs">Call-sign (internt smeknamn, valfritt)</label><input type="text" id="ncs" placeholder="T.ex. Röd" maxlength="40">
   <div class="row2"><div><label class="f" for="nt">Typ</label><select id="nt"><option value="off">Anfall</option><option value="def">Försvar</option></select></div><div><label class="f" for="nsys">Försvarssystem (startuppställning)</label><select id="nsys">${sysOpts}</select></div></div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">I editorn kan du beskriva rörelsen i text och låta AI:n bygga den.</p>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="nok">Skapa och öppna editorn</button><button class="btn" id="nno">Avbryt</button></div><div class="status" id="nst"></div></div>`;
   $('#nt').value=HS.tab;$('#nn').focus();
   $('#nno').onclick=()=>$('#newf').innerHTML='';
-  $('#nok').onclick=()=>{const name=$('#nn').value.trim()||'Ny taktik';openEditor(blankTactic(name,$('#nt').value,$('#nsys').value),true)};
+  $('#nok').onclick=()=>{const name=$('#nn').value.trim()||'Ny taktik';openEditor(blankTactic(name,$('#nt').value,$('#nsys').value,$('#ncs').value.trim()),true)};
 }
 function settingsHTML(){
   const bk=ls.get('kv-backup');
@@ -628,7 +637,7 @@ function openView(t,preview){
   VW={t,sim,steps,tm:0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla taktiker</a>'}<h1>${esc(t.name)}</h1><div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
+  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla taktiker</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
     <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
@@ -728,7 +737,7 @@ function renderEditor(){
   const t=ED.t;
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
-  <div class="edtop"><div><span class="muted">${ED.isNew?'Ny taktik':'Redigerar'}</span><h1 id="edname">${esc(t.name)}</h1></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera taktik</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
+  <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny taktik':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera taktik</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="status" id="svst"></div>
   <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”M9 studsar höger, passar HN i fart, LS spärrar H2 och HN skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
   <div class="aist" id="aist">AI:n (Claude) bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
@@ -744,7 +753,7 @@ function renderEditor(){
   bindEditor();
   refresh();
 }
-function refresh(){if(!ED)return;ED.sim=prep(curT());drawTools();drawCourt();drawTL();drawSide();const n=$('#edname');if(n)n.textContent=curT().name}
+function refresh(){if(!ED)return;ED.sim=prep(curT());drawTools();drawCourt();drawTL();drawSide();const T2=curT(),n=$('#edname'),cl=$('#edcall');if(n&&document.activeElement!==n)n.value=T2.name;if(cl&&document.activeElement!==cl)cl.value=T2.call||'';if(n)n.disabled=cl.disabled=!!ED.prop}
 
 function drawTools(){
   const el=$('#tools');
@@ -925,7 +934,7 @@ VY skott @4.2</pre></details></div>`;
 }
 function metaPanel(){
   const t=ED.t,tags=t.type==='off'?OFFTAGS:DEFTAGS;
-  return `<div class="panel"><label class="f" style="margin-top:0">Namn</label><input type="text" data-f="name" value="${esc(t.name)}">
+  return `<div class="panel"><label class="f" style="margin-top:0">Klassiskt namn (huvudnamn)</label><input type="text" data-f="name" value="${esc(t.name)}"><label class="f">Call-sign (internt smeknamn)</label><input type="text" data-f="call" maxlength="40" value="${esc(t.call||'')}">
   <label class="f">Taggar (kommaseparerade)</label><input type="text" data-f="tags" value="${esc((t.tags||[]).join(', '))}"><div class="muted" style="font-size:13px;margin-top:4px">Förslag: ${tags.join(', ')}</div>
   <label class="f">Beskrivning</label><textarea data-f="desc">${esc(t.desc||'')}</textarea>
   <label class="chk"><input type="checkbox" data-f="draft" ${t.draft?'checked':''}>Markera som utkast</label>
@@ -942,6 +951,7 @@ function onSideChange(e){
   const el=e.target,fk=el.dataset.f;if(!fk||ED.prop)return;
   const t=ED.t,c=selClip(),v=el.type==='checkbox'?el.checked:el.value;
   if(fk==='name'){mut(()=>t.name=String(v).trim()||t.name);return}
+  if(fk==='call'){mut(()=>t.call=String(v).trim());return}
   if(fk==='tags'){mut(()=>t.tags=String(v).split(',').map(s=>s.trim()).filter(Boolean));return}
   if(fk==='desc'){mut(()=>t.desc=String(v).trim());return}
   if(fk==='draft'){mut(()=>t.draft=v);return}
@@ -993,6 +1003,7 @@ function startProp(nt,summary,mode,errs){
   const sig=c=>[c.p,c.t,c.to||'',c.on||'',c.via||'',c.side||'',r1(c.s),r1(c.d),r1(c.t==='pass'?(c.fly||.4):0)].join('|');
   const os=new Set(old.clips.map(sig)),ns=new Set(nt.clips.map(sig));
   const asNew=mode==='new'&&!ED.isNew&&old.clips.length>0;
+  if(!asNew&&!nt.call&&old.call)nt.call=old.call;
   nt.id=asNew?newTid():old.id;
   ED.prop={t:nt,summary,errs,asNew,newIds:new Set(nt.clips.filter(c=>!os.has(sig(c))).map(c=>c.id)),gone:old.clips.filter(c=>!ns.has(sig(c)))};
   stopEd();ED.selC=null;ED.selM=null;ED.selP=null;ED.time=0;ED.msg='';refresh();edPlay();
@@ -1005,6 +1016,7 @@ function keepProp(){
 }
 function discardProp(){stopEd();ED.prop=null;ED.time=0;ED.msg='Förslaget togs bort – inget ändrades.';ED.ok=true;refresh()}
 
+const k0=inp=>ED.t[inp.dataset.n]||'';
 /* editor bindings (once per renderEditor) */
 function bindEditor(){
   const svg=$('#ecv');
@@ -1028,6 +1040,10 @@ function bindEditor(){
   svg.addEventListener('click',e=>{if(ED.skipClick){ED.skipClick=false;return}if(ED.prop||e.target.closest('[data-h]'))return;courtClick(toM(e))});
   svg.addEventListener('dblclick',e=>{const h=e.target.closest('[data-h="via"]'),c=selClip();if(h&&c&&c.via)mut(()=>delete c.via,c.p+' springer rakt igen.')});
   $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const v=b.dataset.tool;if(v==='place'||v==='ball')ED.setupBall=v==='ball';else{ED.tool=v;if(v==='pass'||v==='shot')ED.selP=null}ED.msg='';refresh()};
+  root.querySelectorAll('[data-n]').forEach(inp=>{
+    inp.onchange=()=>{if(ED.prop)return;const k=inp.dataset.n,v=inp.value.trim();if(k==='name'&&!v){inp.value=ED.t.name;emsg('Taktiken måste ha ett klassiskt namn.');return}if((ED.t[k]||'')===v)return;mut(()=>ED.t[k]=v,k==='name'?'Namnet ändrat till ”'+v+'”.':(v?'Call-sign: ”'+v+'”.':'Call-sign borttaget.'))};
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}if(e.key==='Escape'){inp.value=k0(inp);inp.blur()}};
+  });
   const side=$('#side');
   side.addEventListener('change',onSideChange);
   side.addEventListener('input',e=>{if(e.target.id==='src')ED.src=e.target.value});
