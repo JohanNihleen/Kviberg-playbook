@@ -240,7 +240,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .login .go{background:#c8102e;color:#fff;border:0;border-radius:10px;padding:0 24px;font-weight:700;font-size:18px;cursor:pointer}
 .login .err{min-height:24px;margin-top:12px;font-weight:600;color:#a00d25}
 @media(max-width:760px){.login{grid-template-columns:1fr}.lphoto{min-height:30svh}.lmain{padding-top:24px}}
-#tbtn .ph{color:#777;font-weight:500}
+#tbtn .tph{color:#777;font-weight:500}
 </style>
 </head>
 <body>
@@ -642,7 +642,7 @@ function gate(msg){
       <div class="err" id="err" role="alert">${esc(msg||'')}</div>
     </form></div></div></div>`;
   const btn=$('#tbtn'),lst=$('#tlist');let act=0;
-  const paint=()=>{btn.innerHTML=team?`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`:`<span class="ph">Välj ditt lag</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent='Er plan för anfall och försvar, animerat steg för steg.';
+  const paint=()=>{btn.innerHTML=team?`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`:`<span class="tph">Välj ditt lag</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent='Er plan för anfall och försvar, animerat steg för steg.';
     lst.querySelectorAll('li').forEach((li,i)=>{li.setAttribute('aria-selected',TEAMS[i]===team);li.classList.toggle('act',i===act)});lst.setAttribute('aria-activedescendant','opt-'+TEAMS[act].id)};
   const open=o=>{lst.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){act=team?TEAMS.indexOf(team):0;paint();lst.focus();lst.querySelector('.act')?.scrollIntoView({block:'nearest'})}};
   const pick=i=>{team=TEAMS[i];$('#err').textContent='';open(false);paint();btn.focus()};
