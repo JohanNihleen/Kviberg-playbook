@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Kviberg Playbook</title>
+<link rel="icon" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style id="st">
 /* VOICE everyday: lagets egen playbook, sportig och tydlig
@@ -134,6 +135,68 @@ details.set summary{cursor:pointer;font-weight:700}
 .mob{display:none}
 @media(max-width:899px){.mob{display:block}}
 .boot{padding:40px;font-size:18px}
+
+.brand img{height:40px;width:auto;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.gate .logo{height:120px;width:auto;display:block;margin-bottom:10px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+.scrub{position:relative;height:16px;margin-top:12px;cursor:pointer;touch-action:none}
+.scrub .segs{display:flex;height:100%;border-radius:8px;overflow:hidden;background:var(--line)}
+.scrub .segs div{height:100%;border-right:2px solid var(--bg)}
+.scrub .segs div:last-child{border-right:0}
+.scrub .segs b{display:block;height:100%;width:0;background:var(--red)}
+.scrub i{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+.tm{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ai{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;margin-bottom:6px}
+.ai textarea{min-height:58px}
+.aist{font-size:14px;margin:0 0 12px;min-height:22px;font-weight:600;color:var(--muted)}
+.aist.err{color:var(--redt)}
+.ed2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+@media(max-width:1000px){.ed2{grid-template-columns:minmax(0,1fr)}}
+.ptabs{display:flex;border-bottom:2px solid var(--line);margin-bottom:12px}
+.ptabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 2px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.tlwrap{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);user-select:none}
+.tlbar{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line);background:var(--panel);flex-wrap:wrap;font-size:14px}
+.tlbar .pb{width:38px;height:38px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;font-size:15px}
+.tlgrid{display:grid;grid-template-columns:92px minmax(0,1fr)}
+.tlnames{border-right:1.5px solid var(--line)}
+.tlnames>div{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:700;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
+.tlnames>div.sel{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.tlnames>.rul{height:30px;cursor:default;padding:0 6px;gap:4px;background:var(--panel);border-bottom:1.5px solid var(--line)}
+.tlnames>.rul button{border:1.5px solid var(--line);background:var(--bg);border-radius:6px;width:28px;height:22px;cursor:pointer;font-weight:700;line-height:1}
+.tlnames>.dv,.tltracks>.dv{height:26px;font-size:12px;font-weight:700;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+.sw{width:11px;height:11px;display:inline-block}
+.sw.o{background:#c8102e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sw.t{background:#5d7385;border-radius:50%}
+.tlsc{overflow-x:auto}
+.tltracks{position:relative;min-width:100%}
+.ruler{height:30px;position:relative;border-bottom:1.5px solid var(--line);background:var(--panel);cursor:ew-resize}
+.ruler .tk{position:absolute;bottom:0;height:6px;border-left:1px solid var(--muted);font-style:normal}
+.ruler .tk.mj{height:10px}
+.ruler .tk span{position:absolute;bottom:9px;left:3px;font-size:11px;color:var(--muted)}
+.mk{position:absolute;top:2px;transform:translateX(-50%);min-width:20px;height:18px;padding:0 5px;border-radius:4px;background:#111;color:#fff;font:700 12px/18px Barlow,sans-serif;text-align:center;cursor:grab;z-index:4}
+.mk.sel{background:var(--red)}
+.ml{position:absolute;top:30px;bottom:0;border-left:1.5px dashed var(--muted);opacity:.5;pointer-events:none}
+.lane{height:34px;position:relative;border-bottom:1px solid var(--line)}
+.lane.sel{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.clip{position:absolute;top:4px;height:26px;border-radius:6px;font-size:12px;font-weight:600;padding:0 9px 0 7px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:grab;color:#fff;border:1.5px solid rgba(0,0,0,.35);z-index:2}
+.clip .rh{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;background:rgba(255,255,255,.18)}
+.clip.sel{outline:2.5px solid var(--ink);outline-offset:1px;z-index:3}
+.clip.bad{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,210,31,.75) 5px 9px)}
+.clip.new{box-shadow:0 0 0 3px #1d9a4e}
+.clip.gone{opacity:.6;background:transparent!important;color:var(--ink);border:1.5px dashed var(--redt);text-decoration:line-through;pointer-events:none;z-index:1}
+.k-run{background:#c8102e}.k-dribble{background:#7d0619}.k-feint{background:#e0602a}.k-screen{background:#111}.k-mark{background:#6d1a28}
+.clip.th{background:#5d7385}.clip.th.k-mark{background:#3e5262}.clip.th.k-dribble{background:#2c4152}
+.k-pass,.k-shot,.clip.th.k-pass,.clip.th.k-shot{background:#ffd21f;color:#3a2a00}
+.ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--red);pointer-events:none;z-index:5}
+.ph:before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--red)}
+.warnbox{background:#fff4c2;color:#3a2a00;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+.warnbox ul{margin:4px 0 0;padding-left:18px}
+.prop{border-color:#1d9a4e;box-shadow:inset 4px 0 0 #1d9a4e}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.45}
+.help{font-size:13px;color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+.fgrid label.f{margin-top:8px}
+#ecv{max-height:min(56vh,620px);margin:0 auto}
 </style>
 </head>
 <body>
@@ -143,8 +206,9 @@ details.set summary{cursor:pointer;font-weight:700}
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SB_URL='https://rqmiagzfetlrnztrttmz.supabase.co/rest/v1/rpc/';
+const FN_URL='https://rqmiagzfetlrnztrttmz.supabase.co/functions/v1/interpret';
 const SB_KEY='sb_publishable_vFrBWXU9j7dFyqNNWy4xUA_yZYderdM';
-let DATA={tactics:[]};
+let DATA={tactics:[],glossary:''};
 async function rpc(fn,args){
   const r=await fetch(SB_URL+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
   const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
@@ -152,69 +216,124 @@ async function rpc(fn,args){
   return j;
 }
 const root=document.getElementById('root');
+const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
 const COLS='ABCDEFGHIJKLMNOPQRST';
 const ATT=['VY','VN','M9','HN','HY','LS'];
 const DEF=['V1','V2','V3','H3','H2','H1','MV'];
+const ALLP=[...ATT,...DEF];
 const ATTPOS={VY:'A3',VN:'E10',M9:'J11',HN:'P10',HY:'T3',LS:'K8'};
 const SYS={'6-0':{V1:'C3',V2:'F6',V3:'I7',H3:'L7',H2:'O6',H1:'R3',MV:'K1'},'5-1':{V1:'C3',V2:'F6',V3:'J7',H3:'K9',H2:'O6',H1:'R3',MV:'K1'},'3-2-1':{V1:'C4',V2:'F9',V3:'J7',H3:'K12',H2:'O9',H1:'R4',MV:'K1'},'4-2':{V1:'C3',V2:'G7',V3:'H10',H3:'M10',H2:'N7',H1:'R3',MV:'K1'}};
 const OFFTAGS=['mot 6-0','mot 5-1','mot 3-2-1','mot 4-2','Kontring','Överläge','Underläge','Frikast'];
 const DEFTAGS=['6-0','5-1','3-2-1','4-2'];
 const OFF=[.48,.38];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const ease=u=>u<.5?2*u*u:1-((-2*u+2)**2)/2;
+const ease=u=>{u=clamp(u);return u<.5?2*u*u:1-((-2*u+2)**2)/2};
 const lerp=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];
+const isCell=s=>/^[A-T](1[0-5]|[1-9])$/.test(s);
 function cellXY(c){const m=/^([A-T])(\d{1,2})$/.exec(String(c||'').toUpperCase());if(!m)return[10,10];return[COLS.indexOf(m[1])+.5,clamp(+m[2],1,20)-.5]}
 function xyCell(p){const c=clamp(Math.floor(p[0]),0,19),r=clamp(Math.floor(p[1])+1,1,15);return COLS[c]+r}
 const sideOf=id=>ATT.includes(id)?'A':'D';
 const isOurs=(t,id)=>(t.type==='off')===(sideOf(id)==='A');
 const ourIds=t=>(t.type==='off'?ATT:DEF).filter(id=>t.setup.pos[id]);
+const theirIds=t=>(t.type==='off'?DEF:ATT).filter(id=>t.setup.pos[id]);
 function pushOut(p){const px=clamp(p[0],8.5,11.5);let dx=p[0]-px,dy=Math.max(p[1],0);const d=Math.hypot(dx,dy);if(d>=6.1)return p;if(d<1e-6){dx=0;dy=1}const L=Math.hypot(dx,dy);return[px+dx/L*6.15,dy/L*6.15]}
 function guard(tg){const dx=10-tg[0],dy=0-tg[1],L=Math.hypot(dx,dy)||1;return pushOut([tg[0]+dx/L*1.1,tg[1]+dy/L*1.1])}
-const MOVES=['run','feint','dribble','screen','mark'];
+const MOVES=['run','feint','dribble','screen','mark'],BALLS=['pass','shot'];
+const r2=v=>Math.round(v*100)/100;
+const fmt=v=>String(r2(v)).replace('.',',');
+const GOALP=[10.6,-.45];
+let CID=0;const nid=()=>'c'+(Date.now()%1e7).toString(36)+(CID++).toString(36);
+const newTid=()=>'t'+Date.now().toString(36);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const cEnd=c=>c.t==='pass'?c.s+(c.fly||.4):c.t==='shot'?c.s+.4:c.s+(c.d||0);
+function tLen(t){let e=1.5;for(const c of t.clips)e=Math.max(e,cEnd(c)+.6);for(const m of t.markers)e=Math.max(e,m.t+1);return r2(e)}
 
-function simulate(t){
-  const S0={pos:{},ball:{}};
-  for(const id in t.setup.pos)S0.pos[id]=cellXY(t.setup.pos[id]);
-  S0.ball=t.setup.ball&&S0.pos[t.setup.ball]?{h:t.setup.ball}:{p:[10,10.5]};
-  const snaps=[S0],meta=[];
-  for(const st of t.steps){
-    const S=snaps[snaps.length-1],E={pos:{...S.pos},ball:{...S.ball}},moves={};
-    for(const a of st.actions)if(['run','feint','dribble','screen'].includes(a.t)&&E.pos[a.p]){E.pos[a.p]=cellXY(a.to);moves[a.p]=a}
-    for(const a of st.actions)if(a.t==='mark'&&E.pos[a.p]&&E.pos[a.on]){E.pos[a.p]=guard(E.pos[a.on]);moves[a.p]=a}
-    const ba=st.actions.find(a=>a.t==='pass'||a.t==='shot');
-    const valid=!!ba&&S.ball.h===ba.p&&(ba.t==='shot'||(!!E.pos[ba.to]&&ba.to!==ba.p));
-    if(valid)E.ball=ba.t==='pass'?{h:ba.to}:{p:[10.6,-.45]};
-    const mid=valid&&ba.t==='pass'&&ba.mid,nm=!Object.keys(moves).length;
-    const moveEnd=valid&&!mid&&!nm?.62:1;
-    const t0=!valid?1:mid?.3:nm?.12:.62,t1=!valid?1:mid?.85:nm?.85:(ba.t==='shot'?.92:1);
-    meta.push({moves,ba:valid?ba:null,moveEnd,t0,t1});
-    snaps.push(E);
+/* ---------- v1 -> v2 ---------- */
+function toV2(t){
+  const o={v:2,id:t.id,name:t.name||'',type:t.type||'off',system:t.system||'6-0',tags:t.tags||[],draft:!!t.draft,desc:t.desc||'',roles:t.roles||{},setup:clone(t.setup||{pos:{},ball:null}),markers:[],clips:[]};
+  let T=0;
+  for(const st of (t.steps||[])){
+    const D=st.dur||1.5;o.markers.push({t:r2(T),note:st.note||''});
+    const ba=(st.actions||[]).find(a=>a.t==='pass'||a.t==='shot'),mid=ba&&ba.t==='pass'&&ba.mid,md=ba&&!mid?.62*D:D;
+    for(const a of (st.actions||[])){
+      const c={id:nid(),p:a.p,t:a.t};
+      if(a.t==='mark'){c.s=r2(T);c.d=r2(D);c.on=a.on}
+      else if(MOVES.includes(a.t)){c.s=r2(T);c.d=r2(md);c.to=a.to;if(a.on)c.on=a.on;if(a.t==='feint')c.side='R'}
+      else if(a.t==='pass'){c.to=a.to;if(mid){c.s=r2(T+.3*D);c.fly=r2(.55*D)}else{c.s=r2(T+.62*D);c.fly=r2(.38*D)}}
+      else if(a.t==='shot')c.s=r2(T+.62*D);
+      else continue;
+      o.clips.push(c);
+    }
+    T+=D;
   }
-  return{snaps,meta};
+  return o;
 }
-function posAt(sim,k,id,p){
-  if(k<=0)return sim.snaps[0].pos[id];
-  const S=sim.snaps[k-1],E=sim.snaps[k],m=sim.meta[k-1],a=S.pos[id],b=E.pos[id];
-  if(!a)return null;
-  const e=ease(clamp(p/m.moveEnd));let q=lerp(a,b,e);
-  const mv=m.moves[id];
-  if(mv&&mv.t==='feint'){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,o=Math.sin(Math.PI*2*e)*.75;q=[q[0]-dy/L*o,q[1]+dx/L*o]}
+function norm(t){if(!t)return t;if(t.v!==2)t=toV2(t);t.markers=t.markers||[];t.clips=t.clips||[];t.roles=t.roles||{};t.tags=t.tags||[];for(const c of t.clips)if(!c.id)c.id=nid();return t}
+
+/* ---------- engine ---------- */
+function holderAt(sim,tm){let h=sim.h0;for(const e of sim.bt){if(tm<e.s)break;h=e.t==='pass'?(tm>=e.s+(e.fly||.4)?e.to:null):null}return h}
+function prep(t){
+  const home={},mv={};
+  for(const id in t.setup.pos){home[id]=cellXY(t.setup.pos[id]);mv[id]=[]}
+  const sim={t,home,mv,bt:[],warn:{},T:tLen(t),h0:t.setup.ball&&home[t.setup.ball]?t.setup.ball:null};
+  for(const c of t.clips){
+    if(!home[c.p]){sim.warn[c.id]=c.p+' är inte med i uppställningen';continue}
+    if(MOVES.includes(c.t)){if(c.t==='mark'?!home[c.on]:!isCell(c.to)){sim.warn[c.id]='Saknar mål';continue}mv[c.p].push(c)}
+  }
+  for(const id in mv){mv[id].sort((a,b)=>a.s-b.s);const L=mv[id];for(let i=1;i<L.length;i++)if(L[i].s<L[i-1].s+L[i-1].d-1e-3)sim.warn[L[i].id]='Krockar med '+id+'s förra rörelse'}
+  let h=sim.h0;
+  for(const e of t.clips.filter(c=>BALLS.includes(c.t)).sort((a,b)=>a.s-b.s)){
+    if(!h){sim.warn[e.id]='Ingen har bollen här';continue}
+    if(h!==e.p){sim.warn[e.id]=h+' har bollen här, inte '+e.p;continue}
+    if(e.t==='pass'&&(!home[e.to]||e.to===e.p||sideOf(e.to)!==sideOf(e.p))){sim.warn[e.id]='Ogiltig mottagare';continue}
+    sim.bt.push(e);h=e.t==='pass'?e.to:null;
+  }
+  for(const id in mv)for(const c of mv[id])if(c.t==='dribble'&&holderAt(sim,c.s+.01)!==c.p&&!sim.warn[c.id])sim.warn[c.id]=c.p+' har inte bollen när studsen börjar';
+  return sim;
+}
+function bez(A,V,B,u){if(!V)return lerp(A,B,u);const C=[2*V[0]-(A[0]+B[0])/2,2*V[1]-(A[1]+B[1])/2],m=1-u;return[m*m*A[0]+2*m*u*C[0]+u*u*B[0],m*m*A[1]+2*m*u*C[1]+u*u*B[1]]}
+function clipPt(c,A,B,u){
+  let q=bez(A,c.via?cellXY(c.via):null,B,u);
+  if(c.t==='feint'){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,o=Math.sin(Math.PI*2*u)*.75*(c.side==='L'?-1:1);q=[q[0]-dy/L*o,q[1]+dx/L*o]}
   return q;
 }
-const withOff=p=>[p[0]+OFF[0],p[1]+OFF[1]];
-function ballAt(sim,k,p){
-  if(k<=0){const b=sim.snaps[0].ball;return{xy:b.h?withOff(sim.snaps[0].pos[b.h]):b.p,s:1}}
-  const S=sim.snaps[k-1],m=sim.meta[k-1],h=S.ball.h;
-  if(!h)return{xy:S.ball.p,s:1};
-  const hp=x=>withOff(posAt(sim,k,h,x));
-  let s=1;const mv=m.moves[h];
-  if(mv&&mv.t==='dribble'&&p<m.moveEnd)s=.72+.28*Math.abs(Math.cos(p*Math.PI*7));
-  if(!m.ba||p<m.t0)return{xy:hp(p),s};
-  const A=hp(m.t0),B=m.ba.t==='pass'?withOff(posAt(sim,k,m.ba.to,m.t1)):sim.snaps[k].ball.p;
-  if(p>=m.t1)return{xy:m.ba.t==='pass'?withOff(posAt(sim,k,m.ba.to,p)):B,s:1};
-  const u=(p-m.t0)/(m.t1-m.t0);
-  return{xy:lerp(A,B,u),s:1+.45*Math.sin(Math.PI*u)};
+function pos(sim,id,tm,dep=0){
+  let P=sim.home[id];if(!P)return null;
+  for(const c of sim.mv[id]){
+    if(tm<=c.s)return P;
+    const A=P,end=c.s+c.d;
+    if(c.t==='mark'){
+      const tg=x=>dep>3?A:guard(pos(sim,c.on,x,dep+1));
+      if(tm<end)return lerp(A,tg(tm),ease((tm-c.s)/Math.min(.6,c.d)));
+      P=tg(end);continue;
+    }
+    const B=cellXY(c.to);
+    if(tm<end)return clipPt(c,A,B,ease((tm-c.s)/c.d));
+    P=B;
+  }
+  return P;
 }
+const withOff=p=>[p[0]+OFF[0],p[1]+OFF[1]];
+function ball(sim,tm){
+  let h=sim.h0;
+  for(const e of sim.bt){
+    if(tm<e.s)break;
+    const fl=e.t==='pass'?(e.fly||.4):.35,A=withOff(pos(sim,e.p,e.s));
+    if(tm<e.s+fl){const u=(tm-e.s)/fl,B=e.t==='pass'?withOff(pos(sim,e.to,e.s+fl)):GOALP;return{xy:lerp(A,B,u),s:1+.45*Math.sin(Math.PI*u)}}
+    if(e.t==='shot')return{xy:GOALP,s:1,goal:tm-(e.s+fl)};
+    h=e.to;
+  }
+  if(!h)return null;
+  let s=1;const d=sim.mv[h].find(c=>c.t==='dribble'&&tm>c.s&&tm<c.s+c.d);if(d)s=.72+.28*Math.abs(Math.cos((tm-d.s)*Math.PI*4.4));
+  return{xy:withOff(pos(sim,h,tm)),s,h};
+}
+function stepList(t,T){
+  const ms=[...t.markers].sort((a,b)=>a.t-b.t);
+  if(!ms.length)return[{t0:0,t1:T,note:'',mi:-1}];
+  return ms.map((m,i)=>({t0:i===0?0:m.t,t1:i+1<ms.length?ms[i+1].t:T,note:m.note||'',mi:t.markers.indexOf(m)}));
+}
+function stepIdx(steps,tm){let k=0;for(let i=0;i<steps.length;i++)if(steps[i].t0<=tm+1e-6)k=i;return k}
+const clipsOfStep=(t,steps,k)=>t.clips.filter(c=>stepIdx(steps,c.s)===k).sort((a,b)=>a.s-b.s);
 
 /* ---------- SVG ---------- */
 const VB='-1.4 -1.5 22 17.9';
@@ -231,7 +350,7 @@ function courtSVG(){
   let lab='';
   for(let i=0;i<20;i++)lab+=`<text x="${i+.5}" y="15.85" class="lb">${COLS[i]}</text>`;
   for(let r=1;r<=15;r++)lab+=`<text x="-.7" y="${r-.5}" class="lb">${r}</text>`;
-  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}</style>
+  return `<style>.lb{font:600 .52px Barlow,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}.hd{cursor:grab}</style>
 <rect x="0" y="0" width="20" height="15" fill="url(#floor)"/><rect x="0" y="0" width="20" height="15" fill="url(#planks)"/>
 <path d="${gl}" stroke="#6b3d12" stroke-opacity=".17" stroke-width=".035"/>
 <path d="M5 0V15M10 0V15M15 0V15M0 5H20M0 10H20" stroke="#6b3d12" stroke-opacity=".14" stroke-width=".05"/>
@@ -245,7 +364,7 @@ ${lab}`;
 }
 function pieceSVG(t,id,p,o={}){
   if(!p)return'';
-  const ours=isOurs(t,id),[x,y]=p.map(v=>+v.toFixed(3)),op=o.dim?' opacity=".4"':o.ghost?' opacity=".35"':'';
+  const ours=isOurs(t,id),[x,y]=p.map(v=>+v.toFixed(3)),op=o.dim?' opacity=".4"':'';
   let s='';
   if(o.hi)s+=`<circle cx="${x}" cy="${y}" r="1.05" fill="#ffd21f" fill-opacity=".55" stroke="#111" stroke-width=".06"/>`;
   if(o.sel)s+=`<circle cx="${x}" cy="${y}" r="1" fill="none" stroke="#111" stroke-width=".12" stroke-dasharray=".25 .15"/>`;
@@ -253,72 +372,159 @@ function pieceSVG(t,id,p,o={}){
   else s+=`<g${op}><circle cx="${x}" cy="${y}" r=".58" fill="#5d7385" stroke="#22323f" stroke-width=".09"/><text x="${x}" y="${y+.02}" class="pl" fill="#fff">${esc(id)}</text></g>`;
   return s;
 }
-function shorten(a,b,d){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<=d+.05)return null;return[b[0]-dx/L*d,b[1]-dy/L*d]}
 const f=p=>p[0].toFixed(2)+' '+p[1].toFixed(2);
-function arrowsSVG(t,sim,k,o={}){
-  if(k<1||k>t.steps.length)return'';
-  const S=sim.snaps[k-1],E=sim.snaps[k],m=sim.meta[k-1];let s='';
-  const dimOf=id=>o.role&&id!==o.role?' opacity=".22"':'';
-  for(const id in m.moves){
-    const a=m.moves[id],A=S.pos[id],B=E.pos[id];if(!A||!B)continue;
-    const ours=isOurs(t,id),col=ours?'#7d0619':'#2c4152',mk=ours?'ar-o':'ar-t',end=shorten(A,B,.68);
-    if(!end)continue;
-    const op=dimOf(id);
-    if(a.t==='feint'){let pts=[];for(let i=0;i<=16;i++)pts.push(posAt(sim,k,id,m.moveEnd*i/16));pts[16]=end;s+=`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="${col}" stroke-width=".11" marker-end="url(#${mk})"${op}/>`}
-    else if(a.t==='mark')s+=`<path d="M${f(A)}L${f(end)}" stroke="${col}" stroke-width=".08" stroke-dasharray=".08 .16" stroke-linecap="round" marker-end="url(#${mk})"${op}/>`;
-    else if(a.t==='dribble')s+=`<path d="M${f(A)}L${f(end)}" stroke="${col}" stroke-width=".11" stroke-dasharray=".05 .2" stroke-linecap="round" marker-end="url(#${mk})"${op}/>`;
-    else s+=`<path d="M${f(A)}L${f(end)}" stroke="${col}" stroke-width=".1" stroke-dasharray=".32 .2" marker-end="url(#${mk})"${op}/>`;
-    if(a.t==='screen'){const on=E.pos[a.on];let dx=0,dy=-1;if(on){dx=on[0]-B[0];dy=on[1]-B[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L}const c=[B[0]+dx*.72,B[1]+dy*.72];s+=`<path d="M${f([c[0]-dy*.6,c[1]+dx*.6])}L${f([c[0]+dy*.6,c[1]-dx*.6])}" stroke="${col}" stroke-width=".2" stroke-linecap="round"${op}/>`}
+function trimEnd(pts,d){
+  const B=pts[pts.length-1];let i=pts.length-2;
+  while(i>=0&&Math.hypot(pts[i][0]-B[0],pts[i][1]-B[1])<d)i--;
+  if(i<0)return null;
+  const P=pts[i],L=Math.hypot(B[0]-P[0],B[1]-P[1]);
+  return[...pts.slice(0,i+1),[B[0]-(B[0]-P[0])/L*d,B[1]-(B[1]-P[1])/L*d]];
+}
+function clipPts(sim,c,n=24){
+  const pts=[];
+  if(c.t==='mark'){for(let i=0;i<=n;i++)pts.push(pos(sim,c.p,c.s+c.d*i/n));return pts}
+  const A=pos(sim,c.p,c.s),B=cellXY(c.to);for(let i=0;i<=n;i++)pts.push(clipPt(c,A,B,i/n));return pts;
+}
+function clipArrow(sim,c,o={}){
+  const t=sim.t;if(!sim.home[c.p])return'';
+  const ours=isOurs(t,c.p),col=ours?'#7d0619':'#2c4152',mk=ours?'ar-o':'ar-t',op=o.dim?' opacity=".22"':'',k=o.sel?1.7:1;
+  if(c.t==='pass'||c.t==='shot'){
+    if(!sim.bt.includes(c))return'';
+    const fl=c.t==='pass'?(c.fly||.4):.35,A=withOff(pos(sim,c.p,c.s)),B=c.t==='pass'?withOff(pos(sim,c.to,c.s+fl)):[10.6,-.2];
+    const E=trimEnd([A,B],.3);if(!E)return'';
+    return `<path d="M${f(E[0])}L${f(E[1])}" stroke="#fff" stroke-width="${(c.t==='shot'?.14:.1)*k}" marker-end="url(#ar-b)"${op}/>`;
   }
-  if(m.ba){
-    const h=m.ba.p,A=withOff(posAt(sim,k,h,m.t0));
-    const B=m.ba.t==='pass'?withOff(posAt(sim,k,m.ba.to,m.t1)):[10.6,-.2];
-    const end=shorten(A,B,.3)||B,op=o.role&&h!==o.role&&m.ba.to!==o.role?' opacity=".3"':'';
-    s+=`<path d="M${f(A)}L${f(end)}" stroke="#fff" stroke-width="${m.ba.t==='shot'?.14:.1}" marker-end="url(#ar-b)"${op}/>`;
-  }
+  if(sim.warn[c.id]&&!sim.mv[c.p].includes(c))return'';
+  const pts=clipPts(sim,c),tr=trimEnd(pts,.68);if(!tr)return'';
+  const d='M'+tr.map(f).join('L');let s='';
+  if(c.t==='mark')s=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${.08*k}" stroke-dasharray=".08 .16" stroke-linecap="round" marker-end="url(#${mk})"${op}/>`;
+  else if(c.t==='dribble')s=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${.11*k}" stroke-dasharray=".05 .2" stroke-linecap="round" marker-end="url(#${mk})"${op}/>`;
+  else if(c.t==='feint')s=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${.11*k}" marker-end="url(#${mk})"${op}/>`;
+  else s=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${.1*k}" stroke-dasharray=".32 .2" marker-end="url(#${mk})"${op}/>`;
+  if(c.t==='screen'){const B=pts[pts.length-1],on=c.on&&sim.home[c.on]?pos(sim,c.on,c.s+c.d):null;let dx=0,dy=-1;if(on){dx=on[0]-B[0];dy=on[1]-B[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L}const q=[B[0]+dx*.72,B[1]+dy*.72];s+=`<path d="M${f([q[0]-dy*.6,q[1]+dx*.6])}L${f([q[0]+dy*.6,q[1]-dx*.6])}" stroke="${col}" stroke-width=".2" stroke-linecap="round"${op}/>`}
   return s;
 }
-function sceneSVG(t,sim,k,p,o={}){
-  let s=arrowsSVG(t,sim,o.arrowStep??k,o);
-  const ids=Object.keys(sim.snaps[0].pos);
-  ids.sort((a,b)=>(a===o.role)-(b===o.role));
-  for(const id of ids)s+=pieceSVG(t,id,posAt(sim,k,id,p),{dim:o.role&&id!==o.role,hi:o.role===id,sel:o.sel===id});
-  const b=ballAt(sim,k,p);
+function sceneSVG(sim,tm,o={}){
+  const t=sim.t;let s='';
+  for(const c of (o.clips||[]))s+=clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id});
+  const ids=Object.keys(sim.home);ids.sort((a,b)=>(a===o.role)-(b===o.role));
+  for(const id of ids)s+=pieceSVG(t,id,pos(sim,id,tm),{dim:o.role&&id!==o.role,hi:o.role===id,sel:o.sel===id});
+  const b=ball(sim,tm);
   if(b&&b.xy)s+=`<circle cx="${b.xy[0].toFixed(3)}" cy="${b.xy[1].toFixed(3)}" r="${(.27*b.s).toFixed(3)}" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`;
-  if(o.goal)s+=`<rect x="8.5" y="-.95" width="3" height=".95" fill="#ffd21f" opacity="${o.goal.toFixed(2)}"/>`;
+  if(b&&b.goal!=null&&b.goal<1.6)s+=`<rect x="8.5" y="-.95" width="3" height=".95" fill="#ffd21f" opacity="${(.45+.35*Math.sin(b.goal*20)).toFixed(2)}"/>`;
   return s;
 }
 function miniSVG(t){
-  const sim=simulate(t);let pts=[],s='';
-  for(let k=0;k<=t.steps.length;k++){const b=ballAt(sim,k,1);if(b.xy)pts.push(b.xy)}
-  for(const id in sim.snaps[0].pos){const [x,y]=sim.snaps[0].pos[id];s+=isOurs(t,id)?`<path d="M${x} ${y-.75}L${x-.7} ${y+.5}L${x+.7} ${y+.5}Z" fill="#c8102e" stroke="#111" stroke-width=".14" stroke-linejoin="round"/>`:`<circle cx="${x}" cy="${y}" r=".55" fill="#5d7385"/>`}
+  const sim=prep(t);let pts=[],s='';
+  for(let i=0;i<=60;i++){const b=ball(sim,sim.T*i/60);if(b&&b.xy)pts.push(b.xy)}
+  for(const id in sim.home){const [x,y]=sim.home[id];s+=isOurs(t,id)?`<path d="M${x} ${y-.75}L${x-.7} ${y+.5}L${x+.7} ${y+.5}Z" fill="#c8102e" stroke="#111" stroke-width=".14" stroke-linejoin="round"/>`:`<circle cx="${x}" cy="${y}" r=".55" fill="#5d7385"/>`}
   return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true"><rect width="20" height="15" fill="url(#floor)"/><path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#c9783a" fill-opacity=".5" stroke="#fff" stroke-width=".18"/><path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".16" stroke-dasharray=".6 .45"/><rect x="8.5" y="-.9" width="3" height=".9" fill="#fff" fill-opacity=".6"/>${s}${pts.length>1?`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="#111" stroke-width=".22" stroke-linejoin="round"/>`:''}${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r=".45" fill="#ffd21f" stroke="#111" stroke-width=".12"/>`:''}</svg>`;
 }
 
 /* ---------- text ---------- */
-function phrase(a){
-  switch(a.t){
-    case'run':return`Spring till ${a.to}`;
-    case'feint':return`Finta/bryt mot ${a.to}`;
-    case'dribble':return`Studsa till ${a.to}`;
-    case'screen':return`Spärra ${a.on||''} vid ${a.to}`;
-    case'mark':return`Markera ${a.on}`;
-    case'pass':return`Passa till ${a.to}${a.mid?' i löpningen':''}`;
+const VERB={run:'spring',dribble:'studs',feint:'fint',screen:'spärr',mark:'markera',pass:'pass',shot:'skott'};
+const VERBS={spring:'run',springa:'run',springer:'run',löp:'run',löpning:'run',run:'run',studs:'dribble',studsa:'dribble',studsar:'dribble',dribbla:'dribble',fint:'feint',finta:'feint',fintar:'feint',spärr:'screen',spärra:'screen',spärrar:'screen',markera:'mark',markerar:'mark',pass:'pass',passa:'pass',passar:'pass',passning:'pass',skott:'shot',skjut:'shot',skjuter:'shot'};
+function phrase(c){
+  const v=c.via?` i båge via ${c.via}`:'';
+  switch(c.t){
+    case'run':return`Spring till ${c.to}${v}`;
+    case'feint':return`Finta åt ${c.side==='L'?'vänster':'höger'}, gå mot ${c.to}${v}`;
+    case'dribble':return`Studsa till ${c.to}${v}`;
+    case'screen':return`Spärra ${c.on||''} vid ${c.to}${v}`;
+    case'mark':return`Markera ${c.on}`;
+    case'pass':return`Passa till ${c.to}`;
     case'shot':return'Skjut!';
   }return'';
 }
-function roleLines(st,role){const out=[];for(const a of st.actions){if(a.p===role)out.push(phrase(a));if(a.t==='pass'&&a.to===role)out.push(`Ta emot från ${a.p}`)}return out}
-function edLine(a,S){
-  const from=S.pos[a.p]?xyCell(S.pos[a.p]):'?';
-  switch(a.t){
-    case'run':return`${a.p}: ${from} → ${a.to}`;
-    case'feint':return`${a.p}: ${from} ⇝ ${a.to} (fint)`;
-    case'dribble':return`${a.p}: ${from} → ${a.to} (studs)`;
-    case'screen':return`${a.p}: ${from} → ${a.to} (spärr mot ${a.on||'–'})`;
-    case'mark':return`${a.p}: markerar ${a.on}`;
-    case'pass':return`${a.p}: passar → ${a.to}`;
-    case'shot':return`${a.p}: skott`;
-  }return'';
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const nn=v=>String(r2(v));
+function clipLine(c){
+  switch(c.t){
+    case'mark':return`${c.p} markera ${c.on} ${nn(c.s)}-${nn(c.s+c.d)}`;
+    case'pass':return`${c.p} pass ${c.to} @${nn(c.s)}`+(c.fly&&Math.abs(c.fly-.4)>.001?` flyg ${nn(c.fly)}`:'');
+    case'shot':return`${c.p} skott @${nn(c.s)}`;
+  }
+  return `${c.p} ${VERB[c.t]} ${c.to}`+(c.t==='feint'?' '+(c.side==='L'?'vänster':'höger'):'')+(c.t==='screen'&&c.on?' på '+c.on:'')+` ${nn(c.s)}-${nn(c.s+c.d)}`+(c.via?' via '+c.via:'');
+}
+function toText(t){
+  const L=['namn '+t.name,'typ '+(t.type==='off'?'anfall':'försvar')];
+  if(t.system)L.push('system '+t.system);
+  if(t.tags&&t.tags.length)L.push('taggar '+t.tags.join(', '));
+  if(t.desc)L.push('beskrivning '+t.desc.replace(/\s*\n\s*/g,' '));
+  if(t.draft)L.push('utkast ja');
+  for(const id of ourIds(t))if(t.roles&&t.roles[id])L.push(`roll ${id}: ${t.roles[id].replace(/\s*\n\s*/g,' ')}`);
+  L.push('start '+ALLP.filter(id=>t.setup.pos[id]).map(id=>id+' '+t.setup.pos[id]).join(', ')+(t.setup.ball?' boll '+t.setup.ball:''));
+  const steps=stepList(t,tLen(t)),cs=[...t.clips].sort((a,b)=>a.s-b.s);
+  const ms=[...t.markers].sort((a,b)=>a.t-b.t);
+  if(ms.length&&ms[0].t>0)cs.filter(c=>c.s<ms[0].t-1e-6).forEach(c=>L.push(clipLine(c)));
+  ms.forEach((m,i)=>{L.push(`## ${nn(m.t)}${m.note?' '+m.note.replace(/\s*\n\s*/g,' '):''}`);cs.filter(c=>c.s>=m.t-1e-6&&(i+1>=ms.length||c.s<ms[i+1].t-1e-6)).forEach(c=>L.push(clipLine(c)))});
+  if(!ms.length)cs.forEach(c=>L.push(clipLine(c)));
+  return L.join('\n');
+}
+const NUM=s=>{const v=parseFloat(String(s??'').replace(',','.'));return isFinite(v)?v:null};
+const NRE='(\\d+(?:[.,]\\d+)?)';
+function fromText(src,base){
+  const t={v:2,id:base&&base.id||newTid(),name:'',type:'off',system:'6-0',tags:[],draft:false,desc:'',roles:{},setup:{pos:{},ball:null},markers:[],clips:[]};
+  const errs=[];let hadStart=false;
+  String(src||'').replace(/\r/g,'').split('\n').forEach((raw,i)=>{
+    const line=raw.trim();if(!line||line.startsWith('//'))return;
+    const E=m=>errs.push(`Rad ${i+1}: ${m}`);
+    if(line.startsWith('#')){const m=new RegExp('^#+\\s*@?'+NRE+'\\s*(?:s\\b|sek\\b)?\\s*[:–-]?\\s*(.*)$').exec(line);if(!m)return E('stegmarkören behöver en tid, t.ex. "## 1.5 Kommentar"');t.markers.push({t:r2(NUM(m[1])),note:m[2].trim()});return}
+    const sp=line.search(/\s/),kw=(sp<0?line:line.slice(0,sp)).toLowerCase().replace(/:$/,''),rest=sp<0?'':line.slice(sp+1).trim();
+    switch(kw){
+      case'namn':t.name=rest;return;
+      case'typ':t.type=/^(f|def)/i.test(rest)?'def':'off';return;
+      case'system':t.system=rest;return;
+      case'taggar':t.tags=rest.split(',').map(s=>s.trim()).filter(Boolean);return;
+      case'beskrivning':t.desc=rest;return;
+      case'utkast':t.draft=/^(ja|j|true|1)/i.test(rest);return;
+      case'roll':{const m=/^([A-Za-z0-9]{2})\s*:?\s*(.*)$/.exec(rest);if(!m||!ALLP.includes(m[1].toUpperCase()))return E('okänd position i roll');t.roles[m[1].toUpperCase()]=m[2].trim();return}
+      case'start':{hadStart=true;const tk=rest.replace(/[,;]/g,' ').split(/\s+/).filter(Boolean);
+        for(let j=0;j<tk.length;j++){const a=tk[j].toUpperCase();
+          if(a==='BOLL'||a==='BOLLEN'){const b=(tk[j+1]||'').toUpperCase();if(ALLP.includes(b))t.setup.ball=b;else E('"boll" ska följas av en position');j++;continue}
+          if(ALLP.includes(a)){const c=(tk[j+1]||'').toUpperCase();if(isCell(c)){t.setup.pos[a]=c;j++}else E(a+' saknar ruta i start');continue}
+          E('förstod inte "'+tk[j]+'" i start')}
+        return}
+    }
+    const tk=line.split(/\s+/),p=tk[0].toUpperCase().replace(/:$/,'');
+    if(!ALLP.includes(p))return E('förstod inte raden – den ska börja med ett nyckelord eller en position');
+    const ty=VERBS[(tk[1]||'').toLowerCase()];
+    if(!ty)return E('okänd handling "'+(tk[1]||'')+'"');
+    const c={id:nid(),p,t:ty};let range=null,at=null,bad=false;
+    for(let j=2;j<tk.length;j++){
+      const w=tk[j].replace(/[,;]$/,''),W=w.toUpperCase(),lw=w.toLowerCase();let m;
+      if(lw==='via'){const v=(tk[++j]||'').toUpperCase().replace(/[,;]$/,'');if(isCell(v))c.via=v;else{E('"via" ska följas av en ruta');bad=true}continue}
+      if(lw==='på'){const v=(tk[++j]||'').toUpperCase();if(ALLP.includes(v))c.on=v;else{E('"på" ska följas av en position');bad=true}continue}
+      if(lw==='flyg'){c.fly=NUM(tk[++j]);continue}
+      if(lw==='vänster'||lw==='vänster,'){c.side='L';continue}
+      if(lw==='höger'){c.side='R';continue}
+      if(lw==='@'){at=NUM(tk[++j]);continue}
+      if(m=new RegExp('^'+NRE+'\\s*[-–]\\s*'+NRE+'s?$').exec(w)){range=[NUM(m[1]),NUM(m[2])];continue}
+      if(m=new RegExp('^@'+NRE+'s?$').exec(w)){at=NUM(m[1]);continue}
+      if(['till','mot','s','sek','i','båge'].includes(lw))continue;
+      if((ty==='mark'||ty==='pass')&&!c[ty==='mark'?'on':'to']&&ALLP.includes(W)){c[ty==='mark'?'on':'to']=W;continue}
+      if(MOVES.includes(ty)&&ty!=='mark'&&!c.to&&isCell(W)){c.to=W;continue}
+      if(ty==='screen'&&!c.on&&ALLP.includes(W)){c.on=W;continue}
+      if(new RegExp('^'+NRE+'$').test(w)&&at==null&&!range){at=NUM(w);continue}
+      E('förstod inte "'+w+'"');bad=true;
+    }
+    if(bad)return;
+    const s0=range?range[0]:at;
+    if(s0==null)return E('tid saknas (t.ex. 0.5-1.5 eller @1.2)');
+    c.s=r2(s0);
+    if(MOVES.includes(ty)){
+      if(ty==='mark'?!c.on:!c.to)return E(ty==='mark'?'vem ska markeras?':'ruta saknas');
+      const d=range?range[1]-range[0]:1;if(!(d>.05))return E('sluttiden måste vara efter starttiden');c.d=r2(d);
+      if(ty==='feint'&&!c.side)c.side='R';
+    }else if(ty==='pass'){if(!c.to)return E('vem ska få passningen?');c.fly=r2(c.fly||.4)}
+    t.clips.push(c);
+  });
+  if(!hadStart){t.setup.pos={...ATTPOS,...(SYS[t.system]||SYS['6-0'])};t.setup.ball=t.setup.ball||'M9'}
+  if(!t.name)t.name=(base&&base.name)||'Ny taktik';
+  for(const c of t.clips){if(!t.setup.pos[c.p])errs.push(`${c.p} används men står inte i start`);if((c.on&&!t.setup.pos[c.on])||(c.t==='pass'&&!t.setup.pos[c.to]))errs.push(`${c.on||c.to} används men står inte i start`)}
+  t.markers.sort((a,b)=>a.t-b.t);
+  if(!t.markers.length)t.markers.push({t:0,note:''});
+  return{t,errs};
 }
 
 /* ---------- state + persistence ---------- */
@@ -326,24 +532,24 @@ const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},se
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let ROLE=null,PIN=ss.get('kv-pin');
 let VW=null,ED=null;
-const clone=o=>JSON.parse(JSON.stringify(o));
-function errMsg(e){const c=e&&e.code;if(c==='not_admin'||c==='bad_pin')return'Admin-koden gäller inte längre – lås och logga in igen.';if(c==='too_large')return'Taktiken är för stor för att sparas.';if(c==='bad_pins')return'Koderna måste vara minst 4 tecken och olika.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
+function errMsg(e){const c=e&&e.code;if(c==='not_admin'||c==='bad_pin')return'Admin-koden gäller inte längre – lås och logga in igen.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_pins')return'Koderna måste vara minst 4 tecken och olika.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
 function backup(){ls.set('kv-backup',JSON.stringify({at:Date.now(),data:DATA}))}
 async function saveTactic(t){
-  try{await rpc('save_tactic',{pin:PIN,tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
+  try{t=norm(t);await rpc('save_tactic',{pin:PIN,tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
   catch(e){return{ok:false,msg:errMsg(e)}}
 }
+function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||''}
 
 /* ---------- shell ---------- */
 function header(){
-  return `<header class="top g"><div class="wrap"><a class="brand" href="#"><i></i>Kvibergs HK <span>Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':''}<button id="lock">Lås</button></div></div></header>`;
+  return `<header class="top g"><div class="wrap"><a class="brand" href="#">${LOGO}Kvibergs HK <span>Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':''}<button id="lock">Lås</button></div></div></header>`;
 }
-function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();ED=null;location.hash='';route()}}
+function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();stopEd();ED=null;location.hash='';route()}}
 function gate(msg){
-  root.innerHTML=`<div class="gate"><div class="box"><div class="brand"><i></i>Kvibergs HK</div><h1>Playbook</h1><p>Anfall och försvar, steg för steg.</p><form id="pinf"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN-kod" placeholder="PIN"><button>Öppna</button></form><div class="err" id="err">${esc(msg||'')}</div></div></div>`;
+  root.innerHTML=`<div class="gate"><div class="box"><img class="logo" src="logo.png" alt="Kvibergs HK" onerror="this.remove()"><h1>Playbook</h1><p>Kvibergs HK – anfall och försvar, steg för steg.</p><form id="pinf"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN-kod" placeholder="PIN"><button>Öppna</button></form><div class="err" id="err">${esc(msg||'')}</div></div></div>`;
   $('#pin').focus();
   $('#pinf').onsubmit=async e=>{e.preventDefault();const v=$('#pin').value.trim();if(!v)return;$('#err').textContent='Kontrollerar…';
-    try{const d=await rpc('get_playbook',{pin:v});ROLE=d.role;DATA.tactics=d.tactics||[];PIN=v;ss.set('kv-pin',v);route()}
+    try{const d=await rpc('get_playbook',{pin:v});load(d);PIN=v;ss.set('kv-pin',v);route()}
     catch(er){$('#err').textContent=er.code==='bad_pin'?'Fel kod, försök igen.':'Kunde inte nå servern – kontrollera nätet.';$('#pin').value='';$('#pin').focus()}};
 }
 function route(){
@@ -369,31 +575,32 @@ function home(){
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
   <div class="filters"><input type="text" id="q" placeholder="Sök taktik" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
-  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3><div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${t.steps.length} steg</div></div></a>`).join('')||`<div class="empty">Inga taktiker här än${ROLE==='admin'?' – skapa en med “+ Ny taktik”.':'.'}</div>`}</div>
+  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3><div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${Math.max(1,t.markers.length)} steg · ${fmt(tLen(t))} s</div></div></a>`).join('')||`<div class="empty">Inga taktiker här än${ROLE==='admin'?' – skapa en med “+ Ny taktik”.':'.'}</div>`}</div>
   ${ROLE==='admin'?settingsHTML():''}
   </div></main>`;
   bindHeader();
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.tab;HS.tag=null;home()});
   root.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{HS.tag=HS.tag===b.dataset.tag?null:b.dataset.tag;home()});
-  const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const pos=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)};
+  const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const p=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   if(ROLE==='admin'){$('#new').onclick=newForm;bindSettings()}
 }
+function blankTactic(name,type,sys){return{v:2,id:newTid(),name,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:'M9'},markers:[{t:0,note:''}],clips:[]}}
 function newForm(){
   const sysOpts=Object.keys(SYS).map(s=>`<option>${s}</option>`).join('');
   $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny taktik</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss M9–HN">
   <div class="row2"><div><label class="f" for="nt">Typ</label><select id="nt"><option value="off">Anfall</option><option value="def">Försvar</option></select></div><div><label class="f" for="nsys">Försvarssystem (startuppställning)</label><select id="nsys">${sysOpts}</select></div></div>
+  <p class="muted" style="font-size:14px;margin:10px 0 0">I editorn kan du beskriva rörelsen i text och låta AI:n bygga den.</p>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="nok">Skapa och öppna editorn</button><button class="btn" id="nno">Avbryt</button></div><div class="status" id="nst"></div></div>`;
   $('#nt').value=HS.tab;$('#nn').focus();
   $('#nno').onclick=()=>$('#newf').innerHTML='';
-  $('#nok').onclick=()=>{const name=$('#nn').value.trim();if(!name){$('#nst').textContent='Ge taktiken ett namn.';return}
-    const type=$('#nt').value,sys=$('#nsys').value;
-    const t={id:'t'+Date.now().toString(36),name,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:type==='off'?'M9':'M9'},steps:[{dur:1.5,note:'',actions:[]}]};
-    openEditor(t,true)};
+  $('#nok').onclick=()=>{const name=$('#nn').value.trim()||'Ny taktik';openEditor(blankTactic(name,$('#nt').value,$('#nsys').value),true)};
 }
 function settingsHTML(){
   const bk=ls.get('kv-backup');
-  return `<details class="set"><summary>Inställningar och säkerhetskopia</summary>
-  <div class="row2" style="max-width:520px"><div><label class="f" for="vp">Ny PIN för spelare</label><input type="text" id="vp" placeholder="T.ex. 0000" autocomplete="off"></div><div><label class="f" for="ap">Ny PIN för admin</label><input type="text" id="ap" placeholder="T.ex. 1234" autocomplete="off"></div></div>
+  return `<details class="set"><summary>Inställningar, ordlista och säkerhetskopia</summary>
+  <label class="f" for="gl">Ordlista för AI-editorn – hur vi säger saker i Kviberg</label><textarea id="gl" style="min-height:200px">${esc(DATA.glossary)}</textarea>
+  <button class="btn sm" id="glsave" style="margin-top:8px">Spara ordlista</button>
+  <div class="row2" style="max-width:520px;margin-top:10px"><div><label class="f" for="vp">Ny PIN för spelare</label><input type="text" id="vp" placeholder="T.ex. 0000" autocomplete="off"></div><div><label class="f" for="ap">Ny PIN för admin</label><input type="text" id="ap" placeholder="T.ex. 1234" autocomplete="off"></div></div>
   <button class="btn sm" id="pins" style="margin-top:10px">Byt koder</button>
   <label class="f" for="json">Hela playbooken som JSON (kopiera för säkerhetskopia, eller klistra in och importera)</label><textarea id="json" style="min-height:120px;font-family:ui-monospace,monospace;font-size:12px">${esc(JSON.stringify({tactics:DATA.tactics}))}</textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="imp">Importera och spara</button>${bk?'<button class="btn sm" id="rest">Läs in lokal kopia</button>':''}</div>
@@ -401,9 +608,10 @@ function settingsHTML(){
 }
 function bindSettings(){
   const st=$('#setst');
+  $('#glsave').onclick=async()=>{const v=$('#gl').value;st.textContent='Sparar ordlistan…';try{await rpc('save_glossary',{pin:PIN,text_in:v});DATA.glossary=v;st.textContent='Ordlistan är sparad. AI:n använder den från nästa tolkning.'}catch(e){st.textContent=errMsg(e)}};
   $('#pins').onclick=async()=>{const v=$('#vp').value.trim(),a=$('#ap').value.trim();if(v.length<4||a.length<4||v===a){st.textContent='Koderna måste vara minst 4 tecken och olika.';return}
     st.textContent='Sparar…';try{await rpc('set_pins',{pin:PIN,new_view:v,new_admin:a});PIN=a;ss.set('kv-pin',a);st.textContent='Koderna är bytta. Berätta de nya för laget.';$('#vp').value='';$('#ap').value=''}catch(e){st.textContent=errMsg(e)}};
-  $('#imp').onclick=async()=>{let list;try{const d=JSON.parse($('#json').value);list=Array.isArray(d)?d:d.tactics;if(!Array.isArray(list)||list.some(t=>!t||!t.id||!t.setup||!Array.isArray(t.steps)))throw 0}catch(e){st.textContent='Ogiltig JSON – inget ändrades.';return}
+  $('#imp').onclick=async()=>{let list;try{const d=JSON.parse($('#json').value);list=Array.isArray(d)?d:d.tactics;if(!Array.isArray(list)||list.some(t=>!t||!t.id||!t.setup||!(Array.isArray(t.steps)||Array.isArray(t.clips))))throw 0}catch(e){st.textContent='Ogiltig JSON – inget ändrades.';return}
     st.textContent='Sparar '+list.length+' taktiker…';let ok=0,err='';for(const t of list){const r=await saveTactic(t);if(r.ok)ok++;else err=r.msg}
     st.textContent=ok+' av '+list.length+' sparade.'+(err?' '+err:'');};
   const rb=$('#rest');if(rb)rb.onclick=()=>{try{const b=JSON.parse(ls.get('kv-backup'));$('#json').value=JSON.stringify({tactics:b.data.tactics});st.textContent='Lokal kopia från '+new Date(b.at).toLocaleString('sv-SE')+' inläst i rutan. Tryck “Importera och spara”.'}catch(e){st.textContent='Kunde inte läsa lokal kopia.'}};
@@ -412,17 +620,17 @@ function bindSettings(){
 /* ---------- viewer ---------- */
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null}
 function openView(t,preview){
-  const sim=simulate(t);
+  stopEd();
+  const sim=prep(t),steps=stepList(t,sim.T);
   let role=ls.get('kv-me');if(role&&!ourIds(t).includes(role))role=null;
-  VW={t,sim,k:0,p:0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
-  const N=t.steps.length;
+  VW={t,sim,steps,tm:0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
   <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla taktiker</a>'}<h1>${esc(t.name)}</h1><div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
     <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
-    <div class="prog" id="prog">${t.steps.map((s,i)=>`<div style="flex:${s.dur||1.5}" data-k="${i+1}" title="Steg ${i+1}"><b></b></div>`).join('')}</div>
-    <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span>
+    <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
+    <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${[.5,1,2].map(v=>`<button data-sp="${v}" aria-pressed="${v===1}">${String(v).replace('.',',')}×</button>`).join('')}</div></div>
     <div class="note" id="note"></div>
   </div>
@@ -431,186 +639,481 @@ function openView(t,preview){
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
   const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t),false);
-  $('#pp').onclick=()=>{if(VW.playing){VW.playing=false;updCtrl();return}if(VW.k===0||(VW.k>=N&&VW.p>=1)){VW.k=Math.min(1,N);VW.p=0}VW.until=null;play()};
-  $('#nx').onclick=()=>gotoStep(Math.min(N,VW.k+(VW.k===0?1:(VW.p>=1?1:0))||1));
-  $('#pv').onclick=()=>gotoStep(Math.max(0,VW.p<.15?VW.k-1:VW.k));
-  $('#rs').onclick=()=>{VW.playing=false;VW.k=0;VW.p=0;drawView()};
+  const T=sim.T;
+  $('#pp').onclick=()=>{if(VW.playing){VW.playing=false;updCtrl();return}if(VW.tm>=T-.01)VW.tm=0;VW.until=null;play()};
+  $('#nx').onclick=()=>{const k=stepIdx(steps,VW.tm);gotoStep(VW.tm<=steps[k].t0+.02&&!VW.playing?k:Math.min(steps.length-1,k+1))};
+  $('#pv').onclick=()=>{const k=stepIdx(steps,VW.tm);if(VW.tm-steps[k].t0>.3)gotoStep(k);else if(k>0)gotoStep(k-1);else{VW.playing=false;VW.tm=0;drawView()}};
+  $('#rs').onclick=()=>{VW.playing=false;VW.tm=0;drawView()};
   root.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{VW.speed=+b.dataset.sp;root.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  root.querySelectorAll('#prog [data-k]').forEach(d=>d.onclick=()=>gotoStep(+d.dataset.k));
+  const sc=$('#scrub');
+  const setX=x=>{const r=sc.getBoundingClientRect();VW.tm=clamp((x-r.left)/r.width)*T;drawView()};
+  sc.onpointerdown=e=>{VW.playing=false;sc.setPointerCapture(e.pointerId);setX(e.clientX);sc.onpointermove=ev=>setX(ev.clientX)};
+  sc.onpointerup=()=>{sc.onpointermove=null};
+  sc.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();VW.playing=false;VW.tm=clamp(VW.tm+(e.key==='ArrowRight'?.1:-.1),0,T);drawView()}};
   root.querySelectorAll('#rch [data-r]').forEach(b=>b.onclick=()=>{VW.role=b.dataset.r||null;ls.set('kv-me',VW.role||'');root.querySelectorAll('#rch [data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSide();VW.lastK=-1;drawView()});
   renderSide();drawView();
 }
-function gotoStep(k){if(!VW)return;if(k<=0){VW.k=0;VW.p=0;VW.playing=false;drawView();return}VW.k=k;VW.p=0;VW.until=k;play()}
+function gotoStep(k){if(!VW)return;const s=VW.steps[k];VW.tm=s.t0;VW.until=s.t1;play()}
 function play(){VW.playing=true;VW.last=null;if(VW.raf)cancelAnimationFrame(VW.raf);VW.raf=requestAnimationFrame(tick);updCtrl()}
 function tick(ts){
   if(!VW||!VW.playing)return;
   const dt=VW.last==null?0:Math.min(.1,(ts-VW.last)/1000);VW.last=ts;
-  const N=VW.t.steps.length,st=VW.t.steps[VW.k-1],dur=st&&st.dur||1.5;
-  VW.p+=dt*VW.speed/dur;
-  if(VW.p>=1+.3/dur){if(VW.until===VW.k||VW.k>=N){VW.p=1;VW.playing=false}else{VW.k++;VW.p=0}}
+  VW.tm+=dt*VW.speed;
+  if(VW.until!=null&&VW.tm>=VW.until){VW.tm=VW.until;VW.playing=false}
+  if(VW.tm>=VW.sim.T){VW.tm=VW.sim.T;VW.playing=false}
   drawView();
   if(VW.playing)VW.raf=requestAnimationFrame(tick);
 }
 function updCtrl(){const b=$('#pp');if(b){b.textContent=VW.playing?'❚❚':'▶';b.setAttribute('aria-label',VW.playing?'Pausa':'Spela')}}
 function drawView(){
-  const{t,sim,k,role}=VW,p=clamp(VW.p),N=t.steps.length;
-  let goal=0;const m=sim.meta[k-1];
-  if(m&&m.ba&&m.ba.t==='shot'&&p>=m.t1)goal=.45+.35*Math.sin(VW.p*20);
-  $('#dyn').innerHTML=sceneSVG(t,sim,k,p,{role,arrowStep:k===0?1:k,goal:goal>0?goal:0});
-  root.querySelectorAll('#prog b').forEach((b,i)=>b.style.width=(i<k-1?100:i===k-1?p*100:0)+'%');
+  const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
+  $('#dyn').innerHTML=sceneSVG(sim,tm,{role,clips:clipsOfStep(t,steps,k)});
+  root.querySelectorAll('#scrub .segs b').forEach((b,i)=>{const s=steps[i];b.style.width=(tm>=s.t1?100:tm<=s.t0?0:(tm-s.t0)/(s.t1-s.t0)*100)+'%'});
+  $('#knob').style.left=(tm/sim.T*100)+'%';
+  $('#tmx').textContent=fmt(tm)+' s';
   if(VW.lastK!==k){
     VW.lastK=k;
-    $('#sn').textContent=k===0?'Uppställning':`Steg ${k}/${N}`;
-    $('#note').textContent=k===0?(N?'Startläget. Tryck ▶ för att spela hela taktiken, eller klicka på ett steg.':'Taktiken har inga steg än.'):(t.steps[k-1].note||'—');
+    $('#sn').textContent=`Steg ${k+1}/${N}`;
+    $('#note').textContent=steps[k].note||(t.clips.length?'—':'Taktiken har inga rörelser än.');
     root.querySelectorAll('#tl li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
   }
   updCtrl();
 }
+function stepLines(t,steps,k,role){
+  const st=steps[k],out=[];
+  for(const c of clipsOfStep(t,steps,k)){
+    const off=c.s-st.t0,tt=off>.05?` (+${fmt(off)} s)`:'';
+    if(role){if(c.p===role)out.push(phrase(c)+tt);else if(c.t==='pass'&&c.to===role)out.push(`Ta emot från ${c.p}`+tt)}
+    else if(isOurs(t,c.p))out.push(`${c.p}: ${lc(phrase(c))}`);
+  }
+  return out;
+}
 function renderSide(){
-  const{t,role}=VW;
+  const{t,role,steps}=VW;
   $('#task').innerHTML=role&&t.roles&&t.roles[role]?`<div class="task"><b>Din uppgift som ${esc(role)}</b>${esc(t.roles[role])}</div>`:'';
-  $('#tl').innerHTML=t.steps.map((st,i)=>{
-    let main,idle=false;
-    if(role){const L=roleLines(st,role);idle=!L.length;main=idle?'Stå kvar / håll din motspelare':L.join(' · ')}
-    else main=st.actions.filter(a=>isOurs(t,a.p)).map(a=>`${a.p}: ${phrase(a).toLowerCase()}`).join(' · ')||'—';
-    return `<li data-k="${i+1}" class="${VW.k===i+1?'on':''}"><button><span class="n">${i+1}</span><span><span class="a${idle?' idle':''}">${esc(main)}</span>${st.note?`<div class="s">${esc(st.note)}</div>`:''}</span></button></li>`;
+  $('#tl').innerHTML=steps.map((st,i)=>{
+    const L=stepLines(t,steps,i,role),idle=role&&!L.length;
+    const main=idle?'Stå kvar / håll din motspelare':L.join(' · ')||'—';
+    return `<li data-k="${i}" class="${VW.lastK===i?'on':''}"><button><span class="n">${i+1}</span><span><span class="a${idle?' idle':''}">${esc(main)}</span>${st.note?`<div class="s">${esc(st.note)}</div>`:''}</span></button></li>`;
   }).join('');
   root.querySelectorAll('#tl li').forEach(li=>li.querySelector('button').onclick=()=>gotoStep(+li.dataset.k));
 }
 
 /* ---------- editor ---------- */
-function openEditor(t,isNew){stopView();ED={t,k:isNew?0:1,tool:'run',sel:null,mid:false,msg:'',ok:false,isNew,hover:null,orig:isNew?null:t.id};if(!t.steps.length)ED.k=0;renderEditor()}
-function edMsg(m,ok){ED.msg=m;ED.ok=!!ok}
-const TOOLS=[['run','Spring'],['feint','Fint'],['dribble','Studs'],['screen','Spärr'],['pass','Passa'],['mark','Markera']];
+const TOOLS=[['run','Spring'],['dribble','Studs'],['feint','Fint'],['screen','Spärr'],['mark','Markera'],['pass','Passa'],['shot','Skott']];
+const PAD=14;
+function stopEd(){if(ED&&ED.raf)cancelAnimationFrame(ED.raf);if(ED)ED.playing=false}
+function openEditor(t,isNew){
+  stopView();
+  ED={t:norm(t),isNew,orig:isNew?null:t.id,time:0,selP:null,selC:null,selM:null,tool:'run',tab:'clip',pxs:110,hideTh:false,hist:[],fut:[],prop:null,playing:false,raf:0,aiBusy:false,src:null,setupBall:false,msg:'',ok:false,sim:null};
+  renderEditor();
+}
+const curT=()=>ED.prop?ED.prop.t:ED.t;
+const selClip=()=>ED.selC&&curT().clips.find(c=>c.id===ED.selC);
+function snapHist(){ED.hist.push(JSON.stringify(ED.t));if(ED.hist.length>200)ED.hist.shift();ED.fut=[];ED.src=null}
+function mut(fn,msg,ok=true){snapHist();fn();if(msg!==undefined){ED.msg=msg;ED.ok=ok}refresh()}
+function fixSel(){if(ED.selC&&!ED.t.clips.find(c=>c.id===ED.selC))ED.selC=null;if(ED.selM!=null&&!ED.t.markers[ED.selM])ED.selM=null}
+function undo(){if(ED.prop){discardProp();return}if(!ED.hist.length){emsg('Inget mer att ångra.');return}ED.fut.push(JSON.stringify(ED.t));ED.t=JSON.parse(ED.hist.pop());ED.src=null;fixSel();ED.msg='Ångrat.';ED.ok=true;refresh()}
+function redo(){if(ED.prop||!ED.fut.length)return;ED.hist.push(JSON.stringify(ED.t));ED.t=JSON.parse(ED.fut.pop());ED.src=null;fixSel();ED.msg='Gjort om.';ED.ok=true;refresh()}
+function emsg(m,ok){ED.msg=m;ED.ok=!!ok;const e=$('#emsg');if(e){e.textContent=m;e.className='msg'+(ok?' ok':'')}}
+function settle(p,keep){
+  const ms=ED.t.clips.filter(x=>x.p===p&&MOVES.includes(x.t)).sort((a,b)=>a.s-b.s||(a===keep?-1:b===keep?1:0));
+  for(let i=1;i<ms.length;i++){const e=ms[i-1].s+ms[i-1].d;if(ms[i].s<e-1e-3)ms[i].s=r2(e)}
+}
+
 function renderEditor(){
-  const{t,k}=ED,sim=simulate(t),N=t.steps.length,S=k===0?sim.snaps[0]:sim.snaps[k-1],st=t.steps[k-1];
-  const holder=S.ball.h;
+  stopEd();
+  const t=ED.t;
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
-  <div class="edtop"><div><span class="muted">${ED.isNew?'Ny taktik':'Redigerar'}</span><h1>${esc(t.name)}</h1></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera taktik</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
+  <div class="edtop"><div><span class="muted">${ED.isNew?'Ny taktik':'Redigerar'}</span><h1 id="edname">${esc(t.name)}</h1></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera taktik</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="status" id="svst"></div>
-  <div class="ed">
-   <aside><div class="steps">${[0,...t.steps.map((_,i)=>i+1)].map(i=>`<button class="st" data-k="${i}" aria-current="${i===k}"><b>${i===0?'Uppställning':'Steg '+i}</b><span>${i===0?Object.keys(t.setup.pos).length+' spelare':t.steps[i-1].actions.length+' handlingar · '+String(t.steps[i-1].dur||1.5).replace('.',',')+' s'}</span></button>`).join('')}</div>
-   <div style="display:grid;gap:6px;margin-top:10px"><button class="btn sm" id="addst">+ Nytt steg${k>0&&k<N?' efter '+k:''}</button>${k>0?`<button class="btn sm danger" id="delst">Ta bort steg ${k}</button>`:''}</div></aside>
-   <section>
-    ${k===0?`<div class="tools"><button aria-pressed="${ED.tool!=='ball'}" data-tool="place">Flytta spelare</button><button aria-pressed="${ED.tool==='ball'}" data-tool="ball">Ge bollen</button></div>`:
-    `<div class="tools">${TOOLS.map(([v,l])=>`<button data-tool="${v}" aria-pressed="${ED.tool===v}">${l}</button>`).join('')}<button id="shot" ${holder?'':'disabled'}>Skott${holder?' ('+holder+')':''}</button></div>`}
-    <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair">${courtSVG()}<g id="hov"></g><g id="edyn"></g></svg></div>
-    <div class="edinfo"><span class="msg${ED.ok?' ok':''}" id="emsg">${esc(ED.msg||hint())}</span><span class="muted" id="ecell">Ruta: –</span></div>
-   </section>
-   <aside>${k===0?setupPanel(t,S):stepPanel(t,st,S)}${metaPanel(t)}</aside>
-  </div></div></main>`;
+  <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”M9 studsar höger, passar HN i fart, LS spärrar H2 och HN skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
+  <div class="aist" id="aist">AI:n (Claude) bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
+  <div class="ed2">
+   <section><div class="tools" id="tools"></div>
+    <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg></div>
+    <div class="edinfo"><span class="msg" id="emsg"></span><span class="muted" id="ecell">Ruta: –</span></div></section>
+   <aside id="side"></aside>
+  </div>
+  <div class="tlwrap" id="tlw"></div>
+  </div></main>`;
   bindHeader();
-  $('#edyn').innerHTML=edScene(t,sim,k);
-  const svg=$('#ecv');
-  const toM=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
-  svg.onmousemove=e=>{const p=toM(e);const inC=p[0]>=0&&p[0]<20&&p[1]>=0&&p[1]<15;$('#ecell').textContent='Ruta: '+(inC?xyCell(p):'–');$('#hov').innerHTML=inC?`<rect x="${Math.floor(p[0])}" y="${Math.floor(p[1])}" width="1" height="1" fill="#fff" fill-opacity=".45"/>`:''};
-  svg.onmouseleave=()=>{$('#hov').innerHTML='';$('#ecell').textContent='Ruta: –'};
-  svg.onclick=e=>{edClick(toM(e),sim,S);renderEditor()};
-  root.querySelectorAll('.steps [data-k]').forEach(b=>b.onclick=()=>{ED.k=+b.dataset.k;ED.sel=null;edMsg('');renderEditor()});
-  root.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{ED.tool=b.dataset.tool==='place'?'run':b.dataset.tool;edMsg('');renderEditor()});
-  $('#addst').onclick=()=>{const at=k===0?N:k;t.steps.splice(at,0,{dur:1.5,note:'',actions:[]});ED.k=at+1;ED.sel=null;edMsg('Nytt steg '+(at+1)+' – spelarna står där förra steget slutade.',true);renderEditor()};
-  const ds=$('#delst');if(ds)ds.onclick=()=>{if(ds.dataset.c){t.steps.splice(k-1,1);ED.k=Math.min(k,t.steps.length);edMsg('Steg borttaget.',true);renderEditor()}else{ds.dataset.c=1;ds.textContent='Säker? Klicka igen'}};
-  const sb=$('#shot');if(sb)sb.onclick=()=>{st.actions=st.actions.filter(a=>a.t!=='pass'&&a.t!=='shot');st.actions.push({p:holder,t:'shot'});edMsg(holder+' skjuter i slutet av steget.',true);renderEditor()};
-  bindPanels(t,st,S);
-  $('#cancel').onclick=()=>{const id=ED.orig;ED=null;location.hash=id?'t-'+id:'';route()};
-  $('#prev').onclick=()=>{collectMeta(t);const tt=clone(t);openView(tt,true)};
-  $('#save').onclick=async()=>{collectMeta(t);if(!t.name.trim()){$('#svst').textContent='Taktiken behöver ett namn.';return}
-    $('#svst').textContent='Sparar…';const r=await saveTactic(clone(t));$('#svst').textContent=r.msg;
-    if(r.ok){ED=null;if(location.hash==='#t-'+t.id)route();else location.hash='t-'+t.id}};
-  const dt=$('#deltac');if(dt)dt.onclick=async()=>{if(!dt.dataset.c){dt.dataset.c=1;dt.textContent='Säker? Klicka igen';return}
-    $('#svst').textContent='Raderar…';try{await rpc('delete_tactic',{pin:PIN,tactic_id:ED.orig});DATA.tactics=DATA.tactics.filter(x=>x.id!==ED.orig);backup();ED=null;location.hash='';route()}catch(e){$('#svst').textContent=errMsg(e)}};
+  bindEditor();
+  refresh();
+}
+function refresh(){if(!ED)return;ED.sim=prep(curT());drawTools();drawCourt();drawTL();drawSide();const n=$('#edname');if(n)n.textContent=curT().name}
+
+function drawTools(){
+  const el=$('#tools');
+  if(ED.prop){el.innerHTML='<span class="muted" style="font-weight:600">Förslag från AI – ✓ Behåll eller ✕ Ångra till höger.</span>';return}
+  if(ED.tab==='setup'){el.innerHTML=`<button data-tool="place" aria-pressed="${!ED.setupBall}">Flytta spelare</button><button data-tool="ball" aria-pressed="${ED.setupBall}">Ge bollen</button>`;return}
+  el.innerHTML=TOOLS.map(([v,l])=>`<button data-tool="${v}" aria-pressed="${ED.tool===v}">${l}</button>`).join('');
 }
 function hint(){
-  const{k,tool,sel}=ED;
-  if(k===0)return tool==='ball'?'Klicka på den spelare som ska ha bollen från start.':(sel?`Klicka på rutan där ${sel} ska stå.`:'Klicka på en spelare och sedan på en ruta för att placera den.');
-  if(tool==='pass')return'Klicka på medspelaren som bollhållaren ska passa till.';
-  if(tool==='mark')return sel?`Klicka på motspelaren som ${sel} ska markera.`:'Klicka först på spelaren som ska markera.';
-  return sel?`Klicka på rutan dit ${sel} ska (${TOOLS.find(x=>x[0]===tool)[1].toLowerCase()}).`:'Klicka på en spelare, sedan på en ruta.';
+  if(ED.prop)return'Förslaget spelas upp på planen. Gröna klipp är nya, överstrukna försvinner.';
+  if(ED.tab==='setup')return ED.setupBall?'Klicka på den spelare som ska ha bollen från start.':(ED.selP?`Klicka på rutan där ${ED.selP} ska stå från start.`:'Klicka på en spelare och sedan på en ruta.');
+  const at=fmt(ED.time)+' s';
+  if(ED.tool==='pass')return`Klicka på medspelaren som bollhållaren ska passa till (vid ${at}).`;
+  if(ED.tool==='shot')return`Klicka på planen så skjuter bollhållaren vid ${at}.`;
+  if(ED.tool==='mark')return ED.selP?`Klicka på motspelaren som ${ED.selP} ska markera (från ${at}).`:'Klicka på spelaren som ska markera.';
+  const tl=TOOLS.find(x=>x[0]===ED.tool)[1].toLowerCase();
+  return ED.selP?`Klicka på rutan dit ${ED.selP} ska (${tl}) – startar vid ${at}. Dra i vit ring/romb för att ändra mål och båge.`:'Klicka på en spelare, sedan på en ruta. Klippet startar vid tidslinjens röda markör.';
 }
-function hitPiece(S,p){let best=null,bd=.85;for(const id in S.pos){const d=Math.hypot(S.pos[id][0]-p[0],S.pos[id][1]-p[1]);if(d<bd){bd=d;best=id}}return best}
-function edClick(p,sim,S){
-  const{t,k,tool}=ED,hit=hitPiece(S,p),inC=p[0]>=0&&p[0]<20&&p[1]>=0&&p[1]<15,cell=inC?xyCell(p):null;
-  if(k===0){
-    if(tool==='ball'){if(hit){t.setup.ball=hit;edMsg(hit+' har bollen från start.',true)}return}
-    if(hit){ED.sel=hit;edMsg('');return}
-    if(ED.sel&&cell){t.setup.pos[ED.sel]=cell;edMsg(ED.sel+' står på '+cell+'.',true)}
+function drawCourt(){
+  const t=curT(),sim=ED.sim,setup=ED.tab==='setup'&&!ED.prop,tm=setup?0:ED.time;
+  const steps=stepList(t,sim.T),k=stepIdx(steps,tm);
+  const clips=setup?[]:clipsOfStep(t,steps,k);
+  const sc=selClip();if(sc&&!setup&&!clips.includes(sc))clips.push(sc);
+  $('#edyn').innerHTML=sceneSVG(sim,tm,{clips,sel:ED.selP,selC:ED.selC});
+  $('#hdl').innerHTML=!ED.prop&&!setup&&sc&&MOVES.includes(sc.t)&&sc.t!=='mark'&&sim.mv[sc.p]&&sim.mv[sc.p].includes(sc)?handlesSVG(sim,sc):'';
+  const e=$('#emsg');e.textContent=ED.msg||hint();e.className='msg'+(ED.ok?' ok':'');
+}
+function handlesSVG(sim,c){
+  const A=pos(sim,c.p,c.s),B=cellXY(c.to),M=c.via?cellXY(c.via):[(A[0]+B[0])/2,(A[1]+B[1])/2];
+  return `<rect class="hd" data-h="via" x="${M[0]-.3}" y="${M[1]-.3}" width=".6" height=".6" transform="rotate(45 ${M[0]} ${M[1]})" fill="${c.via?'#fff':'#ffffffb0'}" stroke="#111" stroke-width=".08"><title>Dra för att böja vägen (dubbelklicka = rak)</title></rect>
+  <circle class="hd" data-h="to" cx="${B[0]}" cy="${B[1]}" r=".45" fill="#fff" fill-opacity=".85" stroke="#111" stroke-width=".1"><title>Dra för att ändra slutruta</title></circle>`;
+}
+function hitPiece(P,p){let best=null,bd=.85;for(const id in P){if(!P[id])continue;const d=Math.hypot(P[id][0]-p[0],P[id][1]-p[1]);if(d<bd){bd=d;best=id}}return best}
+function courtClick(p){
+  const t=ED.t,sim=ED.sim,setup=ED.tab==='setup',tm=setup?0:ED.time;
+  const P={};for(const id in sim.home)P[id]=pos(sim,id,tm);
+  const hit=hitPiece(P,p),inC=p[0]>=0&&p[0]<20&&p[1]>=0&&p[1]<15,cell=inC?xyCell(p):null;
+  if(setup){
+    if(ED.setupBall){if(hit)mut(()=>t.setup.ball=hit,hit+' har bollen från start.');return}
+    if(hit){ED.selP=hit;ED.msg='';return refresh()}
+    if(ED.selP&&cell)mut(()=>t.setup.pos[ED.selP]=cell,ED.selP+' står på '+cell+' från start.');
     return;
   }
-  const st=t.steps[k-1],holder=S.ball.h;
+  const tool=ED.tool,h=holderAt(sim,tm+.001);
   if(tool==='pass'){
-    if(!holder){edMsg('Ingen har bollen i början av steget.');return}
-    if(!hit){edMsg('Klicka på en spelare.');return}
-    if(hit===holder||sideOf(hit)!==sideOf(holder)){edMsg('Välj en medspelare till '+holder+'.');return}
-    st.actions=st.actions.filter(a=>a.t!=='pass'&&a.t!=='shot');st.actions.push({p:holder,t:'pass',to:hit,mid:ED.mid});edMsg(holder+' passar till '+hit+'.',true);return;
+    if(!h)return emsg('Ingen har bollen vid '+fmt(tm)+' s.');
+    if(!hit)return emsg('Klicka på medspelaren som ska få bollen.');
+    if(hit===h||sideOf(hit)!==sideOf(h))return emsg('Välj en medspelare till '+h+'.');
+    return addClip({p:h,t:'pass',to:hit,s:r2(tm),fly:.4});
   }
+  if(tool==='shot'){if(!h)return emsg('Ingen har bollen vid '+fmt(tm)+' s.');return addClip({p:h,t:'shot',s:r2(tm)})}
   if(tool==='mark'){
-    if(hit&&ED.sel&&sideOf(hit)!==sideOf(ED.sel)){st.actions=st.actions.filter(a=>!(a.p===ED.sel&&MOVES.includes(a.t)));st.actions.push({p:ED.sel,t:'mark',on:hit});edMsg(ED.sel+' markerar '+hit+'.',true);return}
-    if(hit){ED.sel=hit;edMsg('');}return;
+    if(hit&&ED.selP&&sideOf(hit)!==sideOf(ED.selP))return addClip({p:ED.selP,t:'mark',on:hit,s:r2(tm),d:1.5});
+    if(hit){ED.selP=hit;ED.selC=null;ED.msg='';return refresh()}
+    return emsg('Klicka först på spelaren som ska markera, sedan på motspelaren.');
   }
-  if(hit){ED.sel=hit;edMsg('');return}
-  if(!ED.sel){edMsg('Välj först en spelare.');return}
+  if(hit){ED.selP=hit;ED.selC=null;ED.msg='';return refresh()}
+  if(!ED.selP)return emsg('Välj först en spelare.');
   if(!cell)return;
-  if(tool==='dribble'&&ED.sel!==holder){edMsg('Bara bollhållaren ('+(holder||'ingen')+') kan studsa.');return}
-  st.actions=st.actions.filter(a=>!(a.p===ED.sel&&MOVES.includes(a.t)));
-  const a={p:ED.sel,t:tool,to:cell};
-  if(tool==='screen'){const tp=cellXY(cell);let best=null,bd=1e9;for(const id in S.pos)if(sideOf(id)!==sideOf(ED.sel)&&id!=='MV'){const d=Math.hypot(S.pos[id][0]-tp[0],S.pos[id][1]-tp[1]);if(d<bd){bd=d;best=id}}a.on=best}
-  st.actions.push(a);
-  edMsg(edLine(a,S)+(tool==='screen'?'':'.'),true);
+  if(tool==='dribble'&&h!==ED.selP)return emsg('Bara bollhållaren ('+(h||'ingen')+') kan studsa vid '+fmt(tm)+' s.');
+  const c={p:ED.selP,t:tool,to:cell,s:r2(tm),d:1};
+  if(tool==='feint')c.side='R';
+  if(tool==='screen'){const tp=cellXY(cell);let best=null,bd=1e9;for(const id in P)if(P[id]&&sideOf(id)!==sideOf(ED.selP)&&id!=='MV'){const d=Math.hypot(P[id][0]-tp[0],P[id][1]-tp[1]);if(d<bd){bd=d;best=id}}c.on=best}
+  addClip(c);
 }
-function edScene(t,sim,k){
-  if(k===0)return sceneSVG(t,sim,0,0,{arrowStep:0,sel:ED.sel});
-  let s=arrowsSVG(t,sim,k);
-  const E=sim.snaps[k],S=sim.snaps[k-1];
-  for(const id in E.pos){const a=S.pos[id],b=E.pos[id];if(a&&(Math.abs(a[0]-b[0])>.01||Math.abs(a[1]-b[1])>.01))s+=pieceSVG(t,id,b,{ghost:true})}
-  for(const id in S.pos)s+=pieceSVG(t,id,S.pos[id],{sel:ED.sel===id});
-  const b=ballAt(sim,k,0);if(b.xy)s+=`<circle cx="${b.xy[0]}" cy="${b.xy[1]}" r=".27" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`;
-  return s;
+function addClip(c){
+  c.id=nid();
+  mut(()=>{
+    if(MOVES.includes(c.t)){const cov=ED.t.clips.find(x=>x.p===c.p&&MOVES.includes(x.t)&&x.s<c.s-1e-3&&x.s+x.d>c.s+1e-3);if(cov)c.s=r2(cov.s+cov.d)}
+    ED.t.clips.push(c);if(MOVES.includes(c.t))settle(c.p,c);ED.selC=c.id;ED.selM=null;ED.tab='clip';
+  },`${c.p}: ${lc(phrase(c))} – från ${fmt(c.s)} s.`);
 }
-function setupPanel(t,S){
-  const all=[...ATT,...DEF];
-  return `<div class="panel"><h3>Uppställning</h3><p class="muted" style="margin:0 0 8px;font-size:14px">Klicka på en spelare och sedan på en ruta. Bollen: ${esc(t.setup.ball||'ingen')}.</p>
-  <div class="pieces">${all.map(id=>`<label><input type="checkbox" data-pc="${id}" ${t.setup.pos[id]?'checked':''}>${id}</label>`).join('')}</div>
-  <label class="f" for="rsys">Återställ försvaret till system</label><div style="display:flex;gap:8px"><select id="rsys">${Object.keys(SYS).map(s=>`<option ${s===t.system?'selected':''}>${s}</option>`).join('')}</select><button class="btn sm" id="rsysb">Ställ upp</button></div></div>`;
+function delClip(id){mut(()=>{ED.t.clips=ED.t.clips.filter(c=>c.id!==id);ED.selC=null},'Klippet borttaget. ⌘Z ångrar.')}
+
+/* timeline */
+function clipHTML(c,sim,X,pxs,extra){
+  const t=sim.t;let w,lab;
+  if(c.t==='pass'){w=(c.fly||.4)*pxs;lab='→ '+c.to}else if(c.t==='shot'){w=.4*pxs;lab='Skott'}else{w=c.d*pxs;lab=VERB[c.t]+' '+(c.t==='mark'?c.on:c.to)+(c.via?' ⌒':'')}
+  const isNew=!extra&&ED.prop&&ED.prop.newIds.has(c.id);
+  const cls=['clip','k-'+c.t,isOurs(t,c.p)?'':'th',!extra&&ED.selC===c.id?'sel':'',!extra&&sim.warn[c.id]?'bad':'',extra||'',isNew?'new':''].filter(Boolean).join(' ');
+  const tip=c.p+': '+phrase(c)+' · '+fmt(c.s)+'–'+fmt(cEnd(c))+' s'+(!extra&&sim.warn[c.id]?' · ⚠ '+sim.warn[c.id]:'');
+  return `<div class="${cls}" ${extra?'':`data-c="${c.id}"`} style="left:${X(c.s)}px;width:${Math.max(18,w)}px" title="${esc(tip)}">${esc(lab)}${extra||ED.prop?'':'<span class="rh"></span>'}</div>`;
 }
-function stepPanel(t,st,S){
-  return `<div class="panel"><h3>Steg ${ED.k}</h3>
-  <ul class="alist">${st.actions.map((a,i)=>`<li><span>${esc(edLine(a,S))}</span><span style="display:flex;gap:6px;align-items:center">${a.t==='pass'?`<label><input type="checkbox" data-mid="${i}" ${a.mid?'checked':''}>i löpningen</label>`:''}<button class="x" data-del="${i}" aria-label="Ta bort">×</button></span></li>`).join('')||'<li><span class="muted">Inga handlingar – alla står still.</span></li>'}</ul>
-  ${ED.tool==='pass'?`<label class="chk"><input type="checkbox" id="midn" ${ED.mid?'checked':''}>Ny passning går under löpningen</label>`:''}
-  <div class="row2"><div><label class="f" for="dur">Längd (sek)</label><input type="number" id="dur" min="0.5" max="6" step="0.1" value="${st.dur||1.5}"></div></div>
-  <label class="f" for="snote">Kommentar för steget</label><textarea id="snote" placeholder="T.ex. Vänta tills V2 kliver ut">${esc(st.note||'')}</textarea></div>`;
+function drawTL(){
+  const t=curT(),sim=ED.sim,T=sim.T,pxs=ED.pxs,X=v=>PAD+v*pxs,W=X(T+2);
+  const ours=ourIds(t),th=theirIds(t);
+  let ru='';
+  for(let v=0;v<=T+2+1e-6;v+=.5){const mj=Math.abs(v-Math.round(v))<1e-6;ru+=`<i class="tk${mj?' mj':''}" style="left:${X(v)}px">${mj?`<span>${v}</span>`:''}</i>`}
+  const ms=t.markers.map((m,i)=>({...m,i})).sort((a,b)=>a.t-b.t);
+  let ml='';
+  ms.forEach((m,j)=>{ru+=`<div class="mk${ED.selM===m.i&&!ED.prop?' sel':''}" data-mk="${m.i}" style="left:${X(m.t)}px" title="Steg ${j+1}${m.note?': '+esc(m.note):''} – dra för att flytta, klicka för att skriva kommentar">${j+1}</div>`;ml+=`<i class="ml" style="left:${X(m.t)}px"></i>`});
+  const lane=id=>{let h='';for(const c of t.clips.filter(c=>c.p===id))h+=clipHTML(c,sim,X,pxs,'');if(ED.prop)for(const c of ED.prop.gone.filter(c=>c.p===id))h+=clipHTML(c,sim,X,pxs,'gone');return `<div class="lane${ED.selP===id?' sel':''}" data-lane="${id}">${h}</div>`};
+  const nm=id=>`<div data-pn="${id}" class="${ED.selP===id?'sel':''}"><span class="sw ${isOurs(t,id)?'o':'t'}"></span>${id}</div>`;
+  const sc=$('#tlsc'),sl=sc?sc.scrollLeft:0;
+  $('#tlw').innerHTML=`<div class="tlbar"><button class="pb" id="tplay" aria-label="Spela">${ED.playing?'❚❚':'▶'}</button><span class="tm" id="ttime" style="min-width:52px">${fmt(ED.time)} s</span>
+   <button class="btn sm" id="addmk" ${ED.prop?'disabled':''}>+ Stegmarkör vid ${fmt(ED.time)} s</button>
+   <button class="btn sm" id="tundo" ${ED.prop||!ED.hist.length?'disabled':''} title="⌘Z">↶ Ångra</button><button class="btn sm" id="tredo" ${ED.prop||!ED.fut.length?'disabled':''} title="⇧⌘Z">↷ Gör om</button>
+   <span class="muted" style="margin-left:auto">Dra klipp = flytta · kanten = längd · Alt = utan magnet · Delete = ta bort · mellanslag = spela</span></div>
+  <div class="tlgrid"><div class="tlnames"><div class="rul"><button id="zo" title="Zooma ut">−</button><button id="zi" title="Zooma in">+</button></div>${ours.map(nm).join('')}<div class="dv" id="dvt">${ED.hideTh?'▸':'▾'} Motst.</div>${ED.hideTh?'':th.map(nm).join('')}</div>
+  <div class="tlsc" id="tlsc"><div class="tltracks" id="tracks" style="width:${W}px"><div class="ruler" id="ruler">${ru}</div>${ours.map(lane).join('')}<div class="dv"></div>${ED.hideTh?'':th.map(lane).join('')}${ml}<div class="ph" id="ph" style="left:${X(ED.time)}px"></div></div></div></div>`;
+  $('#tlsc').scrollLeft=sl;
 }
-function metaPanel(t){
-  const tags=t.type==='off'?OFFTAGS:DEFTAGS;
-  return `<details class="panel" ${ED.isNew?'open':''}><summary><h3 style="display:inline">Om taktiken</h3></summary>
-  <label class="f" for="mn">Namn</label><input type="text" id="mn" value="${esc(t.name)}">
-  <label class="f" for="mt">Taggar (kommaseparerade)</label><input type="text" id="mt" value="${esc((t.tags||[]).join(', '))}"><div class="muted" style="font-size:13px;margin-top:4px">Förslag: ${tags.join(', ')}</div>
-  <label class="f" for="md">Beskrivning</label><textarea id="md">${esc(t.desc||'')}</textarea>
-  <label class="chk"><input type="checkbox" id="mdr" ${t.draft?'checked':''}>Markera som utkast</label>
-  <h3 style="margin-top:14px">Uppgift per position</h3>${ourIds(t).map(id=>`<label class="f" for="r-${id}">${id}</label><input type="text" id="r-${id}" value="${esc((t.roles||{})[id]||'')}">`).join('')}</details>`;
+function updPh(){const p=$('#ph');if(p)p.style.left=(PAD+ED.time*ED.pxs)+'px';const tt=$('#ttime');if(tt)tt.textContent=fmt(ED.time)+' s';const b=$('#tplay');if(b)b.textContent=ED.playing?'❚❚':'▶';const a=$('#addmk');if(a)a.textContent='+ Stegmarkör vid '+fmt(ED.time)+' s'}
+function setTime(v){ED.time=r2(clamp(v,0,ED.sim.T));drawCourt();updPh()}
+function edPlay(){
+  if(ED.playing){ED.playing=false;cancelAnimationFrame(ED.raf);updPh();return}
+  if(ED.time>=ED.sim.T-.01)ED.time=0;
+  if(ED.tab==='setup'&&!ED.prop){ED.tab='clip';drawSide();drawTools()}
+  ED.playing=true;ED.last=null;ED.raf=requestAnimationFrame(edTick);updPh();
 }
-function collectMeta(t){
-  const n=$('#mn');if(!n)return;
-  t.name=n.value.trim()||t.name;t.tags=$('#mt').value.split(',').map(s=>s.trim()).filter(Boolean);t.desc=$('#md').value.trim();t.draft=$('#mdr').checked;
-  t.roles=t.roles||{};for(const id of ourIds(t)){const v=$('#r-'+id).value.trim();if(v)t.roles[id]=v;else delete t.roles[id]}
-  const d=$('#dur'),no=$('#snote');if(d&&ED.k>0){const st=t.steps[ED.k-1];st.dur=clamp(+d.value||1.5,.5,6);st.note=no.value.trim()}
+function edTick(ts){
+  if(!ED||!ED.playing)return;
+  const dt=ED.last==null?0:Math.min(.1,(ts-ED.last)/1000);ED.last=ts;
+  ED.time=Math.min(ED.sim.T,ED.time+dt);if(ED.time>=ED.sim.T)ED.playing=false;
+  drawCourt();updPh();
+  if(ED.playing)ED.raf=requestAnimationFrame(edTick);
 }
-function bindPanels(t,st,S){
-  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{collectMeta(t);st.actions.splice(+b.dataset.del,1);edMsg('Borttaget.',true);renderEditor()});
-  root.querySelectorAll('[data-mid]').forEach(c=>c.onchange=()=>{collectMeta(t);st.actions[+c.dataset.mid].mid=c.checked;renderEditor()});
-  const mn=$('#midn');if(mn)mn.onchange=()=>{ED.mid=mn.checked};
-  const d=$('#dur');if(d)d.onchange=()=>{collectMeta(t);renderEditor()};
-  const no=$('#snote');if(no)no.onchange=()=>collectMeta(t);
-  ['#mn','#mt','#md','#mdr'].forEach(s=>{const el=$(s);if(el)el.onchange=()=>collectMeta(t)});
-  ourIds(t).forEach(id=>{const el=$('#r-'+id);if(el)el.onchange=()=>collectMeta(t)});
-  root.querySelectorAll('[data-pc]').forEach(c=>c.onchange=()=>{collectMeta(t);const id=c.dataset.pc;if(c.checked)t.setup.pos[id]=ATTPOS[id]||SYS[t.system||'6-0'][id];else{delete t.setup.pos[id];if(t.setup.ball===id)t.setup.ball=null;t.steps.forEach(s=>s.actions=s.actions.filter(a=>a.p!==id&&a.to!==id&&a.on!==id))}renderEditor()});
-  const rb=$('#rsysb');if(rb)rb.onclick=()=>{collectMeta(t);const sy=$('#rsys').value;t.system=sy;for(const id of DEF)if(t.setup.pos[id])t.setup.pos[id]=SYS[sy][id];edMsg('Försvaret uppställt i '+sy+'.',true);renderEditor()};
+function snapT(v,alt,self,dur){
+  if(alt)return v;const th=8/ED.pxs,tg=[0,ED.time,...ED.t.markers.map(m=>m.t)];
+  for(const c of ED.t.clips)if(c!==self)tg.push(c.s,cEnd(c));
+  let best=null,bd=th;for(const g of tg)for(const off of dur?[0,dur]:[0]){const d=Math.abs(v+off-g);if(d<bd){bd=d;best=g-off}}
+  return best==null?v:best;
 }
+
+/* side panel */
+function drawSide(){
+  const el=$('#side');
+  if(ED.prop){const P=ED.prop;el.innerHTML=`<div class="panel prop"><h3>AI-förslag</h3><p style="margin:6px 0">${esc(P.summary||'')}</p>
+    ${P.asNew?'<p class="muted" style="font-size:14px">Blir en ny taktik – originalet ändras inte.</p>':''}
+    <p class="muted" style="font-size:14px;margin:6px 0">${P.newIds.size} nya eller ändrade klipp (gröna) · ${P.gone.length} borttagna (överstrukna).</p>
+    ${P.errs.length?`<div class="warnbox">${P.errs.length} rad(er) i svaret kunde inte läsas och hoppades över:<ul>${P.errs.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="pkeep">✓ Behåll</button><button class="btn" id="pundo">✕ Ångra</button></div>
+    <p class="help" style="margin-top:10px">Du kan justera allt efteråt, och ⌘Z tar bort förslaget igen.</p></div>`;return}
+  const tabs=[['clip','Klipp'],['text','Text'],['meta','Om taktiken'],['setup','Uppställning']];
+  el.innerHTML=`<div class="ptabs">${tabs.map(([v,l])=>`<button data-ptab="${v}" aria-selected="${ED.tab===v}">${l}</button>`).join('')}</div>`+
+    (ED.tab==='clip'?clipPanel():ED.tab==='text'?textPanel():ED.tab==='meta'?metaPanel():setupPanel());
+}
+function clipPanel(){
+  const t=ED.t,c=selClip(),sim=ED.sim;
+  if(c){
+    const mates=Object.keys(t.setup.pos).filter(id=>id!==c.p&&sideOf(id)===sideOf(c.p)),opps=Object.keys(t.setup.pos).filter(id=>sideOf(id)!==sideOf(c.p));
+    const opt=(L,v)=>L.map(id=>`<option ${id===v?'selected':''}>${id}</option>`).join('');
+    let h=`<div class="panel"><h3>${esc(c.p)} · ${esc(phrase(c))}</h3>${sim.warn[c.id]?`<div class="warnbox">⚠ ${esc(sim.warn[c.id])}</div>`:''}<div class="fgrid">`;
+    if(MOVES.includes(c.t))h+=`<div><label class="f">Typ</label><select data-f="type">${MOVES.map(v=>`<option value="${v}" ${v===c.t?'selected':''}>${TOOLS.find(x=>x[0]===v)[1]}</option>`).join('')}</select></div>`;
+    if(c.t==='mark'||c.t==='screen')h+=`<div><label class="f">${c.t==='mark'?'Markerar':'Spärrar'}</label><select data-f="on">${c.t==='screen'?'<option value="">–</option>':''}${opt(opps,c.on)}</select></div>`;
+    if(MOVES.includes(c.t)&&c.t!=='mark')h+=`<div><label class="f">Till ruta</label><input type="text" data-f="to" value="${esc(c.to)}" maxlength="3"></div><div><label class="f">Båge via</label><input type="text" data-f="via" value="${esc(c.via||'')}" maxlength="3" placeholder="rak"></div>`;
+    if(c.t==='feint')h+=`<div><label class="f">Fint åt</label><select data-f="side"><option value="L" ${c.side==='L'?'selected':''}>vänster</option><option value="R" ${c.side!=='L'?'selected':''}>höger</option></select></div>`;
+    if(c.t==='pass')h+=`<div><label class="f">Till</label><select data-f="to">${opt(mates,c.to)}</select></div><div><label class="f">Flygtid (s)</label><input type="number" data-f="fly" step="0.05" min="0.15" max="2" value="${c.fly||.4}"></div>`;
+    h+=`<div><label class="f">Start (s)</label><input type="number" data-f="s" step="0.1" min="0" value="${c.s}"></div>`;
+    if(MOVES.includes(c.t))h+=`<div><label class="f">Längd (s)</label><input type="number" data-f="d" step="0.1" min="0.2" value="${c.d}"></div>`;
+    h+=`</div><button class="btn sm danger" id="cdel" style="margin-top:14px">Ta bort klippet</button></div>`;
+    return h;
+  }
+  if(ED.selM!=null&&t.markers[ED.selM]){
+    const m=t.markers[ED.selM],no=[...t.markers].sort((a,b)=>a.t-b.t).indexOf(m)+1;
+    return `<div class="panel"><h3>Steg ${no}</h3><label class="f">Börjar vid (s)</label><input type="number" data-f="mk-t" step="0.1" min="0" value="${m.t}">
+    <label class="f">Kommentar till spelarna</label><textarea data-f="mk-note" placeholder="T.ex. Vänta tills V2 kliver ut">${esc(m.note||'')}</textarea>
+    <button class="btn sm danger" id="mkdel" style="margin-top:10px">Ta bort stegmarkören</button></div>`;
+  }
+  const warns=Object.entries(sim.warn);
+  return `<div class="panel"><h3>Bygg rörelsen</h3><p class="help" style="margin:0">Skriv i rutan ovanför och tryck <b>Tolka</b>, eller bygg för hand: välj verktyg, klicka på en spelare och sedan på en ruta. Klippet startar där den röda markören står i tidslinjen.</p>
+  <p class="help">Klicka på ett klipp för att ändra det. Stegmarkörerna (svarta flaggor) delar upp rörelsen i steg som spelarna ser – klicka på en för att skriva kommentaren, dubbelklicka på linjalen för att lägga till.</p>
+  ${warns.length?`<div class="warnbox">Att titta på:<ul>${warns.map(([id,w])=>{const c=t.clips.find(x=>x.id===id);return`<li>${esc(c?c.p+' '+VERB[c.t]+' @'+fmt(c.s)+': ':'')}${esc(w)}</li>`}).join('')}</ul></div>`:''}</div>`;
+}
+function textPanel(){
+  return `<div class="panel"><h3>Text</h3><p class="help" style="margin:0 0 8px">Hela taktiken som text. Ändra och tryck <b>Använd texten</b>.</p>
+  <textarea id="src" class="mono" spellcheck="false" style="min-height:400px;white-space:pre;overflow-x:auto">${esc(ED.src??toText(ED.t))}</textarea>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm pri" id="srcok">Använd texten</button><button class="btn sm" id="srcreset">Återställ</button></div>
+  <div id="srcerr"></div>
+  <details style="margin-top:10px"><summary class="help" style="cursor:pointer">Hur skriver man?</summary><pre class="mono help" style="white-space:pre-wrap">start VY A3, VN E10, … boll M9
+## 0 Kommentar för steg 1
+M9 studs M11 0-1.6
+VN spring H12 0-1.2 via G11
+VN fint E8 vänster 2-2.8
+LS spärr I8 på V3 0.2-1
+H3 markera M9 0-1.6
+M9 pass VN @1.6 flyg 0.4
+VY skott @4.2</pre></details></div>`;
+}
+function metaPanel(){
+  const t=ED.t,tags=t.type==='off'?OFFTAGS:DEFTAGS;
+  return `<div class="panel"><label class="f" style="margin-top:0">Namn</label><input type="text" data-f="name" value="${esc(t.name)}">
+  <label class="f">Taggar (kommaseparerade)</label><input type="text" data-f="tags" value="${esc((t.tags||[]).join(', '))}"><div class="muted" style="font-size:13px;margin-top:4px">Förslag: ${tags.join(', ')}</div>
+  <label class="f">Beskrivning</label><textarea data-f="desc">${esc(t.desc||'')}</textarea>
+  <label class="chk"><input type="checkbox" data-f="draft" ${t.draft?'checked':''}>Markera som utkast</label>
+  <h3 style="margin-top:14px">Uppgift per position</h3>${ourIds(t).map(id=>`<label class="f">${id}</label><input type="text" data-f="role-${id}" value="${esc((t.roles||{})[id]||'')}">`).join('')}</div>`;
+}
+function setupPanel(){
+  const t=ED.t;
+  return `<div class="panel"><h3>Uppställning</h3><p class="muted" style="margin:0 0 8px;font-size:14px">Klicka på en spelare och sedan på en ruta. Bollen från start: <b>${esc(t.setup.ball||'ingen')}</b>.</p>
+  <label class="f">Typ</label><select data-f="type-t"><option value="off" ${t.type==='off'?'selected':''}>Anfall (vi är trianglar i anfall)</option><option value="def" ${t.type==='def'?'selected':''}>Försvar (vi är trianglar i försvar)</option></select>
+  <label class="f">Med på planen</label><div class="pieces">${ALLP.map(id=>`<label><input type="checkbox" data-f="pc-${id}" ${t.setup.pos[id]?'checked':''}>${id}</label>`).join('')}</div>
+  <label class="f">Ställ upp försvaret i system</label><div style="display:flex;gap:8px"><select id="rsys">${Object.keys(SYS).map(s=>`<option ${s===t.system?'selected':''}>${s}</option>`).join('')}</select><button class="btn sm" id="rsysb">Ställ upp</button></div></div>`;
+}
+function onSideChange(e){
+  const el=e.target,fk=el.dataset.f;if(!fk||ED.prop)return;
+  const t=ED.t,c=selClip(),v=el.type==='checkbox'?el.checked:el.value;
+  if(fk==='name'){mut(()=>t.name=String(v).trim()||t.name);return}
+  if(fk==='tags'){mut(()=>t.tags=String(v).split(',').map(s=>s.trim()).filter(Boolean));return}
+  if(fk==='desc'){mut(()=>t.desc=String(v).trim());return}
+  if(fk==='draft'){mut(()=>t.draft=v);return}
+  if(fk.startsWith('role-')){const id=fk.slice(5);mut(()=>{const s=String(v).trim();if(s)t.roles[id]=s;else delete t.roles[id]});return}
+  if(fk==='type-t'){mut(()=>t.type=v,v==='off'?'Vi anfaller (trianglar = anfall).':'Vi försvarar (trianglar = försvar).');return}
+  if(fk.startsWith('pc-')){const id=fk.slice(3);mut(()=>{if(v)t.setup.pos[id]=ATTPOS[id]||SYS[t.system||'6-0'][id];else{delete t.setup.pos[id];if(t.setup.ball===id)t.setup.ball=null;t.clips=t.clips.filter(c=>c.p!==id&&c.to!==id&&c.on!==id)}});return}
+  if(fk==='mk-t'||fk==='mk-note'){const m=t.markers[ED.selM];if(!m)return;mut(()=>{if(fk==='mk-t')m.t=r2(Math.max(0,NUM(v)||0));else m.note=String(v).trim()});return}
+  if(!c)return;
+  if(fk==='to'&&MOVES.includes(c.t)){const s=String(v).trim().toUpperCase();if(!isCell(s)){emsg('Skriv en ruta mellan A1 och T15.');el.value=c.to;return}}
+  if(fk==='via'){const s=String(v).trim().toUpperCase();if(s&&!isCell(s)){emsg('Skriv en ruta (eller lämna tomt för rak väg).');el.value=c.via||'';return}}
+  mut(()=>{
+    switch(fk){
+      case'type':c.t=v;if(v==='mark'){c.on=c.on||theirIds(t)[0]||Object.keys(t.setup.pos).find(id=>sideOf(id)!==sideOf(c.p));delete c.via;delete c.side}else{if(!c.to)c.to=xyCell(pos(ED.sim,c.p,c.s+c.d));if(v==='feint')c.side=c.side||'R';if(v!=='screen'&&v!=='mark')delete c.on}break;
+      case'on':if(v)c.on=v;else delete c.on;break;
+      case'to':c.to=c.t==='pass'?v:String(v).trim().toUpperCase();break;
+      case'via':{const s=String(v).trim().toUpperCase();if(s)c.via=s;else delete c.via;break}
+      case'side':c.side=v;break;
+      case'fly':c.fly=r2(clamp(NUM(v)||.4,.15,2));break;
+      case's':c.s=r2(Math.max(0,NUM(v)||0));break;
+      case'd':c.d=r2(Math.max(.2,NUM(v)||1));break;
+    }
+    if(MOVES.includes(c.t))settle(c.p,c);
+  });
+}
+
+/* AI */
+function setAi(m,err){const e=$('#aist');if(e){e.textContent=m;e.className='aist'+(err?' err':'')}}
+function aiErr(code,detail){return({not_admin:'Bara admin kan använda AI-tolkningen – lås och logga in med admin-koden.',no_key:'API-nyckeln saknas i Supabase (ANTHROPIC_API_KEY under Edge Functions → Secrets).',bad_key:'API-nyckeln i Supabase fungerar inte – kontrollera den.',busy:'AI:n är upptagen just nu – försök igen om en stund.',refusal:'AI:n ville inte svara på den beskrivningen – formulera om.',too_large:'Beskrivningen är för lång.',bad_output:'AI:ns svar gick inte att läsa – försök igen.'})[code]||('Något gick fel'+(detail?' ('+detail+')':'')+'. Försök igen.')}
+async function interpret(){
+  const q=$('#aiq').value.trim();if(!q){setAi('Skriv först vad som ska hända.',true);return}if(ED.aiBusy)return;
+  if(ED.prop)discardProp();
+  const me=ED;me.aiBusy=true;$('#aig').disabled=true;
+  const t0=Date.now(),iv=setInterval(()=>setAi('Tolkar … '+Math.round((Date.now()-t0)/1000)+' s (brukar ta 20–40 s)'),500);
+  const others=DATA.tactics.filter(x=>x.id!==me.t.id).map(x=>({name:x.name,source:toText(x)}));
+  try{
+    const r=await fetch(FN_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,prompt:q,current:me.isNew&&!me.t.clips.length?null:toText(me.t),templates:others,glossary:DATA.glossary||''})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error)throw new Error(aiErr(j.error,j.detail));
+    if(ED!==me)return;
+    const res=fromText(j.source||'',me.t);
+    if(!res.t.clips.length&&res.errs.length)throw new Error('AI:ns svar gick inte att läsa: '+res.errs.slice(0,3).join(' · '));
+    clearInterval(iv);setAi('Klart på '+Math.round((Date.now()-t0)/1000)+' s.');
+    startProp(res.t,j.summary||'',j.mode,res.errs);
+  }catch(e){if(ED===me)setAi(e.message||String(e),true)}
+  finally{clearInterval(iv);me.aiBusy=false;const b=$('#aig');if(b)b.disabled=false}
+}
+function startProp(nt,summary,mode,errs){
+  const old=ED.t,r1=v=>Math.round((v||0)*10)/10;
+  const sig=c=>[c.p,c.t,c.to||'',c.on||'',c.via||'',c.side||'',r1(c.s),r1(c.d),r1(c.t==='pass'?(c.fly||.4):0)].join('|');
+  const os=new Set(old.clips.map(sig)),ns=new Set(nt.clips.map(sig));
+  const asNew=mode==='new'&&!ED.isNew&&old.clips.length>0;
+  nt.id=asNew?newTid():old.id;
+  ED.prop={t:nt,summary,errs,asNew,newIds:new Set(nt.clips.filter(c=>!os.has(sig(c))).map(c=>c.id)),gone:old.clips.filter(c=>!ns.has(sig(c)))};
+  stopEd();ED.selC=null;ED.selM=null;ED.selP=null;ED.time=0;ED.msg='';refresh();edPlay();
+}
+function keepProp(){
+  const P=ED.prop;if(!P)return;stopEd();
+  snapHist();ED.t=P.t;ED.prop=null;
+  if(P.asNew){ED.isNew=true;ED.msg='Inlagt som ny taktik – spara för att behålla den. ⌘Z ångrar.'}else ED.msg='Förslaget är inlagt. ⌘Z ångrar.';
+  ED.ok=true;renderEditor();
+}
+function discardProp(){stopEd();ED.prop=null;ED.time=0;ED.msg='Förslaget togs bort – inget ändrades.';ED.ok=true;refresh()}
+
+/* editor bindings (once per renderEditor) */
+function bindEditor(){
+  const svg=$('#ecv');
+  const toM=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
+  svg.addEventListener('pointerdown',e=>{
+    const h=e.target.closest('[data-h]');if(!h||ED.prop)return;
+    const c=selClip();if(!c)return;e.preventDefault();svg.setPointerCapture(e.pointerId);ED.cdrag={kind:h.dataset.h,c,moved:false};
+  });
+  svg.addEventListener('pointermove',e=>{
+    const p=toM(e),inC=p[0]>=0&&p[0]<20&&p[1]>=0&&p[1]<15;
+    $('#ecell').textContent='Ruta: '+(inC?xyCell(p):'–');
+    $('#hov').innerHTML=inC&&!ED.prop?`<rect x="${Math.floor(p[0])}" y="${Math.floor(p[1])}" width="1" height="1" fill="#fff" fill-opacity=".45"/>`:'';
+    const d=ED.cdrag;if(!d||!inC)return;
+    const cell=xyCell(p),key=d.kind==='to'?'to':'via';
+    if(d.c[key]===cell)return;
+    if(!d.moved){snapHist();d.moved=true}
+    d.c[key]=cell;ED.sim=prep(ED.t);drawCourt();
+  });
+  svg.addEventListener('pointerup',()=>{const d=ED.cdrag;ED.cdrag=null;if(d&&d.moved){ED.skipClick=true;ED.msg=d.kind==='to'?`${d.c.p} springer nu till ${d.c.to}.`:`${d.c.p} går i båge via ${d.c.via}.`;ED.ok=true;refresh()}});
+  svg.addEventListener('pointerleave',()=>{$('#hov').innerHTML='';$('#ecell').textContent='Ruta: –'});
+  svg.addEventListener('click',e=>{if(ED.skipClick){ED.skipClick=false;return}if(ED.prop||e.target.closest('[data-h]'))return;courtClick(toM(e))});
+  svg.addEventListener('dblclick',e=>{const h=e.target.closest('[data-h="via"]'),c=selClip();if(h&&c&&c.via)mut(()=>delete c.via,c.p+' springer rakt igen.')});
+  $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const v=b.dataset.tool;if(v==='place'||v==='ball')ED.setupBall=v==='ball';else{ED.tool=v;if(v==='pass'||v==='shot')ED.selP=null}ED.msg='';refresh()};
+  const side=$('#side');
+  side.addEventListener('change',onSideChange);
+  side.addEventListener('input',e=>{if(e.target.id==='src')ED.src=e.target.value});
+  side.addEventListener('click',e=>{
+    const tb=e.target.closest('[data-ptab]');if(tb){ED.tab=tb.dataset.ptab;ED.msg='';stopEd();refresh();return}
+    const id=e.target.id;
+    if(id==='pkeep')return keepProp();
+    if(id==='pundo')return discardProp();
+    if(id==='cdel'&&ED.selC)return delClip(ED.selC);
+    if(id==='mkdel'&&ED.selM!=null){const i=ED.selM;return mut(()=>{ED.t.markers.splice(i,1);ED.selM=null},'Stegmarkören borttagen.')}
+    if(id==='srcreset'){ED.src=null;drawSide();return}
+    if(id==='srcok'){const r=fromText($('#src').value,ED.t);if(r.errs.length){$('#srcerr').innerHTML=`<div class="warnbox">Inget ändrades:<ul>${r.errs.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;return}
+      return mut(()=>{ED.t=r.t;fixSel()},'Texten är inläst.')}
+    if(id==='rsysb'){const sy=$('#rsys').value;return mut(()=>{ED.t.system=sy;for(const d of DEF)if(ED.t.setup.pos[d])ED.t.setup.pos[d]=SYS[sy][d]},'Försvaret uppställt i '+sy+'.')}
+  });
+  const tlw=$('#tlw');
+  tlw.addEventListener('click',e=>{
+    const id=e.target.id;
+    if(id==='tplay')return edPlay();
+    if(id==='tundo')return undo();
+    if(id==='tredo')return redo();
+    if(id==='addmk'){const tm=ED.time;return mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s – skriv en kommentar till höger.')}
+    if(id==='zi'||id==='zo'){ED.pxs=clamp(ED.pxs*(id==='zi'?1.3:1/1.3),40,320);drawTL();return}
+    if(id==='dvt'){ED.hideTh=!ED.hideTh;drawTL();return}
+    const pn=e.target.closest('[data-pn]');if(pn){ED.selP=ED.selP===pn.dataset.pn?null:pn.dataset.pn;ED.selC=null;refresh()}
+  });
+  tlw.addEventListener('dblclick',e=>{if(ED.prop||!e.target.closest('#ruler')||e.target.closest('[data-mk]'))return;const r=$('#tracks').getBoundingClientRect(),tm=r2(Math.max(0,(e.clientX-r.left-PAD)/ED.pxs));mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s.')});
+  tlw.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.target.closest('#tracks'))return;
+    const tx=x=>(x-$('#tracks').getBoundingClientRect().left-PAD)/ED.pxs;
+    const ce=e.target.closest('[data-c]'),mk=e.target.closest('[data-mk]');
+    let d=null;
+    if(!ED.prop&&mk){const i=+mk.dataset.mk;d={kind:'mk',i,x0:e.clientX,v0:ED.t.markers[i].t}}
+    else if(!ED.prop&&ce){const c=ED.t.clips.find(x=>x.id===ce.dataset.c);if(!c)return;d={kind:e.target.classList.contains('rh')?'rs':'mv',c,x0:e.clientX,s0:c.s,d0:c.d||0,f0:c.fly||.4};ED.selC=c.id;ED.selP=c.p;ED.selM=null;if(ED.tab!=='clip'){ED.tab='clip'}}
+    else{d={kind:'scrub'};if(ED.playing){ED.playing=false;cancelAnimationFrame(ED.raf)}setTime(tx(e.clientX));const ln=e.target.closest('[data-lane]');if(ln&&ED.selP!==ln.dataset.lane&&!ED.prop){ED.selP=ln.dataset.lane;ED.selC=null}}
+    d.moved=false;d.tx=tx;ED.tdrag=d;e.preventDefault();
+  });
+}
+window.addEventListener('pointermove',e=>{
+  if(!ED||!ED.tdrag)return;const d=ED.tdrag;
+  if(d.kind==='scrub'){setTime(d.tx(e.clientX));return}
+  if(!d.moved&&Math.abs(e.clientX-d.x0)<3)return;
+  if(!d.moved){snapHist();d.moved=true}
+  const dx=(e.clientX-d.x0)/ED.pxs;
+  if(d.kind==='mk')ED.t.markers[d.i].t=r2(Math.max(0,snapT(d.v0+dx,e.altKey,null,0)));
+  else if(d.kind==='mv'){const self=d.c;d.c.s=r2(Math.max(0,snapT(d.s0+dx,e.altKey,self,MOVES.includes(self.t)?d.d0:0)))}
+  else if(d.kind==='rs'){if(d.c.t==='pass')d.c.fly=r2(clamp(d.f0+dx,.15,2));else if(MOVES.includes(d.c.t))d.c.d=r2(Math.max(.2,snapT(d.s0+d.d0+dx,e.altKey,d.c,0)-d.c.s))}
+  ED.sim=prep(ED.t);drawTL();drawCourt();
+});
+window.addEventListener('pointerup',()=>{
+  if(!ED||!ED.tdrag)return;const d=ED.tdrag;ED.tdrag=null;
+  if(d.kind==='scrub'){refresh();return}
+  if(d.moved){if(d.c&&MOVES.includes(d.c.t))settle(d.c.p,d.c);ED.msg='';ED.src=null;refresh();return}
+  if(d.kind==='mk'){ED.selM=d.i;ED.selC=null;ED.tab='clip';ED.time=ED.t.markers[d.i].t;refresh();return}
+  refresh();
+});
+document.addEventListener('keydown',e=>{
+  if(!ED||VW)return;
+  const tag=(document.activeElement&&document.activeElement.tagName)||'',inField=/INPUT|TEXTAREA|SELECT/.test(tag);
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!inField){e.preventDefault();e.shiftKey?redo():undo();return}
+  if(inField)return;
+  if((e.key==='Delete'||e.key==='Backspace')&&ED.selC&&!ED.prop){e.preventDefault();delClip(ED.selC);return}
+  if(e.key===' '){e.preventDefault();edPlay();return}
+  if(e.key==='Escape'){if(ED.prop)discardProp();else{ED.selC=null;ED.selP=null;ED.selM=null;refresh()}}
+});
+
+/* top buttons – delegated on root so they survive re-renders */
+root.addEventListener('click',async e=>{
+  if(!ED)return;const id=e.target.id;
+  if(id==='aig')return interpret();
+  if(id==='cancel'){const o=ED.orig;stopEd();ED=null;location.hash=o?'t-'+o:'';route();return}
+  if(id==='prev'){stopEd();openView(clone(curT()),true);return}
+  if(id==='save'){
+    if(ED.prop){$('#svst').textContent='Behåll eller ångra AI-förslaget först.';return}
+    const t=ED.t;if(!t.name.trim()){$('#svst').textContent='Taktiken behöver ett namn.';return}
+    $('#svst').textContent='Sparar…';const r=await saveTactic(clone(t));$('#svst').textContent=r.msg;
+    if(r.ok){stopEd();ED=null;if(location.hash==='#t-'+t.id)route();else location.hash='t-'+t.id}
+    return;
+  }
+  if(id==='deltac'){const b=e.target;if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Klicka igen';return}
+    $('#svst').textContent='Raderar…';try{await rpc('delete_tactic',{pin:PIN,tactic_id:ED.orig});DATA.tactics=DATA.tactics.filter(x=>x.id!==ED.orig);backup();stopEd();ED=null;location.hash='';route()}catch(er){$('#svst').textContent=errMsg(er)}}
+});
+root.addEventListener('keydown',e=>{if(ED&&e.target.id==='aiq'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();interpret()}});
 
 /* ---------- boot ---------- */
 async function boot(){
   if(!PIN)return gate();
-  try{const d=await rpc('get_playbook',{pin:PIN});ROLE=d.role;DATA.tactics=d.tactics||[];route()}
+  try{const d=await rpc('get_playbook',{pin:PIN});load(d);route()}
   catch(e){ss.del('kv-pin');PIN=null;gate(e.code==='bad_pin'?'Koden har bytts – ange den nya.':'Kunde inte nå servern – kontrollera nätet.')}
 }
 boot();
