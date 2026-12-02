@@ -233,11 +233,11 @@ async function rpc(fn,args){
   return j;
 }
 const root=document.getElementById('root');
-const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0',att:ls0('kv-att')!=='0',def:ls0('kv-def')!=='0'};
+const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0',att:ls0('kv-att')!=='0',def:ls0('kv-def')!=='0',home:ls0('kv-home')!=='0'};
 function ls0(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);c.toggle('noatt',!VIS.att);c.toggle('nodef',!VIS.def);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
-const visTog=()=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar</button></div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis()});
+const visTog=(hm)=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar</button>${hm?`<button data-vis="home" aria-pressed="${VIS.home}">↩ Hemgång</button>`:''}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis();if(k==='home')onHomeToggle()});
 applyVis();
 const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
 const COLS='ABCDEFGHIJKLMNOPQRST';
@@ -676,7 +676,7 @@ function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null}
 function openView(t0,preview,side,keepTm){
   stopEd();
   const base=t0.start==='H'?'H':'V';side=side||ls.get('kv-side-'+t0.id)||base;if(side!=='V'&&side!=='H')side=base;
-  const t=side===base?t0:mirrorT(t0);
+  const tm0=side===base?t0:mirrorT(t0),t=VIS.home?withHome(tm0):tm0;
   const sim=prep(t),steps=stepList(t,sim.T);
   let role=ls.get('kv-me');if(role&&!ourIds(t).includes(role))role=null;
   VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
@@ -684,7 +684,7 @@ function openView(t0,preview,side,keepTm){
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
   <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${esc(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
-    <div class="courtwrap">${visTog()}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
+    <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
@@ -732,13 +732,14 @@ function drawView(){
     VW.lastK=k;
     $('#sn').textContent=`Steg ${k+1}/${N}`;
     $('#note').textContent=steps[k].note||(t.clips.length?'—':'Kombinationen har inga rörelser än.');
-    root.querySelectorAll('#tl li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
+    root.querySelectorAll('#tl>li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
   }
   updCtrl();
 }
 function stepLines(t,steps,k,role){
   const st=steps[k],out=[];
   for(const c of clipsOfStep(t,steps,k)){
+    if(c.gen)continue;
     const off=c.s-st.t0,tt=off>.05?` (+${fmt(off)} s)`:'';
     if(role){if(c.p===role)out.push(phrase(c)+tt);else if(c.t==='pass'&&c.to===role)out.push(`Ta emot från ${c.p}`+tt)}
     else if(isOurs(t,c.p))out.push(`${c.p}: ${lc(phrase(c))}`);
@@ -747,22 +748,47 @@ function stepLines(t,steps,k,role){
 }
 /* hemgång efter avslut (bara anfall med skott) */
 const HG_BYTE='Byte? Ta närmaste vägen till bänken – den som hoppar in tar direkt en central plats i försvaret.';
-function homeTasks(t,sim){
+function homeKinds(t,sim){
   if(t.type!=='off')return null;
-  const shot=[...t.clips].filter(c=>c.t==='shot'&&sim.home[c.p]).sort((a,b)=>b.s-a.s)[0];if(!shot)return null;
-  const sh=shot.p,ids=ourIds(t),out={};
+  const shot=[...t.clips].filter(c=>c.t==='shot'&&!c.gen&&sim.home[c.p]).sort((a,b)=>b.s-a.s)[0];if(!shot)return null;
+  const sh=shot.p,ids=ourIds(t),k={};
   const backs=['VB','MB','HB'].filter(id=>ids.includes(id)&&id!==sh);
   let bal=null,by=-1;for(const id of backs){const y=pos(sim,id,shot.s)[1];if(y>by){by=y;bal=id}}
-  for(const id of ids){
-    if(id===sh)out[id]='Du sköt: stör målvaktens utkast och jaga returen (om det inte blev mål) – spring sedan hem via mitten.';
-    else if(id==='LS')out[id]='Stör målvaktens utkast och jaga returen – spring sedan hem via mitten.';
-    else if(id==='VK'||id==='HK')out[id]='Hemgång direkt: spring raka vägen hem mot egen 6-meterslinje. Centrera först, sprid sedan ut mot kanten – tvinga dem att sakta ner.';
-    else if(id===bal)out[id]='Balansspelare: vänd hem så fort skottet går – du är första hindret i mitten.';
+  for(const id of ids)k[id]=id===sh?'shooter':id==='LS'?'ls':(id==='VK'||id==='HK')?'kant':id===bal?'bal':'back';
+  return{shot,k};
+}
+/* lägger automatiskt in ett hemgångssteg efter skottet (bara i visningen, sparas inte) */
+const HOME_TO={VK:'G13',HK:'N13',VB:'E14',MB:'K15',HB:'P14',LS:'H15'};
+function withHome(t0){
+  const H=homeKinds(t0,prep(t0));if(!H)return t0;
+  const t=clone(t0),ts=H.shot.s+.4,T0=ts+.25;
+  const endOf=id=>Math.max(0,...t.clips.filter(c=>c.p===id&&MOVES.includes(c.t)).map(cEnd));
+  const add=(p,to,s,d)=>{s=Math.max(s,endOf(p)+.05);t.clips.push({id:nid(),p,t:'run',to,s:r2(s),d:r2(d),gen:true})};
+  for(const id in H.k){
+    const kind=H.k[id];
+    if(kind==='shooter'||kind==='ls'){add(id,kind==='shooter'?'K7':'J7',T0,.6);add(id,kind==='shooter'?'M15':'H15',T0+.75,1.9)}
+    else if(kind==='bal')add(id,'J15',ts-.3,1.7);
+    else if(kind==='kant')add(id,HOME_TO[id],T0,1.6);
+    else add(id,HOME_TO[id]||'K14',T0+.15,1.8);
+  }
+  t.markers=[...t.markers,{t:r2(ts+.1),note:'Hemgång – spring hem via mitten först, sprid sedan ut.',gen:true}];
+  return t;
+}
+function homeTasks(t,sim){
+  const H=homeKinds(t,sim);if(!H)return null;
+  const out={};
+  for(const id in H.k){const kind=H.k[id];
+    if(kind==='shooter')out[id]='Du sköt: stör målvaktens utkast och jaga returen (om det inte blev mål) – spring sedan hem via mitten.';
+    else if(kind==='ls')out[id]='Stör målvaktens utkast och jaga returen – spring sedan hem via mitten.';
+    else if(kind==='kant')out[id]='Hemgång direkt: spring raka vägen hem mot egen 6-meterslinje. Centrera först, sprid sedan ut mot kanten – tvinga dem att sakta ner.';
+    else if(kind==='bal')out[id]='Balansspelare: vänd hem så fort skottet går – du är första hindret i mitten.';
     else out[id]='Spring hem raka vägen mot mitten och täck farligaste ytan, sprid sedan ut dig.';
   }
   return out;
 }
+function onHomeToggle(){if(!VW)return;const tm=VW.tm,sp=VW.speed;openView(VW.t0,VW.preview,VW.side,0);VW.tm=Math.min(tm,VW.sim.T);VW.speed=sp;root.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.sp===sp));VW.lastK=-1;drawView()}
 function hgHTML(t,sim,role){
+  if(!VIS.home)return'';
   const H=homeTasks(t,sim);if(!H)return'';
   if(role)return H[role]?`<div class="hg"><b>Efter avslutet</b>${esc(H[role])}<div class="muted">${esc(HG_BYTE)}</div></div>`:'';
   return `<div class="hg"><b>Efter avslutet – hemgång</b><ul>${Object.keys(H).map(id=>`<li><b>${id}:</b> ${esc(H[id])}</li>`).join('')}</ul><div class="muted">Spring alltid i mitten först. ${esc(HG_BYTE)}</div></div>`;
@@ -771,11 +797,11 @@ function renderSide(){
   const{t,role,steps}=VW;
   $('#task').innerHTML=role&&t.roles&&t.roles[role]?`<div class="task"><b>Din uppgift som ${esc(role)}</b>${esc(t.roles[role])}</div>`:'';
   $('#tl').innerHTML=steps.map((st,i)=>{
-    const L=stepLines(t,steps,i,role),idle=role&&!L.length;
-    const main=idle?'Stå kvar / håll din motspelare':L.join(' · ')||'—';
+    const L=stepLines(t,steps,i,role),hg=st.mi>=0&&t.markers[st.mi]&&t.markers[st.mi].gen,idle=!hg&&role&&!L.length;
+    const main=hg?'Hemgång':idle?'Stå kvar / håll din motspelare':L.join(' · ')||'—';
     return `<li data-k="${i}" class="${VW.lastK===i?'on':''}"><button><span class="n">${i+1}</span><span><span class="a${idle?' idle':''}">${esc(main)}</span>${st.note?`<div class="s">${esc(st.note)}</div>`:''}${i===steps.length-1?hgHTML(t,VW.sim,role):''}</span></button></li>`;
   }).join('');
-  root.querySelectorAll('#tl li').forEach(li=>li.querySelector('button').onclick=()=>gotoStep(+li.dataset.k));
+  root.querySelectorAll('#tl>li').forEach(li=>li.querySelector('button').onclick=()=>gotoStep(+li.dataset.k));
 }
 
 /* ---------- editor ---------- */
