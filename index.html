@@ -455,7 +455,7 @@ function clipArrow(sim,c,o={}){
 }
 function sceneSVG(sim,tm,o={}){
   const t=sim.t;let s='';
-  for(const c of (o.clips||[]))s+=`<g class="sd-${sideOf(c.p)}${c.t==='pass'||c.t==='shot'?' sd-ball':''}">`+clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id})+'</g>';
+  for(const c of (o.clips||[]))if(!(o.noDef&&sideOf(c.p)==='D'))s+=`<g class="sd-${sideOf(c.p)}${c.t==='pass'||c.t==='shot'?' sd-ball':''}">`+clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id})+'</g>';
   const ids=Object.keys(sim.home);ids.sort((a,b)=>(a===o.role)-(b===o.role));
   for(const id of ids)s+=`<g class="sd-${sideOf(id)}">`+pieceSVG(t,id,pos(sim,id,tm),{dim:o.role&&id!==o.role,hi:o.role===id,sel:o.sel===id})+'</g>';
   const b=ball(sim,tm);
@@ -724,7 +724,7 @@ function tick(ts){
 function updCtrl(){const b=$('#pp');if(b){b.textContent=VW.playing?'❚❚':'▶';b.setAttribute('aria-label',VW.playing?'Pausa':'Spela')}}
 function drawView(){
   const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
-  $('#dyn').innerHTML=sceneSVG(sim,tm,{role,clips:clipsOfStep(t,steps,k)});
+  $('#dyn').innerHTML=sceneSVG(sim,tm,{role,clips:clipsOfStep(t,steps,k),noDef:true});
   root.querySelectorAll('#scrub .segs b').forEach((b,i)=>{const s=steps[i];b.style.width=(tm>=s.t1?100:tm<=s.t0?0:(tm-s.t0)/(s.t1-s.t0)*100)+'%'});
   $('#knob').style.left=(tm/sim.T*100)+'%';
   $('#tmx').textContent=fmt(tm)+' s';
