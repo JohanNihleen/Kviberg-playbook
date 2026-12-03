@@ -205,7 +205,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .ecall{font:700 20px/1.2 "Barlow Condensed",sans-serif!important;color:var(--redt)}
 .ename:hover,.ecall:hover{border-color:var(--line)!important}
 .ename:focus,.ecall:focus{border-style:solid!important;border-color:var(--ink)!important;outline:none}
-.nogrid .vgrid,.nozone .vzone,.noatt .sd-A,.nodef .sd-D,.nodef .sd-ball{display:none}
+.nogrid .vgrid,.nozone .vzone,.noatt .sd-A,.nodef .sd-D,.nodef .sd-ball,.nopath .pa{display:none}
 .courtwrap{background:#3383b4!important}
 .vis{flex-wrap:wrap}
 .zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#2373a3;fill-opacity:1;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -290,10 +290,10 @@ async function rpc(fn,args){
   return j;
 }
 const root=document.getElementById('root');
-const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0',att:ls0('kv-att')!=='0',def:ls0('kv-def')!=='0',home:ls0('kv-home')!=='0'};
+const VIS={grid:ls0('kv-grid')!=='0',zone:ls0('kv-zone')!=='0',att:ls0('kv-att')!=='0',def:ls0('kv-def')!=='0',path:ls0('kv-path')!=='0',home:ls0('kv-home')!=='0'};
 function ls0(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);c.toggle('noatt',!VIS.att);c.toggle('nodef',!VIS.def);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
-const visTog=(hm)=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar</button>${hm?`<button data-vis="home" aria-pressed="${VIS.home}">↩ Hemgång</button>`:''}</div>`;
+function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid',!VIS.grid);c.toggle('nozone',!VIS.zone);c.toggle('noatt',!VIS.att);c.toggle('nodef',!VIS.def);c.toggle('nopath',!VIS.path);document.querySelectorAll('[data-vis]').forEach(b=>b.setAttribute('aria-pressed',VIS[b.dataset.vis]))}
+const visTog=(hm)=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar</button><button data-vis="path" aria-pressed="${VIS.path}" title="Visa eller dölj rörelsebanorna (pilarna)">↗ Banor</button>${hm?`<button data-vis="home" aria-pressed="${VIS.home}">↩ Hemgång</button>`:''}</div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis();if(k==='home')onHomeToggle()});
 applyVis();
 const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
@@ -514,7 +514,7 @@ function clipArrow(sim,c,o={}){
 }
 function sceneSVG(sim,tm,o={}){
   const t=sim.t;let s='';
-  for(const c of (o.clips||[]))if(!(o.noDef&&sideOf(c.p)==='D'))s+=`<g class="sd-${sideOf(c.p)}${c.t==='pass'||c.t==='shot'?' sd-ball':''}">`+clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id})+'</g>';
+  for(const c of (o.clips||[]))if(!(o.noDef&&sideOf(c.p)==='D'))s+=`<g class="pa sd-${sideOf(c.p)}${c.t==='pass'||c.t==='shot'?' sd-ball':''}">`+clipArrow(sim,c,{dim:o.role&&c.p!==o.role&&!(c.t==='pass'&&c.to===o.role),sel:o.selC===c.id})+'</g>';
   const ids=Object.keys(sim.home);ids.sort((a,b)=>(a===o.role)-(b===o.role));
   for(const id of ids)s+=`<g class="sd-${sideOf(id)}">`+pieceSVG(t,id,pos(sim,id,tm),{dim:o.role&&id!==o.role,hi:o.role===id,sel:o.sel===id})+'</g>';
   const b=ball(sim,tm);
