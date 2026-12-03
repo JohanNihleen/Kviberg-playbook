@@ -258,6 +258,14 @@ details.set summary{cursor:pointer;font-weight:700}
 .aitop textarea{height:64px;min-height:64px;resize:none}
 .act2 .btn{flex:1;min-height:0;height:100%}
 .act2 .trash{flex:0 0 64px;padding:0}
+.apop{position:absolute;z-index:8;display:grid;gap:3px;min-width:136px;padding:6px;background:#111;border:1.5px solid #3a3a3a;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.apop[hidden]{display:none}
+.apop .aph{display:flex;align-items:center;gap:6px;padding:2px 4px 6px;border-bottom:1px solid #2c2c2c;margin-bottom:2px;font-size:13px;color:#aaa}
+.apop .aph b{color:#fff;font-size:15px}
+.apop .aph button{margin-left:auto;background:none;border:0;color:#aaa;cursor:pointer;font-size:14px;padding:2px 4px}
+.apop>button{background:transparent;border:0;color:#fff;text-align:left;padding:7px 10px;border-radius:8px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.apop>button:hover:not(:disabled),.apop>button.on{background:#c8102e}
+.apop>button:disabled{color:#555;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -957,7 +965,7 @@ function renderEditor(){
   <div class="act2">${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="ed2">
    <section><div class="tools" id="tools"></div>
-    <div class="courtwrap">${visTog()}<svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg></div>
+    <div class="courtwrap">${visTog()}<svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg><div class="apop" id="apop" hidden></div></div>
     <div class="edinfo"><span class="msg" id="emsg"></span><span class="muted" id="ecell">Ruta: –</span></div></section>
    <aside id="side"></aside>
   </div>
@@ -979,11 +987,12 @@ function hint(){
   if(ED.prop)return'Förslaget spelas upp på planen. Gröna klipp är nya, överstrukna försvinner.';
   if(ED.tab==='setup')return ED.setupBall?'Klicka på den spelare som ska ha bollen från start.':(ED.selP?`Klicka på rutan där ${ED.selP} ska stå från start.`:'Klicka på en spelare och sedan på en ruta.');
   const at=fmt(ED.time)+' s';
+  if(!ED.armed)return ED.selP?`Välj rörelse för ${ED.selP} i menyn.`:'Klicka på en spelare – på planen eller i tidslinjen – och välj rörelse. Klippet startar vid tidslinjens röda markör.';
   if(ED.tool==='pass')return`Klicka på medspelaren som bollhållaren ska passa till (vid ${at}).`;
   if(ED.tool==='shot')return`Klicka på planen så skjuter bollhållaren vid ${at}.`;
   if(ED.tool==='mark')return ED.selP?`Klicka på motspelaren som ${ED.selP} ska markera (från ${at}).`:'Klicka på spelaren som ska markera.';
   const tl=TOOLS.find(x=>x[0]===ED.tool)[1].toLowerCase();
-  return ED.selP?`Klicka på rutan dit ${ED.selP} ska (${tl}) – startar vid ${at}. Dra i vit ring/romb för att ändra mål och båge.`:'Klicka på en spelare, sedan på en ruta. Klippet startar vid tidslinjens röda markör.';
+  return ED.selP?`Klicka på rutan dit ${ED.selP} ska (${tl}) – startar vid ${at}. Dra i vit ring/romb för att ändra mål och båge.`:'Klicka på en spelare – på planen eller i tidslinjen – och välj rörelse. Klippet startar vid tidslinjens röda markör.';
 }
 function drawCourt(){
   const t=curT(),sim=ED.sim,setup=ED.tab==='setup'&&!ED.prop,tm=setup?0:ED.time;
@@ -993,6 +1002,33 @@ function drawCourt(){
   $('#edyn').innerHTML=sceneSVG(sim,tm,{clips,sel:ED.selP,selC:ED.selC});
   $('#hdl').innerHTML=ED.prop||setup||!sc?'':BALLS.includes(sc.t)?ballHandles(sim,sc):sim.mv[sc.p]&&sim.mv[sc.p].includes(sc)?handlesSVG(sim,sc):'';
   const e=$('#emsg');e.textContent=ED.msg||hint();e.className='msg'+(ED.ok?' ok':'');
+  drawPop();
+}
+/* åtgärdsmeny vid vald spelare: välj spelare först, sedan rörelse */
+function drawPop(){
+  const el=$('#apop');if(!el)return;
+  const id=ED.popFor;
+  if(!id||ED.selP!==id||ED.prop||ED.tab==='setup'||ED.playing||!ED.sim.home[id]){el.hidden=true;return}
+  const P=pos(ED.sim,id,ED.time),svg=$('#ecv'),pt=svg.createSVGPoint();pt.x=P[0];pt.y=P[1];
+  const q=pt.matrixTransform(svg.getScreenCTM()),wr=el.parentElement.getBoundingClientRect();
+  const h=holderAt(ED.sim,ED.time+.001),ball=h===id;
+  const why={dribble:'Bara bollhållaren kan studsa',pass:'Bara bollhållaren kan passa',shot:'Bara bollhållaren kan skjuta'};
+  el.innerHTML=`<div class="aph"><b>${esc(id)}</b><span>vid ${fmt(ED.time)} s</span><button data-ax="x" aria-label="Stäng">✕</button></div>`+
+    TOOLS.map(([v,l])=>{const off=why[v]&&!ball;return `<button data-ax="${v}" ${off?`disabled title="${why[v]}"`:''} class="${ED.tool===v?'on':''}">${l}</button>`}).join('');
+  el.hidden=false;
+  let x=q.x-wr.left+22,y=q.y-wr.top-18;
+  const w=el.offsetWidth,hh=el.offsetHeight;
+  if(x+w>wr.width-6)x=q.x-wr.left-22-w;
+  y=clamp(y,6,Math.max(6,wr.height-hh-6));
+  el.style.left=x+'px';el.style.top=y+'px';
+}
+function popPick(v){
+  const id=ED.popFor;ED.popFor=null;if(!id)return;
+  if(v==='x'){refresh();return}
+  ED.tool=v;ED.armed=true;ED.selP=id;ED.selC=null;
+  if(v==='shot')return addClip({p:id,t:'shot',s:r2(ED.time)});
+  ED.msg=v==='pass'?`Klicka på medspelaren som ${id} ska passa till.`:v==='mark'?`Klicka på motspelaren som ${id} ska markera.`:`Klicka på rutan dit ${id} ska (${TOOLS.find(x=>x[0]===v)[1].toLowerCase()}).`;
+  ED.ok=false;refresh();
 }
 /* var rörelsens startpunkt bestäms: uppställningen (första rörelsen) eller förra rörelsens slutruta */
 function fromSrc(sim,c){
@@ -1027,19 +1063,21 @@ function courtClick(p){
     return;
   }
   const tool=ED.tool,h=holderAt(sim,tm+.001);
+  if(hit&&!ED.armed){ED.selP=hit;ED.selC=null;ED.popFor=hit;ED.msg='';return refresh()}
   if(tool==='pass'){
     if(!h)return emsg('Ingen har bollen vid '+fmt(tm)+' s.');
     if(!hit)return emsg('Klicka på medspelaren som ska få bollen.');
+    if(hit===h){ED.selP=hit;ED.selC=null;ED.popFor=hit;ED.msg='';return refresh()}
     if(hit===h||sideOf(hit)!==sideOf(h))return emsg('Välj en medspelare till '+h+'.');
     return addClip({p:h,t:'pass',to:hit,s:r2(tm),fly:.4});
   }
   if(tool==='shot'){if(!h)return emsg('Ingen har bollen vid '+fmt(tm)+' s.');return addClip({p:h,t:'shot',s:r2(tm)})}
   if(tool==='mark'){
     if(hit&&ED.selP&&sideOf(hit)!==sideOf(ED.selP))return addClip({p:ED.selP,t:'mark',on:hit,s:r2(tm),d:1.5});
-    if(hit){ED.selP=hit;ED.selC=null;ED.msg='';return refresh()}
+    if(hit){ED.selP=hit;ED.selC=null;ED.popFor=null;ED.msg='';return refresh()}
     return emsg('Klicka först på spelaren som ska markera, sedan på motspelaren.');
   }
-  if(hit){ED.selP=hit;ED.selC=null;ED.msg='';return refresh()}
+  if(hit){ED.selP=hit;ED.selC=null;ED.popFor=null;ED.msg='';return refresh()}
   if(!ED.selP)return emsg('Välj först en spelare.');
   if(!cell)return;
   if(tool==='dribble'&&h!==ED.selP)return emsg('Bara bollhållaren ('+(h||'ingen')+') kan studsa vid '+fmt(tm)+' s.');
@@ -1052,7 +1090,7 @@ function addClip(c){
   c.id=nid();
   mut(()=>{
     if(MOVES.includes(c.t)){const cov=ED.t.clips.find(x=>x.p===c.p&&MOVES.includes(x.t)&&x.s<c.s-1e-3&&x.s+x.d>c.s+1e-3);if(cov)c.s=r2(cov.s+cov.d)}
-    ED.t.clips.push(c);if(MOVES.includes(c.t))settle(c.p,c);ED.selC=c.id;ED.selM=null;ED.tab='clip';
+    ED.t.clips.push(c);ED.popFor=null;ED.armed=false;if(MOVES.includes(c.t))settle(c.p,c);ED.selC=c.id;ED.selM=null;ED.tab='clip';
   },`${c.p}: ${lc(phrase(c))} – från ${fmt(c.s)} s.`);
 }
 function delClip(id){mut(()=>{ED.t.clips=ED.t.clips.filter(c=>c.id!==id);ED.selC=null},'Klippet borttaget. ⌘Z ångrar.')}
@@ -1278,7 +1316,8 @@ function bindEditor(){
   svg.addEventListener('pointerleave',()=>{$('#hov').innerHTML='';$('#ecell').textContent='Ruta: –'});
   svg.addEventListener('click',e=>{if(ED.skipClick){ED.skipClick=false;return}if(ED.prop||e.target.closest('[data-h]'))return;courtClick(toM(e))});
   svg.addEventListener('dblclick',e=>{const h=e.target.closest('[data-h="via"]'),c=selClip();if(h&&c&&c.via)mut(()=>delete c.via,c.p+' springer rakt igen.')});
-  $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const v=b.dataset.tool;if(v==='place'||v==='ball')ED.setupBall=v==='ball';else{ED.tool=v;if(v==='pass'||v==='shot')ED.selP=null}ED.msg='';refresh()};
+  $('#apop').addEventListener('click',e=>{const b=e.target.closest('[data-ax]');if(b&&!b.disabled)popPick(b.dataset.ax)});
+  $('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;const v=b.dataset.tool;if(v==='place'||v==='ball')ED.setupBall=v==='ball';else{ED.tool=v;ED.armed=true;ED.popFor=null;if(v==='pass'||v==='shot')ED.selP=null}ED.msg='';refresh()};
   root.querySelectorAll('[data-n]').forEach(inp=>{
     inp.onchange=()=>{if(ED.prop)return;const k=inp.dataset.n,v=inp.value.trim();if(k==='name'&&!v){inp.value=ED.t.name;emsg('Kombinationen måste ha ett klassiskt namn.');return}if((ED.t[k]||'')===v)return;mut(()=>ED.t[k]=v,k==='name'?'Namnet ändrat till ”'+v+'”.':(v?'Call-sign: ”'+v+'”.':'Call-sign borttaget.'))};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}if(e.key==='Escape'){inp.value=k0(inp);inp.blur()}};
@@ -1307,7 +1346,7 @@ function bindEditor(){
     if(id==='addmk'){const tm=ED.time;return mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s – skriv en kommentar till höger.')}
     if(id==='zi'||id==='zo'){ED.pxs=clamp(ED.pxs*(id==='zi'?1.3:1/1.3),40,320);drawTL();return}
     if(id==='dvt'){ED.hideTh=!ED.hideTh;drawTL();return}
-    const pn=e.target.closest('[data-pn]');if(pn){ED.selP=ED.selP===pn.dataset.pn?null:pn.dataset.pn;ED.selC=null;refresh()}
+    const pn=e.target.closest('[data-pn]');if(pn){const id=pn.dataset.pn;ED.selP=ED.selP===id&&ED.popFor===id?null:id;ED.popFor=ED.selP;ED.selC=null;ED.msg='';refresh();if(ED.selP)$('#ecv').scrollIntoView({block:'nearest',behavior:'smooth'})}
   });
   tlw.addEventListener('change',e=>{if(e.target.id==='tspeed')ED.speed=+e.target.value});
   tlw.addEventListener('dblclick',e=>{if(ED.prop||!e.target.closest('#ruler')||e.target.closest('[data-mk]'))return;const r=$('#tracks').getBoundingClientRect(),tm=r2(Math.max(0,(e.clientX-r.left-PAD)/ED.pxs));mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s.')});
