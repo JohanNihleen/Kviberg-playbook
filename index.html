@@ -258,6 +258,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .aitop textarea{height:64px;min-height:64px;resize:none}
 .act2 .btn{flex:1;min-height:0;height:100%}
 .act2 .trash{flex:0 0 64px;padding:0}
+.act2 #aundo{flex:0 0 auto;padding:0 16px}
 .apop{position:absolute;z-index:8;display:grid;gap:3px;min-width:136px;padding:6px;background:#111;border:1.5px solid #3a3a3a;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .apop[hidden]{display:none}
 .apop .aph{display:flex;align-items:center;gap:6px;padding:2px 4px 6px;border-bottom:1px solid #2c2c2c;margin-bottom:2px;font-size:13px;color:#aaa}
@@ -947,11 +948,13 @@ function openEditor(t,isNew){
 }
 const curT=()=>ED.prop?ED.prop.t:ED.t;
 const selClip=()=>ED.selC&&curT().clips.find(c=>c.id===ED.selC);
-function snapHist(){ED.hist.push(JSON.stringify(ED.t));if(ED.hist.length>200)ED.hist.shift();ED.fut=[];ED.src=null}
+const snap=()=>JSON.stringify({t:ED.t,n:!!ED.isNew});
+function restore(s){const o=JSON.parse(s),r=o&&o.t&&o.t.clips?o:{t:o,n:!!ED.isNew},chg=r.n!==!!ED.isNew;ED.t=r.t;ED.isNew=r.n;ED.aiNew=null;return chg}
+function snapHist(){ED.hist.push(snap());if(ED.hist.length>200)ED.hist.shift();ED.fut=[];ED.src=null;ED.aiNew=null}
 function mut(fn,msg,ok=true){snapHist();fn();if(msg!==undefined){ED.msg=msg;ED.ok=ok}refresh()}
 function fixSel(){if(ED.selC&&!ED.t.clips.find(c=>c.id===ED.selC))ED.selC=null;if(ED.selM!=null&&!ED.t.markers[ED.selM])ED.selM=null}
-function undo(){if(ED.prop){discardProp();return}if(!ED.hist.length){emsg('Inget mer att ångra.');return}ED.fut.push(JSON.stringify(ED.t));ED.t=JSON.parse(ED.hist.pop());ED.src=null;fixSel();ED.msg='Ångrat.';ED.ok=true;refresh()}
-function redo(){if(ED.prop||!ED.fut.length)return;ED.hist.push(JSON.stringify(ED.t));ED.t=JSON.parse(ED.fut.pop());ED.src=null;fixSel();ED.msg='Gjort om.';ED.ok=true;refresh()}
+function undo(){if(ED.prop){discardProp();return}if(!ED.hist.length){emsg('Inget mer att ångra.');return}stopEd();ED.fut.push(snap());const chg=restore(ED.hist.pop());ED.src=null;fixSel();ED.msg='Ångrat.';ED.ok=true;chg?renderEditor():refresh()}
+function redo(){if(ED.prop||!ED.fut.length)return;stopEd();ED.hist.push(snap());const chg=restore(ED.fut.pop());ED.src=null;fixSel();ED.msg='Gjort om.';ED.ok=true;chg?renderEditor():refresh()}
 function emsg(m,ok){ED.msg=m;ED.ok=!!ok;const e=$('#emsg');if(e){e.textContent=m;e.className='msg'+(ok?' ok':'')}}
 function settle(p,keep){
   const ms=ED.t.clips.filter(x=>x.p===p&&MOVES.includes(x.t)).sort((a,b)=>a.s-b.s||(a===keep?-1:b===keep?1:0));
@@ -960,14 +963,14 @@ function settle(p,keep){
 
 function renderEditor(){
   stopEd();
-  const t=ED.t;
+  const t=ED.t,q0=($('#aiq')||{}).value||'',st0=$('#aist');const st=st0?[st0.textContent,st0.className]:null;
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
   <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny kombination':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act"><button class="btn" id="cancel">Avbryt</button></div></div>
   <div class="status" id="svst"></div>
   <div class="ed2 aitop"><div><div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”CB studsar höger, passar RB i fart, LP spärrar H2 och RB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LP spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
-  <div class="aist" id="aist">Playbook AI bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div></div>
-  <div class="act2">${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
+  <div class="aist" id="aist">Playbook AI bygger eller ändrar rörelsen direkt – Ångra tar tillbaka det som var.</div></div>
+  <div class="act2"><button class="btn" id="aundo" title="Ångra senaste ändringen (⌘Z)"${ED.hist.length?'':' disabled'}>↶ Ångra</button>${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="ed2 edmain">
    <section><div class="tools" id="tools"></div>
     <div class="courtwrap">${visTog()}<svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg><div class="apop" id="apop" hidden></div></div>
@@ -980,10 +983,11 @@ function renderEditor(){
   bindEditor();
   refresh();
   fitTL();
+  if(q0)$('#aiq').value=q0;if(st){const e=$('#aist');e.textContent=st[0];e.className=st[1]}
 }
 /* anpassa tidslinjens zoom så hela kombinationen syns i kolumnen */
 function fitTL(){const sc=$('#tlsc');if(!sc||!ED)return;const w=sc.clientWidth;if(w<120)return;ED.pxs=clamp((w-PAD-8)/((ED.sim.T||4)+.6),40,320);drawTL()}
-function refresh(){if(!ED)return;ED.sim=prep(curT());drawTools();drawCourt();drawTL();drawSide();const T2=curT(),n=$('#edname'),cl=$('#edcall');if(n&&document.activeElement!==n)n.value=T2.name;if(cl&&document.activeElement!==cl)cl.value=T2.call||'';if(n)n.disabled=cl.disabled=!!ED.prop}
+function refresh(){if(!ED)return;ED.sim=prep(curT());drawTools();drawCourt();drawTL();drawSide();const au=$('#aundo');if(au)au.disabled=!!ED.prop||!ED.hist.length;const T2=curT(),n=$('#edname'),cl=$('#edcall');if(n&&document.activeElement!==n)n.value=T2.name;if(cl&&document.activeElement!==cl)cl.value=T2.call||'';if(n)n.disabled=cl.disabled=!!ED.prop}
 
 function drawTools(){
   const el=$('#tools');
@@ -1120,7 +1124,7 @@ function delClip(id){mut(()=>{ED.t.clips=ED.t.clips.filter(c=>c.id!==id);ED.selC
 function clipHTML(c,sim,X,pxs,extra){
   const t=sim.t;let w,lab;
   if(c.t==='pass'){w=(c.fly||.4)*pxs;lab='→ '+c.to}else if(c.t==='shot'){w=.4*pxs;lab='Skott'}else{w=c.d*pxs;lab=VERB[c.t]+' '+(c.t==='mark'?c.on:c.to)+(c.via?' ⌒':'')}
-  const isNew=!extra&&ED.prop&&ED.prop.newIds.has(c.id);
+  const nw=ED.prop?ED.prop.newIds:ED.aiNew,isNew=!extra&&!!nw&&nw.has(c.id);
   const cls=['clip','k-'+c.t,isOurs(t,c.p)?'':'th',!extra&&ED.selC===c.id?'sel':'',!extra&&sim.warn[c.id]?'bad':'',extra||'',isNew?'new':''].filter(Boolean).join(' ');
   const tip=c.p+': '+phrase(c)+' · '+fmt(c.s)+'–'+fmt(cEnd(c))+' s'+(!extra&&sim.warn[c.id]?' · ⚠ '+sim.warn[c.id]:'');
   return `<div class="${cls}" ${extra?'':`data-c="${c.id}"`} style="left:${X(c.s)}px;width:${Math.max(18,w)}px" title="${esc(tip)}">${esc(lab)}${extra||ED.prop?'':'<span class="rh"></span>'}</div>`;
@@ -1169,12 +1173,6 @@ function snapT(v,alt,self,dur){
 /* side panel */
 function drawSide(){
   const el=$('#side');
-  if(ED.prop){const P=ED.prop;el.innerHTML=`<div class="panel prop"><h3>AI-förslag</h3><p style="margin:6px 0">${esc(P.summary||'')}</p>
-    ${P.asNew?'<p class="muted" style="font-size:14px">Blir en ny kombination – originalet ändras inte.</p>':''}
-    <p class="muted" style="font-size:14px;margin:6px 0">${P.newIds.size} nya eller ändrade klipp (gröna) · ${P.gone.length} borttagna (överstrukna).</p>
-    ${P.errs.length?`<div class="warnbox">${P.errs.length} rad(er) i svaret kunde inte läsas och hoppades över:<ul>${P.errs.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="pkeep">✓ Behåll</button><button class="btn" id="pundo">✕ Ångra</button></div>
-    <p class="help" style="margin-top:10px">Du kan justera allt efteråt, och ⌘Z tar bort förslaget igen.</p></div>`;return}
   const tabs=[['clip','Klipp'],['text','Text'],['meta','Om kombinationen'],['setup','Uppställning']];
   el.innerHTML=`<div class="ptabs">${tabs.map(([v,l])=>`<button data-ptab="${v}" aria-selected="${ED.tab===v}">${l}</button>`).join('')}</div>`+
     (ED.tab==='clip'?clipPanel():ED.tab==='text'?textPanel():ED.tab==='meta'?metaPanel():setupPanel());
@@ -1279,7 +1277,7 @@ async function interpret(){
   const q=$('#aiq').value.trim();if(!q){setAi('Skriv först vad som ska hända.',true);return}if(ED.aiBusy)return;
   if(ED.prop)discardProp();
   const me=ED;me.aiBusy=true;$('#aig').disabled=true;
-  const t0=Date.now(),iv=setInterval(()=>setAi('Tolkar … '+Math.round((Date.now()-t0)/1000)+' s (brukar ta 20–40 s)'),500);
+  const t0=Date.now(),iv=setInterval(()=>setAi('Tolkar … '+Math.round((Date.now()-t0)/1000)+' s (brukar ta 20–60 s)'),500);
   const others=DATA.tactics.filter(x=>x.id!==me.t.id).map(x=>({name:x.name,source:toText(x)}));
   try{
     const r=await fetch(FN_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,prompt:q,current:me.isNew&&!me.t.clips.length?null:toText(me.t),templates:others,glossary:DATA.glossary||''})});
@@ -1288,26 +1286,25 @@ async function interpret(){
     if(ED!==me)return;
     const res=fromText(j.source||'',me.t);
     if(!res.t.clips.length&&res.errs.length)throw new Error('AI:ns svar gick inte att läsa: '+res.errs.slice(0,3).join(' · '));
-    clearInterval(iv);setAi('Klart på '+Math.round((Date.now()-t0)/1000)+' s.');
-    startProp(res.t,j.summary||'',j.mode,res.errs);
+    clearInterval(iv);
+    applyAi(res.t,j.summary||'',j.mode,res.errs,Math.round((Date.now()-t0)/1000));
   }catch(e){if(ED===me)setAi(e.message||String(e),true)}
   finally{clearInterval(iv);me.aiBusy=false;const b=$('#aig');if(b)b.disabled=false}
 }
-function startProp(nt,summary,mode,errs){
+function applyAi(nt,summary,mode,errs,secs){
   const old=ED.t,r1=v=>Math.round((v||0)*10)/10;
   const sig=c=>[c.p,c.t,c.to||'',c.on||'',c.via||'',c.side||'',r1(c.s),r1(c.d),r1(c.t==='pass'?(c.fly||.4):0)].join('|');
-  const os=new Set(old.clips.map(sig)),ns=new Set(nt.clips.map(sig));
+  const os=new Set(old.clips.map(sig));
   const asNew=mode==='new'&&!ED.isNew&&old.clips.length>0;
   if(!asNew&&!nt.call&&old.call)nt.call=old.call;if(!asNew&&old.start==='H'&&nt.start!=='H')nt.start='H';
   nt.id=asNew?newTid():old.id;
-  ED.prop={t:nt,summary,errs,asNew,newIds:new Set(nt.clips.filter(c=>!os.has(sig(c))).map(c=>c.id)),gone:old.clips.filter(c=>!ns.has(sig(c)))};
-  stopEd();ED.selC=null;ED.selM=null;ED.selP=null;ED.time=0;ED.msg='';refresh();edPlay();
-}
-function keepProp(){
-  const P=ED.prop;if(!P)return;stopEd();
-  snapHist();ED.t=P.t;ED.prop=null;
-  if(P.asNew){ED.isNew=true;ED.msg='Inlagt som ny kombination – spara för att behålla den. ⌘Z ångrar.'}else ED.msg='Förslaget är inlagt. ⌘Z ångrar.';
-  ED.ok=true;renderEditor();
+  stopEd();snapHist();ED.t=nt;ED.prop=null;
+  ED.aiNew=new Set(nt.clips.filter(c=>!os.has(sig(c))).map(c=>c.id));
+  ED.selC=null;ED.selM=null;ED.selP=null;ED.popFor=null;ED.armed=false;ED.time=0;ED.src=null;
+  ED.msg=asNew?'Inlagt som ny kombination – originalet ändras inte. Spara för att behålla den.':'Ändringen är inlagd (nya klipp är gröna). Spara för att behålla den.';ED.ok=true;
+  if(asNew){ED.isNew=true;renderEditor()}else refresh();
+  setAi('Klart på '+secs+' s. '+summary+(errs.length?' ('+errs.length+' rad(er) i svaret kunde inte läsas och hoppades över.)':''));
+  edPlay();
 }
 function discardProp(){stopEd();ED.prop=null;ED.time=0;ED.msg='Förslaget togs bort – inget ändrades.';ED.ok=true;refresh()}
 
@@ -1366,8 +1363,6 @@ function bindEditor(){
   side.addEventListener('click',e=>{
     const tb=e.target.closest('[data-ptab]');if(tb){ED.tab=tb.dataset.ptab;ED.msg='';stopEd();refresh();return}
     const id=e.target.id;
-    if(id==='pkeep')return keepProp();
-    if(id==='pundo')return discardProp();
     if(id==='cdel'&&ED.selC)return delClip(ED.selC);
     if(id==='mkdel'&&ED.selM!=null){const i=ED.selM;return mut(()=>{ED.t.markers.splice(i,1);ED.selM=null},'Stegmarkören borttagen.')}
     if(id==='srcreset'){ED.src=null;drawSide();return}
@@ -1439,6 +1434,7 @@ document.addEventListener('keydown',e=>{
 root.addEventListener('click',async e=>{
   if(!ED)return;const id=e.target.id;
   if(id==='aig')return interpret();
+  if(id==='aundo')return undo();
   if(id==='cancel'){const o=ED.orig;stopEd();ED=null;location.hash=o?'t-'+o:'';route();return}
   if(id==='prev'){stopEd();openView(clone(curT()),true);return}
   if(id==='save'){
