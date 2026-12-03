@@ -279,11 +279,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(
 applyVis();
 const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
 const COLS='ABCDEFGHIJKLMNOPQRST';
-const ATT=['VK','VB','MB','HB','HK','LS'];
-const DEF=['V1','V2','V3','H3','H2','H1','MV'];
+const ATT=['LW','LB','CB','RB','RW','LP'];
+const DEF=['V1','V2','V3','H3','H2','H1','GK'];
 const ALLP=[...ATT,...DEF];
-const ATTPOS={VK:'A1',VB:'C10',MB:'J11',HB:'R10',HK:'T1',LS:'K8'};
-const SYS={'6-0':{V1:'C5',V2:'F6',V3:'I7',H3:'L7',H2:'O6',H1:'R5',MV:'K1'},'5-1':{V1:'C5',V2:'F6',V3:'J7',H3:'K9',H2:'O6',H1:'R5',MV:'K1'},'3-2-1':{V1:'C5',V2:'F9',V3:'J7',H3:'K12',H2:'O9',H1:'R5',MV:'K1'},'4-2':{V1:'C5',V2:'G7',V3:'H10',H3:'M10',H2:'N7',H1:'R5',MV:'K1'}};
+const ATTPOS={LW:'A1',LB:'C10',CB:'J11',RB:'R10',RW:'T1',LP:'K8'};
+const SYS={'6-0':{V1:'C5',V2:'F6',V3:'I7',H3:'L7',H2:'O6',H1:'R5',GK:'K1'},'5-1':{V1:'C5',V2:'F6',V3:'J7',H3:'K9',H2:'O6',H1:'R5',GK:'K1'},'3-2-1':{V1:'C5',V2:'F9',V3:'J7',H3:'K12',H2:'O9',H1:'R5',GK:'K1'},'4-2':{V1:'C5',V2:'G7',V3:'H10',H3:'M10',H2:'N7',H1:'R5',GK:'K1'}};
 const OFFTAGS=['mot 6-0','mot 5-1','mot 3-2-1','mot 4-2','Kontring','Överläge','Underläge','Frikast'];
 const DEFTAGS=['6-0','5-1','3-2-1','4-2'];
 const OFF=[.48,.38];
@@ -329,8 +329,9 @@ function toV2(t){
   }
   return o;
 }
-const OLDP={VY:'VK',HY:'HK',VN:'VB',HN:'HB',M9:'MB'};
-const oldTxt=s=>typeof s==='string'?s.replace(/\b(VY|HY|VN|HN|M9)\b/g,m=>OLDP[m]):s;
+/* gamla positionsnamn -> internationella (LW LB CB RB RW LP GK) */
+const OLDP={VY:'LW',HY:'RW',VN:'LB',HN:'RB',M9:'CB',VK:'LW',VB:'LB',MB:'CB',HB:'RB',HK:'RW',LS:'LP',MV:'GK'};
+const oldTxt=s=>typeof s==='string'?s.replace(/\b(VY|HY|VN|HN|M9|VK|VB|MB|HB|HK|LS|MV)\b/g,m=>OLDP[m]):s;
 function renameOld(t){
   if(!t||!t.setup||!t.setup.pos||!Object.keys(t.setup.pos).some(k=>OLDP[k]))return t;
   const P=id=>OLDP[id]||id,pos={},roles={};
@@ -345,7 +346,8 @@ function renameOld(t){
 function norm(t){if(!t)return t;t=renameOld(t);if(t.v!==2)t=toV2(t);t.markers=t.markers||[];t.clips=t.clips||[];t.call=t.call||'';t.start=t.start==='H'?'H':'V';t.roles=t.roles||{};t.tags=t.tags||[];for(const c of t.clips)if(!c.id)c.id=nid();return t}
 
 /* spegling: start vänster <-> start höger */
-const mId=id=>/^[VH][KB123]$/.test(id||'')?(id[0]==='V'?'H':'V')+id[1]:id;
+const MIRP={LW:'RW',RW:'LW',LB:'RB',RB:'LB'};
+const mId=id=>MIRP[id]||(/^[VH][123]$/.test(id||'')?(id[0]==='V'?'H':'V')+id[1]:id);
 const mCell=c=>isCell(c)?COLS[19-COLS.indexOf(c[0])]+c.slice(1):c;
 function mirrorT(t0){
   const t=clone(t0),pos={},roles={};
@@ -551,7 +553,7 @@ function toText(t){
 const NUM=s=>{const v=parseFloat(String(s??'').replace(',','.'));return isFinite(v)?v:null};
 const NRE='(\\d+(?:[.,]\\d+)?)';
 function fromText(src,base){
-  src=String(src||'').replace(/\b([VvHh])([YyNn])\b/g,(m,a,b)=>a.toUpperCase()+(/y/i.test(b)?'K':'B'));
+  src=String(src||'').replace(/\b([VvHh])([YyNn])\b/g,(m,a,b)=>a.toUpperCase()+(/y/i.test(b)?'K':'B')).replace(/\b(VK|VB|MB|HB|HK|LS|MV)\b/g,m=>OLDP[m]);
   const t={v:2,id:base&&base.id||newTid(),name:'',call:'',start:'V',type:'off',system:'6-0',tags:[],draft:false,desc:'',roles:{},setup:{pos:{},ball:null},markers:[],clips:[]};
   const errs=[];let hadStart=false;
   String(src||'').replace(/\r/g,'').split('\n').forEach((raw,i)=>{
@@ -609,7 +611,7 @@ function fromText(src,base){
     }else if(ty==='pass'){if(!c.to)return E('vem ska få passningen?');c.fly=r2(c.fly||.4)}
     t.clips.push(c);
   });
-  if(!hadStart){t.setup.pos={...ATTPOS,...(SYS[t.system]||SYS['6-0'])};t.setup.ball=t.setup.ball||'MB'}
+  if(!hadStart){t.setup.pos={...ATTPOS,...(SYS[t.system]||SYS['6-0'])};t.setup.ball=t.setup.ball||'CB'}
   if(!t.name)t.name=(base&&base.name)||'Ny kombination';
   for(const c of t.clips){if(!t.setup.pos[c.p])errs.push(`${c.p} används men står inte i start`);if((c.on&&!t.setup.pos[c.on])||(c.t==='pass'&&!t.setup.pos[c.to]))errs.push(`${c.on||c.to} används men står inte i start`)}
   t.markers.sort((a,b)=>a.t-b.t);
@@ -704,10 +706,10 @@ function home(){
   const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const p=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   if(ROLE==='admin'){$('#new').onclick=newForm;bindSettings()}
 }
-function blankTactic(name,type,sys,call=''){return{v:2,id:newTid(),name,call,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:'MB'},markers:[{t:0,note:''}],clips:[]}}
+function blankTactic(name,type,sys,call=''){return{v:2,id:newTid(),name,call,type,system:sys,tags:[type==='off'?'mot '+sys:sys],draft:false,desc:'',roles:{},setup:{pos:{...ATTPOS,...SYS[sys]},ball:'CB'},markers:[{t:0,note:''}],clips:[]}}
 function newForm(){
   const sysOpts=Object.keys(SYS).map(s=>`<option>${s}</option>`).join('');
-  $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny kombination</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss MB–HB"><label class="f" for="ncs">Call-sign (internt smeknamn, valfritt)</label><input type="text" id="ncs" placeholder="T.ex. Röd" maxlength="40">
+  $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny kombination</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss CB–RB"><label class="f" for="ncs">Call-sign (internt smeknamn, valfritt)</label><input type="text" id="ncs" placeholder="T.ex. Röd" maxlength="40">
   <div class="row2"><div><label class="f" for="nt">Typ</label><select id="nt"><option value="off">Anfall</option><option value="def">Försvar</option></select></div><div><label class="f" for="nsys">Försvarssystem (startuppställning)</label><select id="nsys">${sysOpts}</select></div></div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">I editorn kan du beskriva rörelsen i text och låta Playbook AI bygga den.</p>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="nok">Skapa och öppna editorn</button><button class="btn" id="nno">Avbryt</button></div><div class="status" id="nst"></div></div>`;
@@ -792,7 +794,7 @@ function tick(ts){
 }
 function updCtrl(){const b=$('#pp');if(b){b.textContent=VW.playing?'❚❚':'▶';b.setAttribute('aria-label',VW.playing?'Pausa':'Spela')}}
 /* hovra över spelare / ruta / zon i texten → markeras på planen */
-const HL_RE=/\b(VK|VB|MB|HB|HK|LS|MV|[VH][123])\b|\b([A-T](?:1[0-5]|[1-9]))\b|\b([Zz]on(?:en)?\s+([123]))\b/g;
+const HL_RE=/\b(LW|LB|CB|RB|RW|LP|GK|[VH][123])\b|\b([A-T](?:1[0-5]|[1-9]))\b|\b([Zz]on(?:en)?\s+([123]))\b/g;
 function hl(x){return esc(x).replace(HL_RE,(m,p,c,z,zn)=>`<span class="hl" data-hl="${p?'p':c?'c':'z'}${p||c||zn}">${m}</span>`)}
 const ZARC=(a0,a1)=>{const o=[];for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;o.push([8.5-6*Math.cos(a),6*Math.sin(a)])}return o};
 const ZA=Math.acos(4.6/6),ZB=Math.acos(.7/6);
@@ -864,14 +866,14 @@ function homeKinds(t,sim){
   if(t.type!=='off')return null;
   const shot=[...t.clips].filter(c=>c.t==='shot'&&!c.gen&&sim.home[c.p]).sort((a,b)=>b.s-a.s)[0];if(!shot)return null;
   const sh=shot.p,ids=ourIds(t),k={};
-  const stay={VK:'HK',HK:'VK',VB:'HB',HB:'VB'}[sh];
-  const backs=['VB','MB','HB'].filter(id=>ids.includes(id)&&id!==sh&&id!==stay);
+  const stay={LW:'RW',RW:'LW',LB:'RB',RB:'LB'}[sh];
+  const backs=['LB','CB','RB'].filter(id=>ids.includes(id)&&id!==sh&&id!==stay);
   let bal=null,by=-1;for(const id of backs){const y=pos(sim,id,shot.s)[1];if(y>by){by=y;bal=id}}
-  for(const id of ids)k[id]=id===sh?'shooter':id===stay?'stay':id==='LS'?'ls':(id==='VK'||id==='HK')?'kant':id===bal?'bal':'back';
+  for(const id of ids)k[id]=id===sh?'shooter':id===stay?'stay':id==='LP'?'ls':(id==='LW'||id==='RW')?'kant':id===bal?'bal':'back';
   return{shot,k};
 }
 /* lägger automatiskt in ett hemgångssteg efter skottet (bara i visningen, sparas inte) */
-const HOME_TO={VK:'E15',HK:'P15',VB:'G15',MB:'J15',HB:'N15'};
+const HOME_TO={LW:'E15',RW:'P15',LB:'G15',CB:'J15',RB:'N15'};
 function withHome(t0){
   const H=homeKinds(t0,prep(t0));if(!H)return t0;
   const t=clone(t0),ts=H.shot.s+.4,T0=ts+.25;
@@ -944,7 +946,7 @@ function renderEditor(){
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
   <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny kombination':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera kombination</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="status" id="svst"></div>
-  <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”MB studsar höger, passar HB i fart, LS spärrar H2 och HB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
+  <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”CB studsar höger, passar RB i fart, LP spärrar H2 och RB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
   <div class="aist" id="aist">Playbook AI bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
   <div class="ed2">
    <section><div class="tools" id="tools"></div>
@@ -1036,7 +1038,7 @@ function courtClick(p){
   if(tool==='dribble'&&h!==ED.selP)return emsg('Bara bollhållaren ('+(h||'ingen')+') kan studsa vid '+fmt(tm)+' s.');
   const c={p:ED.selP,t:tool,to:cell,s:r2(tm),d:1};
   if(tool==='feint')c.side='R';
-  if(tool==='screen'){const tp=cellXY(cell);let best=null,bd=1e9;for(const id in P)if(P[id]&&sideOf(id)!==sideOf(ED.selP)&&id!=='MV'){const d=Math.hypot(P[id][0]-tp[0],P[id][1]-tp[1]);if(d<bd){bd=d;best=id}}c.on=best}
+  if(tool==='screen'){const tp=cellXY(cell);let best=null,bd=1e9;for(const id in P)if(P[id]&&sideOf(id)!==sideOf(ED.selP)&&id!=='GK'){const d=Math.hypot(P[id][0]-tp[0],P[id][1]-tp[1]);if(d<bd){bd=d;best=id}}c.on=best}
   addClip(c);
 }
 function addClip(c){
@@ -1145,15 +1147,15 @@ function textPanel(){
   <textarea id="src" class="mono" spellcheck="false" style="min-height:400px;white-space:pre;overflow-x:auto">${esc(ED.src??toText(ED.t))}</textarea>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm pri" id="srcok">Använd texten</button><button class="btn sm" id="srcreset">Återställ</button></div>
   <div id="srcerr"></div>
-  <details style="margin-top:10px"><summary class="help" style="cursor:pointer">Hur skriver man?</summary><pre class="mono help" style="white-space:pre-wrap">start VK A1, VB C10, … boll M9
+  <details style="margin-top:10px"><summary class="help" style="cursor:pointer">Hur skriver man?</summary><pre class="mono help" style="white-space:pre-wrap">start LW A1, LB C10, … boll CB
 ## 0 Kommentar för steg 1
-MB studs M11 0-1.6
-VB spring H12 0-1.2 via G11
-VB fint E8 vänster 2-2.8
-LS spärr I8 på V3 0.2-1
-H3 markera MB 0-1.6
-MB pass VB @1.6 flyg 0.4
-VK skott @4.2</pre></details></div>`;
+CB studs M11 0-1.6
+LB spring H12 0-1.2 via G11
+LB fint E8 vänster 2-2.8
+LP spärr I8 på V3 0.2-1
+H3 markera CB 0-1.6
+CB pass LB @1.6 flyg 0.4
+LW skott @4.2</pre></details></div>`;
 }
 function metaPanel(){
   const t=ED.t,tags=t.type==='off'?OFFTAGS:DEFTAGS;

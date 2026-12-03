@@ -17,10 +17,11 @@ PLANEN
 - Halvplan i ett rutnät om 1×1 m: kolumner A–T (vänster→höger sett från anfallarna mot mål), rader 1–15 (rad 1 vid mållinjen, 15 längst ut).
 - Målet ligger mitt på mållinjen mellan kolumn I och L (målburen ungefär J1–K1). 6-metersområdet (målgården) är ungefär rutorna inom 6 m från målet, t.ex. D1–D2, F1–F5, J1–J6, O1–O5, Q1–Q2. Kolumn A–C och R–T ligger utanför (kanterna står ofta i A1 och T1). Ingen utespelare får stå i målgården – lägg dem precis utanför.
 - 9-metersstrecket går ungefär genom A4, E9, J10, P9, T4.
-- Anfall: VK (vänsterkant), VB (vänsterback), MB (mittback), HB (högerback), HK (högerkant), LS (linjespelare).
-  Normal start: VK A1, VB C10, MB J11, HB R10, HK T1, LS K8.
-- Försvar: V1 V2 V3 H3 H2 H1 (vänster→höger sett från anfallet, V1 står mot VK), MV målvakt.
-  6-0: V1 C5, V2 F6, V3 I7, H3 L7, H2 O6, H1 R5, MV K1.  5-1: V3 J7, H3 K9.  3-2-1: V1 C5, V2 F9, V3 J7, H3 K12, H2 O9, H1 R5.  4-2: V2 G7, V3 H10, H3 M10, H2 N7.
+- Anfall (internationella förkortningar – använd ALLTID dessa): LW (vänstersexa/vänsterkant), LB (vänsternia/vänsterback), CB (mittnia/mittback), RB (högernia/högerback), RW (högersexa/högerkant), LP (mittsexa/linjespelare).
+  Tränaren kan skriva de gamla svenska namnen: VK=LW, VB=LB, MB=CB, HB=RB, HK=RW, LS=LP, MV=GK. Översätt alltid till de internationella.
+  Normal start: LW A1, LB C10, CB J11, RB R10, RW T1, LP K8.
+- Försvar: V1 V2 V3 H3 H2 H1 (vänster→höger sett från anfallet, V1 står mot LW), GK målvakt.
+  6-0: V1 C5, V2 F6, V3 I7, H3 L7, H2 O6, H1 R5, GK K1.  5-1: V3 J7, H3 K9.  3-2-1: V1 C5, V2 F9, V3 J7, H3 K12, H2 O9, H1 R5.  4-2: V2 G7, V3 H10, H3 M10, H2 N7.
 
 TEXTFORMATET (en sak per rad, tider i sekunder med punkt som decimaltecken)
 namn <kombinationens klassiska namn (huvudnamn)>
@@ -30,7 +31,7 @@ sida höger                                            (bara om kombinationen ä
 system 6-0|5-1|3-2-1|4-2
 taggar <kommaseparerade>
 beskrivning <en eller två meningar>
-roll <POS>: <spelarens uppgift i en mening>          (en rad per position i VÅRT lag: anfall=VK..LS, försvar=V1..MV)
+roll <POS>: <spelarens uppgift i en mening>          (en rad per position i VÅRT lag: anfall=LW..LP, försvar=V1..GK)
 start <POS> <RUTA>, <POS> <RUTA>, … boll <POS>       (alla 13 spelare)
 ## <tid> <kommentar för steget>                       (stegmarkör; första på 0)
 <POS> spring <RUTA> <a>-<b> [via <RUTA>]
@@ -52,7 +53,7 @@ REGLER
 - Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig kombination ("som jugge men åt vänster") – utgå från den mallen.
 
 LÄGE
-- Om det finns en aktuell kombination och beskrivningen är en ändring ("gör pausen längre", "låt LS spärra V2 istället") → mode "edit": returnera HELA den ändrade kombinationen; behåll allt som inte ska ändras exakt som det var.
+- Om det finns en aktuell kombination och beskrivningen är en ändring ("gör pausen längre", "låt LP spärra V2 istället") → mode "edit": returnera HELA den ändrade kombinationen; behåll allt som inte ska ändras exakt som det var.
 - Om beskrivningen är en ny rörelse → mode "new".
 - summary: en kort mening på svenska om vad du gjorde, och nämn osäkerheter eller antaganden.
 - source: hela kombinationen i textformatet ovan, inget annat (ingen markdown, inga kodblock).`;
