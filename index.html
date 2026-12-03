@@ -252,6 +252,12 @@ details.set summary{cursor:pointer;font-weight:700}
 .vtl .clip.k-pass,.vtl .clip.k-shot{z-index:3}
 .vtl .tlnames>div{cursor:default}
 .vtl .tlbar{gap:12px}
+.aitop{margin-bottom:4px}
+.aitop .ai{margin-bottom:6px}
+.act2{display:flex;gap:8px;align-items:stretch;height:64px}
+.aitop textarea{height:64px;min-height:64px;resize:none}
+.act2 .btn{flex:1;min-height:0;height:100%}
+.act2 .trash{flex:0 0 64px;padding:0}
 </style>
 </head>
 <body>
@@ -944,10 +950,11 @@ function renderEditor(){
   const t=ED.t;
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
-  <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny kombination':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act">${ED.isNew?'':'<button class="btn danger" id="deltac">Radera kombination</button>'}<button class="btn" id="cancel">Avbryt</button><button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
+  <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny kombination':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act"><button class="btn" id="cancel">Avbryt</button></div></div>
   <div class="status" id="svst"></div>
-  <div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”CB studsar höger, passar RB i fart, LP spärrar H2 och RB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LS spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
-  <div class="aist" id="aist">Playbook AI bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div>
+  <div class="ed2 aitop"><div><div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”CB studsar höger, passar RB i fart, LP spärrar H2 och RB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LP spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
+  <div class="aist" id="aist">Playbook AI bygger eller ändrar rörelsen. Du får se förslaget innan något ändras.</div></div>
+  <div class="act2">${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="ed2">
    <section><div class="tools" id="tools"></div>
     <div class="courtwrap">${visTog()}<svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg></div>
