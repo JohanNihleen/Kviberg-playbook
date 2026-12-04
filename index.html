@@ -635,13 +635,23 @@ const nMoves=t=>{const n=Math.max(1,t.markers.length);return n+(n===1?' rörelse
 /* ---------- text ---------- */
 const VERB={run:'spring',dribble:'studs',feint:'fint',screen:'spärr',mark:'markera',pass:'pass',shot:'skott',home:'hemgång'};
 const VERBS={spring:'run',springa:'run',springer:'run',löp:'run',löpning:'run',run:'run',studs:'dribble',studsa:'dribble',studsar:'dribble',dribbla:'dribble',fint:'feint',finta:'feint',fintar:'feint',spärr:'screen',spärra:'screen',spärrar:'screen',markera:'mark',markerar:'mark',pass:'pass',passa:'pass',passar:'pass',passning:'pass',skott:'shot',skjut:'shot',skjuter:'shot',hemgång:'home',hem:'home'};
-function phrase(c){
-  const v=c.via?` i båge via ${c.via}`:'';
+/* plats i ord: zon + linje (för texter till spelarna) */
+function place(cell){
+  const [x,y]=cellXY(cell),dx=x<8.5?8.5-x:x>11.5?x-11.5:0,d=Math.hypot(dx,y);
+  const cr=(a,b,px,py)=>(b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]);
+  const L=x<10,X=L?x:20-x;
+  const z=cr([3.9,3.86],[0,8.9],X,y)>0?1:cr([7.8,5.96],[6.1,15],X,y)>0?2:3;
+  const ln=z===1&&y<3?'ute i hörnet':d<7?'vid sexmeterslinjen':d<8.3?'mellan sex och nio':d<9.8?'vid niometerslinjen':'utanför nio';
+  return `zon ${z}${z===3?'':L?' vänster':' höger'} ${ln}`;
+}
+function phrase(c,zt){
+  const W=zt?place:x=>x,zp=x=>place(x).replace(/ (vid|mellan|utanför|ute) .*/,''),via=c.via&&zt?(c.to&&zp(c.via)===zp(c.to)?'':zp(c.via)):c.via;
+  const v=c.via?(via?` i båge via ${via}`:' i båge'):'';c={...c,to:c.t==='pass'||c.t==='mark'?c.to:c.to&&W(c.to)};
   switch(c.t){
     case'run':return`Spring till ${c.to}${v}`;
     case'feint':return`Finta åt ${c.side==='L'?'vänster':'höger'}, gå mot ${c.to}${v}`;
     case'dribble':return`Studsa till ${c.to}${v}`;
-    case'screen':return`Spärra ${c.on||''} vid ${c.to}${v}`;
+    case'screen':return`Spärra ${c.on||''} ${zt?'i':'vid'} ${c.to}${v}`;
     case'mark':return`Markera ${c.on}`;
     case'pass':return`Passa till ${c.to}`;
     case'shot':return'Skjut!';
@@ -997,8 +1007,8 @@ function stepLines(t,steps,k,role){
   for(const c of clipsOfStep(t,steps,k)){
     if(c.gen)continue;
     const tt='';
-    if(role){if(c.p===role)out.push(phrase(c)+tt);else if(c.t==='pass'&&c.to===role)out.push(`Ta emot från ${c.p}`+tt)}
-    else if(isOurs(t,c.p))out.push(`${c.p}: ${lc(phrase(c))}`);
+    if(role){if(c.p===role)out.push(phrase(c,1)+tt);else if(c.t==='pass'&&c.to===role)out.push(`Ta emot från ${c.p}`+tt)}
+    else if(isOurs(t,c.p))out.push(`${c.p}: ${lc(phrase(c,1))}`);
   }
   return out;
 }
