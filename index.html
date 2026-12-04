@@ -225,7 +225,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .courtwrap{background:#3383b4!important}
 .vis{flex-wrap:wrap}
 .zn{font:700 1.5px "Barlow Condensed",sans-serif;fill:#2373a3;fill-opacity:1;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.vis{display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end}
+.vis{display:flex;gap:6px;margin:8px 0 2px;justify-content:center}
 .vis button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px;cursor:pointer;min-height:32px;color:var(--muted)}
 .vis button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .hg{margin-top:8px;padding:7px 9px;border-left:3px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);border-radius:4px;font-size:13px;font-weight:400;line-height:1.35;text-align:left}
@@ -894,7 +894,7 @@ function openView(t0,preview,side,keepTm){
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
   </div></div></div>
   <div class="tv"><div class="stage">
-    <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg></div>
+    <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${visTog(true)}</div>
   </div>
   <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
   $('#vtl').innerHTML=vtlHTML();bindVtl();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
@@ -1081,7 +1081,7 @@ function renderEditor(){
   <div class="act2"><button class="btn" id="aundo" title="Ångra senaste ändringen (⌘Z)"${ED.hist.length?'':' disabled'}>↶ Ångra</button>${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="ed2 edmain">
    <section><div class="tools" id="tools"></div>
-    <div class="courtwrap">${visTog()}<svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg><div class="apop" id="apop" hidden></div></div>
+    <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg>${visTog()}<div class="apop" id="apop" hidden></div></div>
     <div class="edinfo"><span class="msg" id="emsg"></span><span class="muted" id="ecell">Ruta: –</span></div></section>
    <div class="tlwrap" id="tlw"></div>
   </div>
