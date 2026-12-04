@@ -309,6 +309,11 @@ details.set summary{cursor:pointer;font-weight:700}
 #sdial .dk{stroke:var(--red);stroke-width:2.5}
 #sdial .dh{fill:var(--red);stroke:#fff;stroke-width:3}
 .sdv{font:700 18px "Barlow Condensed",sans-serif}
+.courtwrap{overflow:hidden}
+.courtwrap svg{border-radius:10px}
+.zoomc{position:absolute;top:12px;right:14px;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(10,30,48,.55);color:#fff;font:700 16px/1 Barlow,sans-serif;backdrop-filter:blur(4px)}
+.zoomc .zr{width:120px;accent-color:#fff;cursor:pointer;margin:0}
+#cv.zoomed{cursor:grab;touch-action:none}
 </style>
 </head>
 <body>
@@ -945,6 +950,26 @@ function bindSettings(){
 
 /* ---------- viewer ---------- */
 const SPEEDS=[.1,.25,.5,1];
+/* zoom på planen: reglage i planens överkant; dra (visning) eller scrolla för att panorera när man zoomat in */
+const ZW=22.8,ZH=17.9,ZX=-1.4,ZY=-1.5;
+const ZM={z:Math.min(3,Math.max(1,+(ls.get('kv-zoom')||1))),cx:10,cy:null};
+const zoomCtl=()=>`<div class="zoomc" title="Zooma planen"><span aria-hidden="true">−</span><input type="range" class="zr" min="1" max="3" step="0.05" value="${ZM.z}" aria-label="Zooma planen"><span aria-hidden="true">+</span></div>`;
+function zoomBox(){const w=ZW/ZM.z,h=ZH/ZM.z;if(ZM.cy==null)ZM.cy=ZY+h/2;
+  ZM.cx=Math.min(Math.max(ZM.cx,ZX+w/2),ZX+ZW-w/2);ZM.cy=Math.min(Math.max(ZM.cy,ZY+h/2),ZY+ZH-h/2);
+  return[ZM.cx-w/2,ZM.cy-h/2,w,h].map(v=>+v.toFixed(3)).join(' ')}
+function bindZoom(svg,dragPan){
+  if(!svg)return;const wrap=svg.closest('.courtwrap'),r=wrap&&wrap.querySelector('.zr');
+  const apply=()=>{svg.setAttribute('viewBox',zoomBox());svg.classList.toggle('zoomed',ZM.z>1.01);if(r)r.value=ZM.z};
+  apply();
+  if(r)r.oninput=()=>{const old=ZW/ZM.z,top=ZM.cy-(ZH/ZM.z)/2;ZM.z=+r.value;ls.set('kv-zoom',ZM.z);const h=ZH/ZM.z;ZM.cy=top+h/2;apply()};
+  svg.addEventListener('wheel',e=>{if(ZM.z<=1.01)return;e.preventDefault();const k=(ZW/ZM.z)/svg.getBoundingClientRect().width;ZM.cx+=e.deltaX*k;ZM.cy+=e.deltaY*k;apply()},{passive:false});
+  if(!dragPan)return;let d=null;
+  svg.addEventListener('pointerdown',e=>{if(ZM.z<=1.01||e.button)return;d={x:e.clientX,y:e.clientY,cx:ZM.cx,cy:ZM.cy,id:e.pointerId,m:false}});
+  svg.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m){if(Math.hypot(dx,dy)<4)return;d.m=true;try{svg.setPointerCapture(d.id)}catch(_){}}
+    const k=(ZW/ZM.z)/svg.getBoundingClientRect().width;ZM.cx=d.cx-dx*k;ZM.cy=d.cy-dy*k;apply()});
+  const up=e=>{if(d&&d.m){svg.addEventListener('click',x=>{x.stopPropagation();x.preventDefault()},{capture:true,once:true})}d=null};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>d=null);
+}
 const spLab=v=>String(v).replace('.',',')+'×';
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null}
 function openView(t0,preview,side,keepTm){
@@ -962,10 +987,10 @@ function openView(t0,preview,side,keepTm){
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
   </div></div></div>
   <div class="tv"><div class="stage">
-    <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${visTog(true)}</div>
+    <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${zoomCtl()}${visTog(true)}</div>
   </div>
   <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
-  $('#vtl').innerHTML=vtlHTML();bindVtl();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
+  $('#vtl').innerHTML=vtlHTML();bindVtl();bindZoom($('#cv'),true);alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
   const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t0),false);
@@ -1149,14 +1174,14 @@ function renderEditor(){
   <div class="act2"><button class="btn" id="aundo" title="Ångra senaste ändringen (⌘Z)"${ED.hist.length?'':' disabled'}>↶ Ångra</button>${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="ed2 edmain">
    <section><div class="tools" id="tools"></div>
-    <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg>${visTog()}<div class="apop" id="apop" hidden></div></div>
+    <div class="courtwrap"><svg id="ecv" viewBox="${VB}" style="cursor:crosshair;touch-action:none">${courtSVG()}<g id="hov"></g><g id="edyn"></g><g id="hdl"></g></svg>${zoomCtl()}${visTog()}<div class="apop" id="apop" hidden></div></div>
     <div class="edinfo"><span class="msg" id="emsg"></span><span class="muted" id="ecell">Ruta: –</span></div></section>
    <div class="tlwrap" id="tlw"></div>
   </div>
   <aside id="side" class="edside"></aside>
   </div></main>`;
   bindHeader();
-  bindEditor();
+  bindEditor();bindZoom($('#ecv'),false);
   refresh();
   fitTL();
   if(q0)$('#aiq').value=q0;if(st){const e=$('#aist');e.textContent=st[0];e.className=st[1]}
