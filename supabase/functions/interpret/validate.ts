@@ -68,7 +68,7 @@ function pushOut(p: P): P {
 }
 function guard(tg: P): P { const dx = 10 - tg[0], dy = -tg[1], L = Math.hypot(dx, dy) || 1; return pushOut([tg[0] + (dx / L) * 1.1, tg[1] + (dy / L) * 1.1]); }
 
-/** quality: extra krav för nya kombinationer (försvar och målvakt ska reagera på passningarna). */
+/** quality: extra krav för nya kombinationer (försvaret ska reagera på passningarna). */
 export function check(src: string, opts: { quality?: boolean } = {}): string[] {
   const errs: string[] = [];
   const start: Record<string, string> = {};
@@ -79,7 +79,7 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
     const line = raw.trim();
     if (!line || line.startsWith("//")) return;
     const E = (m: string) => { errs.push(`Rad ${i + 1} ”${line.slice(0, 50)}”: ${m}`); };
-    if (line.startsWith("#")) { if (!/^#+\s*@?\d+(?:[.,]\d+)?/.test(line)) E('stegmarkören behöver en tid, t.ex. "## 1.5 Kommentar"'); return; }
+    if (line.startsWith("#")) { if (!/^#+\s*@?\d+(?:[.,]\d+)?/.test(line)) E('rörelsemarkören behöver en tid, t.ex. "## 1.5 Kommentar"'); return; }
     const sp = line.search(/\s/), kw = (sp < 0 ? line : line.slice(0, sp)).toLowerCase().replace(/:$/, ""), rest = sp < 0 ? "" : line.slice(sp + 1).trim();
     if (["namn", "callsign", "call-sign", "call", "anrop", "sida", "typ", "system", "taggar", "beskrivning", "utkast"].includes(kw)) return;
     if (kw === "roll") { const m = /^([A-Za-z0-9]{2})\s*:?/.exec(rest); if (!m || !ALLP.includes(m[1].toUpperCase())) E("okänd position i roll"); return; }
@@ -250,18 +250,14 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
     }
   }
 
-  // målvakten: står framför målet och markerar aldrig (markera skulle dra ut honom till 6 m-linjen)
-  for (const c of mv["GK"] || []) {
-    if (c.t === "mark") errs.push(`Rad ${c.line}: GK ska inte markera – flytta målvakten med spring till rutor framför målet (I–L, rad 1–3)`);
-    else if (c.to && !/^[I-L][1-4]$/.test(c.to)) errs.push(`Rad ${c.line}: GK springer till ${c.to} – målvakten står framför målet i I–L, rad 1–3 (vid 7 m högst rad 4)`);
-  }
+  // målvakten flyttas automatiskt av appen (liten båge framför mål, ut mot bollen vid genombrott) – inga egna rörelser
+  for (const c of mv["GK"] || []) errs.push(`Rad ${c.line}: skriv inga rörelser för GK – appen flyttar målvakten automatiskt efter bollen (ta bort raden)`);
 
-  // nya kombinationer: försvar och målvakt ska reagera när bollen flyttas
+  // nya kombinationer: försvaret ska reagera när bollen flyttas
   if (opts.quality) {
     const passes = bt.filter((e) => e.t === "pass").length;
     const backs = DEF.filter((id) => id !== "GK" && home[id]);
     if (passes && backs.length && !backs.some((id) => mv[id].length)) errs.push("Försvaret står still fast bollen passas – låt försvararen mot bollhållaren kliva ut och muren glida mot bollen vid varje passning");
-    if (passes && home["GK"] && !mv["GK"].length) errs.push(`GK står still fast bollen passas ${passes} ${passes > 1 ? "gånger" : "gång"} – flytta målvakten längs bågen när passningen släpps (se MÅLVAKTEN)`);
   }
   return errs;
 }

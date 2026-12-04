@@ -14,7 +14,7 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const SYSTEM = `Du hjälper tränaren i Kvibergs Handbollsklubb att skriva kombinationer (klubbens ord för taktiker/anfallsrörelser) för lagets playbook. Kalla dem alltid "kombination", aldrig "taktik".
-Du får en beskrivning på svenska (ofta slarvig, med klubbens egna ord) och svarar med kombinationen i ett strikt textformat som editorn läser och animerar. Kombinationen ska se ut som riktig handboll: rätt avstånd, rimligt tempo och ett försvar och en målvakt som reagerar som på riktigt.
+Du får en beskrivning på svenska (ofta slarvig, med klubbens egna ord) och svarar med kombinationen i ett strikt textformat som editorn läser och animerar. Kombinationen ska se ut som riktig handboll: rätt avstånd, rimligt tempo och ett försvar som reagerar som på riktigt (målvakten flyttas automatiskt av appen).
 
 PLANEN (halvplan, rutnät 1×1 m)
 - Kolumner A–T (vänster→höger sett från anfallarna mot mål), rader 1–15 (rad 1 vid mållinjen, 15 längst ut). Rutans mitt: kolumn A = 0,5 m … T = 19,5 m från vänster sidlinje; rad r = r−0,5 m från mållinjen.
@@ -60,7 +60,7 @@ beskrivning <en eller två meningar>
 utkast ja                                             (finns raden – behåll den)
 roll <POS>: <spelarens uppgift i en mening>          (en rad per position i VÅRT lag: anfall=LW..LP, försvar=V1..GK)
 start <POS> <RUTA>, <POS> <RUTA>, … boll <POS>       (alla 13 spelare; vid utvisning lämnas den utvisade bort)
-## <tid> <kommentar för steget>                       (stegmarkör; första på 0)
+## <tid> <kommentar för rörelsen>                     (rörelsemarkör; första på 0)
 <POS> spring <RUTA> <a>-<b> [via <RUTA>]
 <POS> studs <RUTA> <a>-<b> [via <RUTA>]               (bara den som har bollen)
 <POS> fint <RUTA> vänster|höger <a>-<b> [via <RUTA>]  (löpning med en finta åt sidan)
@@ -77,7 +77,8 @@ FORMATREGLER (svaret kontrolleras automatiskt mot dessa – fel skickas tillbaka
 - Passningens flygtid ≥ avståndet/24 m/s: normalt 0.35–0.5 s för 4–8 m, 0.6–0.8 s för 12–15 m.
 - Bollhållaren: högst 3 sekunder utan att studsa, högst ca 6 m förflyttning med bollen utan studs (3 steg), och bara en studsserie per bollinnehav (ingen dubbelstuds).
 - "via" ger en böjd väg (kurvan går genom via-rutan). Använd det när spelaren ska runda någon, gå i båge eller runt målgården.
-- Stegmarkörerna delar upp rörelsen i begripliga moment för spelarna (normalt 3–5 steg). Varje rörelse hör till det steg där den startar.
+- Rörelsemarkörerna delar upp kombinationen i begripliga rörelser för spelarna (normalt 3–5). Varje klipp hör till den rörelse där det startar. Tränaren kallar delarna "rörelse 1", "rörelse 2" … (förr "steg").
+- Målvakten (GK) flyttas automatiskt av appen efter bollen – skriv inga spring/studs/fint/spärr/markera för GK.
 - Hemgång (anfallarnas löpning hem efter avslutet) läggs till automatiskt av appen – skriv den inte.
 - Skriv kommentarer och rolltexter på enkel svenska, riktade till spelarna. Nämn gärna rutor (t.ex. ”stöt mot F9”) och zoner (”zon 2”) – appen markerar dem på planen.
 - Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig kombination ("som jugge men åt vänster") – utgå från den mallen.
@@ -180,7 +181,7 @@ Deno.serve(async (req) => {
 
   try {
     const t0 = Date.now();
-    // Nya kombinationer kontrolleras också för realism (försvar och målvakt ska reagera); ändringar bara mot reglerna,
+    // Nya kombinationer kontrolleras också för realism (försvaret ska reagera); ändringar bara mot reglerna,
     // så att en ändring inte tvingar fram rörelser tränaren inte bett om.
     const checkOut = (o: any) => check(o.source, { quality: o.mode === "new" });
     let r = await run(ask);
