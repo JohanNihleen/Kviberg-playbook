@@ -66,12 +66,21 @@ label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .filters{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:20px}
 @media(max-width:640px){.filters{grid-template-columns:minmax(0,1fr)}}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
-.card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:12px;border:1.5px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;background:var(--bg)}
-.card:hover{border-color:var(--ink)}
-.card svg{width:112px;height:auto;display:block;border-radius:6px}
-.card h3{margin:2px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg)}
+.card:hover,.card:focus-visible{border-color:var(--ink)}
+.cimg{position:relative;background:#3383b4}
+.cimg svg{width:100%;height:auto;display:block}
+.card.playing .st{display:none}
+.cprog{position:absolute;left:10px;right:10px;bottom:8px;height:4px;display:flex;gap:4px;opacity:0;transition:opacity .2s;pointer-events:none}
+.card.playing .cprog{opacity:1}
+.cprog i{background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.cprog b{display:block;height:100%;width:0;background:#fff}
+.cbody{display:flex;flex-direction:column;flex:1;padding:12px 14px 14px}
+.card h3{margin:0 0 6px}
 .card p{margin:6px 0 0;font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cmeta{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
+.pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .empty{padding:32px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
 .tvhead{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap;margin-bottom:16px}
 .tvhead p{margin:8px 0 0;max-width:68ch}
@@ -523,12 +532,50 @@ function sceneSVG(sim,tm,o={}){
   if(b&&b.goal!=null&&b.goal<1.6)s+=`<rect x="8.5" y="-.95" width="3" height=".95" fill="#ffd21f" opacity="${(.45+.35*Math.sin(b.goal*20)).toFixed(2)}"/>`;
   return s;
 }
+/* planen i listans kort: samma plan som i visningen men utan rutnät, zoner och etiketter */
+const MINICOURT=`<rect x="-.3" y="-1.1" width="20.6" height="16.4" fill="#3383b4"/><rect width="20" height="15" fill="url(#floor)"/><path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#da9a48" stroke="#fff" stroke-width=".1"/><path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".1" stroke-dasharray=".45 .35"/><path d="M9.5 7H10.5M9.92 4H10.08" stroke="#fff" stroke-width=".1"/><path d="M0 15V0H20V15" fill="none" stroke="#fff" stroke-width=".12"/><rect x="8.5" y="-.95" width="3" height=".95" fill="#3a3a3a" fill-opacity=".25"/><rect x="8.5" y="-.95" width="3" height=".95" fill="url(#net)"/><path d="M8.5 0V-.95H11.5V0" fill="none" stroke="#c8102e" stroke-width=".14" stroke-dasharray=".2 .2"/>`;
+/* stillbild: startuppställningen och bollens väg. .an fylls med animationen när man hovrar. */
 function miniSVG(t){
   const sim=prep(t);let pts=[],s='';
   for(let i=0;i<=60;i++){const b=ball(sim,sim.T*i/60);if(b&&b.xy)pts.push(b.xy)}
-  for(const id in sim.home){const [x,y]=sim.home[id];s+=isOurs(t,id)?`<path d="M${x} ${y-.75}L${x-.7} ${y+.5}L${x+.7} ${y+.5}Z" fill="#c8102e" stroke="#111" stroke-width=".14" stroke-linejoin="round"/>`:`<circle cx="${x}" cy="${y}" r=".55" fill="#1d2d3b"/>`}
-  return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true"><rect width="20" height="15" fill="url(#floor)"/><path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#da9a48" stroke="#fff" stroke-width=".18"/><path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".16" stroke-dasharray=".6 .45"/><rect x="8.5" y="-.9" width="3" height=".9" fill="#fff" fill-opacity=".6"/>${s}${pts.length>1?`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="#111" stroke-width=".22" stroke-linejoin="round"/>`:''}${pts.length?`<circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r=".45" fill="#ffd21f" stroke="#111" stroke-width=".12"/>`:''}</svg>`;
+  if(pts.length>1)s+=`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="#111" stroke-opacity=".8" stroke-width=".13" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for(const id in sim.home)s+=pieceSVG(t,id,pos(sim,id,0));
+  if(pts.length){const[x,y]=pts[pts.length-1];s+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".32" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`}
+  return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true">${MINICOURT}<g class="st">${s}</g><g class="an"></g></svg>`;
 }
+/* en bildruta av animationen i kortet: bara spelare och boll (inga banor), oberoende av visningens filter */
+function cardFrame(sim,tm){
+  let s='';
+  for(const id in sim.home)s+=pieceSVG(sim.t,id,pos(sim,id,tm));
+  const b=ball(sim,tm);
+  if(b&&b.xy)s+=`<circle cx="${b.xy[0].toFixed(3)}" cy="${b.xy[1].toFixed(3)}" r="${(.32*b.s).toFixed(3)}" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`;
+  if(b&&b.goal!=null&&b.goal<1.6)s+=`<rect x="8.5" y="-.95" width="3" height=".95" fill="#ffd21f" opacity="${(.45+.35*Math.sin(b.goal*20)).toFixed(2)}"/>`;
+  return s;
+}
+let CP=null;
+function cardPlay(a){
+  if(CP&&CP.a===a)return;
+  cardStop();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const t=DATA.tactics.find(x=>x.id===a.dataset.tid),g=a.querySelector('.an');if(!t||!g)return;
+  const sim=prep(t),steps=stepList(t,sim.T),bars=[...a.querySelectorAll('.cprog b')],HOLD=1.2;
+  CP={a,g,raf:0,t0:null};a.classList.add('playing');
+  const fr=ts=>{
+    if(!CP||CP.a!==a)return;
+    if(!a.isConnected){CP=null;return}
+    if(CP.t0==null)CP.t0=ts;
+    const tm=Math.min(sim.T,((ts-CP.t0)/1000)%(sim.T+HOLD));
+    g.innerHTML=cardFrame(sim,tm);
+    steps.forEach((s,i)=>{if(bars[i])bars[i].style.width=(clamp((tm-s.t0)/Math.max(.001,s.t1-s.t0),0,1)*100).toFixed(1)+'%'});
+    CP.raf=requestAnimationFrame(fr);
+  };
+  CP.raf=requestAnimationFrame(fr);
+}
+function cardStop(a){
+  if(!CP||(a&&CP.a!==a))return;
+  cancelAnimationFrame(CP.raf);CP.a.classList.remove('playing');CP.g.innerHTML='';CP=null;
+}
+const nMoves=t=>{const n=Math.max(1,t.markers.length);return n+(n===1?' rörelse':' rörelser')};
 
 /* ---------- text ---------- */
 const VERB={run:'spring',dribble:'studs',feint:'fint',screen:'spärr',mark:'markera',pass:'pass',shot:'skott'};
@@ -675,7 +722,7 @@ function gate(msg){
       <div class="err" id="err" role="alert">${esc(msg||'')}</div>
     </form></div></div></div>`;
   const btn=$('#tbtn'),lst=$('#tlist');let act=0;
-  const paint=()=>{btn.innerHTML=team?`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`:`<span class="tph">Välj ditt lag</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent='Er plan för anfall och försvar, animerat steg för steg.';
+  const paint=()=>{btn.innerHTML=team?`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`:`<span class="tph">Välj ditt lag</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent='Er plan för anfall och försvar, animerat rörelse för rörelse.';
     lst.querySelectorAll('li').forEach((li,i)=>{li.setAttribute('aria-selected',TEAMS[i]===team);li.classList.toggle('act',i===act)});lst.setAttribute('aria-activedescendant','opt-'+TEAMS[act].id)};
   const open=o=>{lst.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){act=team?TEAMS.indexOf(team):0;paint();lst.focus();lst.querySelector('.act')?.scrollIntoView({block:'nearest'})}};
   const pick=i=>{team=TEAMS[i];$('#err').textContent='';open(false);paint();btn.focus()};
@@ -713,14 +760,19 @@ function home(){
   const q=HS.q.toLowerCase();
   const shown=list.filter(t=>(!HS.tag||(t.tags||[]).includes(HS.tag))&&(!q||(t.name+' '+(t.call||'')+' '+(t.desc||'')).toLowerCase().includes(q)));
   root.innerHTML=header()+`<main class="g"><div class="wrap">
-  <div class="homehead"><div><h1>Våra kombinationer</h1><p class="muted" style="margin:6px 0 0">Välj en kombination, välj din position och följ ditt jobb steg för steg.</p></div>${ROLE==='admin'?'<button class="btn pri" id="new">+ Ny kombination</button>':''}</div>
+  <div class="homehead"><div><h1>Våra kombinationer</h1><p class="muted" style="margin:6px 0 0">Välj en kombination, välj din position och följ ditt jobb rörelse för rörelse.</p></div>${ROLE==='admin'?'<button class="btn pri" id="new">+ Ny kombination</button>':''}</div>
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
   <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
-  <div class="cards">${shown.map(t=>`<a class="card" href="#t-${esc(t.id)}">${miniSVG(t)}<div><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="muted" style="font-size:13px;margin-top:6px">${Math.max(1,t.markers.length)} steg · ${fmt(tLen(t))} s</div></div></a>`).join('')||`<div class="empty">Inga kombinationer här än${ROLE==='admin'?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
+  <div class="cards">${shown.map(t=>{const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s</div></div></a>`}).join('')||`<div class="empty">Inga kombinationer här än${ROLE==='admin'?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
   ${ROLE==='admin'?settingsHTML():''}
   </div></main>`;
   bindHeader();
+  root.querySelectorAll('.card[data-tid]').forEach(a=>{
+    a.onpointerenter=e=>{if(e.pointerType!=='touch')cardPlay(a)};
+    a.onpointerleave=()=>{if(document.activeElement!==a)cardStop(a)};
+    a.onfocus=()=>cardPlay(a);a.onblur=()=>{if(!a.matches(':hover'))cardStop(a)};
+  });
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.tab;HS.tag=null;home()});
   root.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{HS.tag=HS.tag===b.dataset.tag?null:b.dataset.tag;home()});
   const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const p=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
@@ -775,8 +827,8 @@ function openView(t0,preview,side,keepTm){
   <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
   <div class="tv"><div class="stage">
     <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg></div>
-    <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Steg ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
-    <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående steg">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa steg">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
+    <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
+    <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående rörelse">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa rörelse">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
     <div class="note" id="note"></div>
   </div>
@@ -836,7 +888,7 @@ document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('
 function vtlHTML(){
   const{t,sim,steps}=VW,T=sim.T||1,P=v=>(clamp(v/T,0,1)*100).toFixed(3)+'%';
   let ru='';for(let v=0;v<=T+1e-6;v+=.5){const mj=Math.abs(v-Math.round(v))<1e-6;ru+=`<i class="tk${mj?' mj':''}" style="left:${P(v)}">${mj?`<span>${v}</span>`:''}</i>`}
-  let ml='';if(steps.length>1)steps.forEach((s,i)=>{ru+=`<div class="mk" style="left:${P(s.t0)}" title="Steg ${i+1}${s.note?': '+esc(s.note):''}">${i+1}</div>`;if(i)ml+=`<i class="ml" style="left:${P(s.t0)}"></i>`});
+  let ml='';if(steps.length>1)steps.forEach((s,i)=>{ru+=`<div class="mk" style="left:${P(s.t0)}" title="Rörelse ${i+1}${s.note?': '+esc(s.note):''}">${i+1}</div>`;if(i)ml+=`<i class="ml" style="left:${P(s.t0)}"></i>`});
   const clip=c=>{let d,lab;if(c.t==='pass'){d=c.fly||.4;lab='→ '+c.to}else if(c.t==='shot'){d=.4;lab='Skott'}else{d=c.d;lab=VERB[c.t]+' '+(c.t==='mark'?c.on:c.to)+(c.via?' ⌒':'')}
     if(c.gen)lab='Hemgång '+c.to;
     return `<div class="clip k-${c.t}${isOurs(t,c.p)?'':' th'}${c.gen?' gen':''}" style="left:${P(c.s)};width:max(18px,${P(d)})" title="${esc(c.p+': '+(c.gen?'hemgång mot '+c.to:phrase(c))+' · '+fmt(c.s)+'–'+fmt(c.s+d)+' s')}">${esc(lab)}</div>`};
@@ -861,7 +913,7 @@ function drawView(){
   $('#tmx').textContent=fmt(tm)+' s';
   if(VW.lastK!==k){
     VW.lastK=k;
-    $('#sn').textContent=`Steg ${k+1}/${N}`;
+    $('#sn').textContent=`Rörelse ${k+1}/${N}`;
     $('#note').innerHTML=hl(steps[k].note||(t.clips.length?'—':'Kombinationen har inga rörelser än.'));
     root.querySelectorAll('#tl>li').forEach(li=>li.classList.toggle('on',+li.dataset.k===k));
   }
