@@ -104,6 +104,8 @@ label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .roles h3{margin-bottom:10px}
 .vpick{flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .vpick #edit{align-self:flex-end}
+.vpick .vctl{align-self:stretch}
+.vctl .scrub{margin-top:4px}
 .task{margin-top:14px;padding:14px 16px;border-radius:12px;background:#111;color:#fff}
 .task b{display:block;font:700 18px "Barlow Condensed",sans-serif;color:#ff8a98;margin-bottom:2px}
 .tl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -886,15 +888,15 @@ function openView(t0,preview,side,keepTm){
   VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div></div></div>
-  <div class="tv"><div class="stage">
-    <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg></div>
-  </div>
-  <aside class="side" id="vside"><div class="vctl">
+  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div><div class="vctl">
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående rörelse">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa rörelse">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
-  </div><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
+  </div></div></div>
+  <div class="tv"><div class="stage">
+    <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg></div>
+  </div>
+  <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
   $('#vtl').innerHTML=vtlHTML();bindVtl();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
@@ -967,7 +969,11 @@ function bindVtl(){
   tr.addEventListener('pointerup',()=>{tr.onpointermove=null});
 }
 /* rörelse 1 i listan ska börja i höjd med planen (bara när kolumnerna står bredvid varandra) */
-function alignSide(){const a=$('#tl'),c=$('#cv');if(!a||!c)return;a.style.marginTop='';if(!matchMedia('(min-width:900px)').matches)return;const d=c.getBoundingClientRect().top-a.getBoundingClientRect().top;a.style.marginTop=(d>0?d:16)+'px'}
+function alignSide(){
+  const a=$('#tl'),c=$('#cv'),v=$('.vctl'),p=$('.tvhead p');if(!a||!c)return;a.style.marginTop='';if(v)v.style.marginTop='';
+  if(!matchMedia('(min-width:900px)').matches)return;
+  if(v&&p&&v.getBoundingClientRect().left>p.getBoundingClientRect().right){const d=p.getBoundingClientRect().top-v.getBoundingClientRect().top;if(d>0)v.style.marginTop=d+'px'}
+  const d=c.getBoundingClientRect().top-a.getBoundingClientRect().top;if(d>0)a.style.marginTop=d+'px'}
 addEventListener('resize',()=>{if(VW)alignSide()});
 function drawView(){
   const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
