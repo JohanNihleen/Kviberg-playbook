@@ -64,7 +64,7 @@ start <POS> <RUTA>, <POS> <RUTA>, … boll <POS>       (alla 13 spelare; vid utv
 <POS> spring <RUTA> <a>-<b> [via <RUTA>]
 <POS> studs <RUTA> <a>-<b> [via <RUTA>]               (bara den som har bollen)
 <POS> fint <RUTA> vänster|höger <a>-<b> [via <RUTA>]  (löpning med en finta åt sidan)
-<POS> spärr <RUTA> på <POS> <a>-<b> [via <RUTA>]      (gå till rutan och spärra motspelaren)
+<POS> spärr på <POS> sida <GRADER> <a>-<b> [via <RUTA>]   (gå fram och spärra motspelaren på vald sida; appen placerar spärren intill försvararen och följer med om försvararen flyttar sig. GRADER runt försvararen: 0 = baksidan (mellan försvararen och mål), 90 = höger, 180 = framsidan, 270 = vänster; 45-steg går bra, t.ex. 135. Skriv INTE in en ruta för spärrar.)
 <POS> markera <POS> <a>-<b>                           (försvarare/anfallare följer och skuggar målspelaren hela tiden a–b)
 <POS> pass <POS> @<t> [flyg <sek>]                     (bollhållaren passar vid tiden t; flygtid normalt 0.4)
 <POS> skott @<t>

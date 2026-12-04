@@ -298,6 +298,17 @@ details.set summary{cursor:pointer;font-weight:700}
 .admd .err{min-height:20px;margin-top:8px;font-weight:600;color:var(--redt);font-size:14px}
 #tmx{display:inline-block;min-width:3.6em;text-align:right}
 .ctrl .sp{gap:8px}
+.sdial{display:flex;align-items:center;gap:14px}
+#sdial{touch-action:none;cursor:grab;flex:none}
+#sdial:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:50%}
+#sdial .dl{font:600 10px Barlow,sans-serif;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
+#sdial .dr{fill:color-mix(in srgb,var(--red) 6%,transparent);stroke:var(--line);stroke-width:2;stroke-dasharray:4 4}
+#sdial .dt{stroke:var(--muted);stroke-width:1.5}
+#sdial .dd{fill:#5d7385;stroke:#fff;stroke-width:2}
+#sdial .dn{font:700 11px "Barlow Condensed",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+#sdial .dk{stroke:var(--red);stroke-width:2.5}
+#sdial .dh{fill:var(--red);stroke:#fff;stroke-width:3}
+.sdv{font:700 18px "Barlow Condensed",sans-serif}
 </style>
 </head>
 <body>
@@ -412,9 +423,20 @@ function mirrorT(t0){
   for(const id in t.setup.pos)pos[mId(id)]=mCell(t.setup.pos[id]);t.setup.pos=pos;
   t.setup.ball=mId(t.setup.ball);
   for(const id in t.roles)roles[mId(id)]=t.roles[id];t.roles=roles;
-  for(const c of t.clips){c.p=mId(c.p);if(c.to)c.to=isCell(c.to)?mCell(c.to):mId(c.to);if(c.on)c.on=mId(c.on);if(c.via)c.via=mCell(c.via);if(c.side)c.side=c.side==='L'?'R':'L'}
+  for(const c of t.clips){c.p=mId(c.p);if(c.to)c.to=isCell(c.to)?mCell(c.to):mId(c.to);if(c.on)c.on=mId(c.on);if(c.via)c.via=mCell(c.via);if(c.side)c.side=c.side==='L'?'R':'L';if(typeof c.ang==='number')c.ang=(360-c.ang)%360}
   t.start=t.start==='H'?'V':'H';return t;
 }
+/* ---------- spärr: försvarare + sida (vinkel) ----------
+   ang i grader runt försvararen: 0 = mot mål (baksidan), 90 = höger, 180 = ut mot planen (framsidan), 270 = vänster. */
+const SCR_D=1;
+const scrOK=c=>c.t==='screen'&&!!c.on&&typeof c.ang==='number'&&isFinite(c.ang);
+const angOff=a=>{const r=a*Math.PI/180;return[Math.sin(r)*SCR_D,-Math.cos(r)*SCR_D]};
+const angOf=(from,to)=>((Math.round(Math.atan2(to[0]-from[0],-(to[1]-from[1]))*180/Math.PI/15)*15)%360+360)%360;
+function sideWord(a){a=((a%360)+360)%360;const v=Math.cos(a*Math.PI/180),h=Math.sin(a*Math.PI/180);
+  if(Math.abs(v)>=Math.abs(h)-1e-6)return v>0?'baksidan':'framsidan';
+  return h>0?'höger sida':'vänster sida'}
+function scrAt(sim,c,x,dep){const d=pos(sim,c.on,x,dep+1);if(!d)return null;const o=angOff(c.ang);return pushOut([d[0]+o[0],d[1]+o[1]])}
+function setScrTo(sim,c,cell){if(scrOK(c)&&sim.home[c.on]){const d=pos(sim,c.on,c.s+c.d);c.ang=angOf(d,cellXY(cell))}else c.to=cell}
 /* ---------- engine ---------- */
 function holderAt(sim,tm){let h=sim.h0;for(const e of sim.bt){if(tm<e.s)break;h=e.t==='pass'?(tm>=e.s+(e.fly||.4)?e.to:null):null}return h}
 function prep(t){
@@ -429,7 +451,7 @@ function prep(t){
       if(!sh){sim.warn[c.id]='Ingen avslutning – hemgången startar när skottet går';continue}
       if(!isCell(c.to))c.to=HOME_TO[c.p]||'J15';if(!(c.d>0))c.d=homeDur(c.p);
       c.s=r2(sh.s);mv[c.p].push(c);continue}
-    if(MOVES.includes(c.t)){if(c.p==='GK'){sim.warn[c.id]='Målvakten följer bollen automatiskt – klippet används inte';continue}if(c.t==='mark'?!home[c.on]:!isCell(c.to)){sim.warn[c.id]='Saknar mål';continue}mv[c.p].push(c)}
+    if(MOVES.includes(c.t)){if(c.p==='GK'){sim.warn[c.id]='Målvakten följer bollen automatiskt – klippet används inte';continue}if(c.t==='mark'?!home[c.on]:scrOK(c)?!home[c.on]:!isCell(c.to)){sim.warn[c.id]='Saknar mål';continue}mv[c.p].push(c)}
   }
   for(const id in mv){mv[id].sort((a,b)=>a.s-b.s||(a.t==='home')-(b.t==='home'));const L=mv[id];for(let i=1;i<L.length;i++)if(L[i].t==='home'&&L[i].s<L[i-1].s+L[i-1].d)L[i].s=r2(L[i-1].s+L[i-1].d);else if(L[i].s<L[i-1].s+L[i-1].d-1e-3)sim.warn[L[i].id]='Krockar med '+id+'s förra klipp'}
   let h=sim.h0;
@@ -441,6 +463,7 @@ function prep(t){
   }
   for(const id in mv)for(const c of mv[id])if(c.t==='dribble'&&holderAt(sim,c.s+.01)!==c.p&&!sim.warn[c.id])sim.warn[c.id]=c.p+' har inte bollen när studsen börjar';
   gkTrack(sim);
+  for(const id in mv)for(const c of mv[id])if(scrOK(c)){const e=pos(sim,c.p,c.s+c.d),d=pos(sim,c.on,c.s+c.d);if(e)c.to=xyCell(e)}
   return sim;
 }
 function bez(A,V,B,u){if(!V)return lerp(A,B,u);const C=[2*V[0]-(A[0]+B[0])/2,2*V[1]-(A[1]+B[1])/2],m=1-u;return[m*m*A[0]+2*m*u*C[0]+u*u*B[0],m*m*A[1]+2*m*u*C[1]+u*u*B[1]]}
@@ -458,6 +481,11 @@ function pos(sim,id,tm,dep=0){
     if(c.t==='mark'){
       const tg=x=>dep>3?A:guard(pos(sim,c.on,x,dep+1));
       if(tm<end)return lerp(A,tg(tm),ease((tm-c.s)/Math.min(.6,c.d)));
+      P=tg(end);continue;
+    }
+    if(scrOK(c)&&sim.home[c.on]){
+      const tg=x=>dep>3?A:(scrAt(sim,c,x,dep)||A);
+      if(tm<end)return clipPt(c,A,tg(tm),ease((tm-c.s)/c.d));
       P=tg(end);continue;
     }
     const B=cellXY(c.to);
@@ -569,6 +597,7 @@ function trimEnd(pts,d){
 function clipPts(sim,c,n=24){
   const pts=[];
   if(c.t==='mark'){for(let i=0;i<=n;i++)pts.push(pos(sim,c.p,c.s+c.d*i/n));return pts}
+  if(scrOK(c)&&sim.home[c.on]){for(let i=0;i<=n;i++)pts.push(pos(sim,c.p,c.s+c.d*i/n));return pts}
   const A=pos(sim,c.p,c.s),B=cellXY(c.to);for(let i=0;i<=n;i++)pts.push(clipPt(c,A,B,i/n));return pts;
 }
 function clipArrow(sim,c,o={}){
@@ -660,7 +689,7 @@ function phrase(c,zt){
     case'run':return`Spring till ${c.to}${v}`;
     case'feint':return`Finta åt ${c.side==='L'?'vänster':'höger'}, gå mot ${c.to}${v}`;
     case'dribble':return`Studsa till ${c.to}${v}`;
-    case'screen':return`Spärra ${c.on||''} ${zt?'i':'vid'} ${c.to}${v}`;
+    case'screen':return scrOK(c)?`Spärra ${c.on} på ${sideWord(c.ang)}`:`Spärra ${c.on||''} ${zt?'i':'vid'} ${c.to}${v}`;
     case'mark':return`Markera ${c.on}`;
     case'pass':return`Passa till ${c.to}`;
     case'shot':return'Skjut!';
@@ -676,6 +705,7 @@ function clipLine(c){
     case'shot':return`${c.p} skott @${nn(c.s)}`;
     case'home':return`${c.p} hemgång`+(c.to&&c.to!==HOME_TO[c.p]?' '+c.to:'')+(c.d&&Math.abs(c.d-homeDur(c.p))>.001?' '+nn(c.d)+'s':'');
   }
+  if(scrOK(c))return`${c.p} spärr på ${c.on} sida ${Math.round(c.ang)} ${nn(c.s)}-${nn(c.s+c.d)}`+(c.via?' via '+c.via:'');
   return `${c.p} ${VERB[c.t]} ${c.to}`+(c.t==='feint'?' '+(c.side==='L'?'vänster':'höger'):'')+(c.t==='screen'&&c.on?' på '+c.on:'')+` ${nn(c.s)}-${nn(c.s+c.d)}`+(c.via?' via '+c.via:'');
 }
 function toText(t){
@@ -736,6 +766,7 @@ function fromText(src,base){
       const w=tk[j].replace(/[,;]$/,''),W=w.toUpperCase(),lw=w.toLowerCase();let m;
       if(lw==='via'){const v=(tk[++j]||'').toUpperCase().replace(/[,;]$/,'');if(isCell(v))c.via=v;else{E('"via" ska följas av en ruta');bad=true}continue}
       if(lw==='på'){const v=(tk[++j]||'').toUpperCase();if(ALLP.includes(v))c.on=v;else{E('"på" ska följas av en position');bad=true}continue}
+      if(lw==='sida'&&ty==='screen'){const v=(tk[++j]||'').toLowerCase().replace(/[,;°]$/,''),W2={bak:0,baksidan:0,höger:90,fram:180,framsidan:180,vänster:270}[v];const a=W2!=null?W2:NUM(v);if(isFinite(a))c.ang=((Math.round(a)%360)+360)%360;else{E('"sida" ska följas av grader (0 = mot mål, 90 = höger, 180 = fram, 270 = vänster)');bad=true}continue}
       if(lw==='flyg'){c.fly=NUM(tk[++j]);continue}
       if(lw==='vänster'||lw==='vänster,'){c.side='L';continue}
       if(lw==='höger'){c.side='R';continue}
@@ -754,7 +785,8 @@ function fromText(src,base){
     if(s0==null)return E('tid saknas (t.ex. 0.5-1.5 eller @1.2)');
     c.s=r2(s0);
     if(MOVES.includes(ty)){
-      if(ty==='mark'?!c.on:!c.to)return E(ty==='mark'?'vem ska markeras?':'ruta saknas');
+      if(ty==='screen'&&c.ang!=null&&!c.on)return E('vem ska spärras? (t.ex. på V3)');
+      if(ty==='mark'?!c.on:!c.to&&!(ty==='screen'&&c.ang!=null))return E(ty==='mark'?'vem ska markeras?':'ruta saknas');
       const d=range?range[1]-range[0]:1;if(!(d>.05))return E('sluttiden måste vara efter starttiden');c.d=r2(d);
       if(ty==='feint'&&!c.side)c.side='R';
     }else if(ty==='pass'){if(!c.to)return E('vem ska få passningen?');c.fly=r2(c.fly||.4)}
@@ -1147,6 +1179,7 @@ function hint(){
   if(!ED.armed)return ED.popFor?`Välj vad ${ED.popFor} ska göra i menyn.`:ED.selP?`${ED.selP} vald – dubbelklicka för att välja vad ${ED.selP} ska göra, klicka på en ruta så springer ${ED.selP} dit, eller dra för att flytta.`:'Dubbelklicka på en spelare – på planen eller på spelarens rad i tidslinjen – för att välja vad spelaren ska göra. Dra en spelare för att ändra utgångsläget.';
   if(ED.tool==='pass')return`Klicka på medspelaren som bollhållaren ska passa till (vid ${at}).`;
   if(ED.tool==='shot')return`Klicka på planen så skjuter bollhållaren vid ${at}.`;
+  if(ED.tool==='screen')return ED.selP?`Klicka på försvarsspelaren som ${ED.selP} ska spärra (från ${at}). Sidan väljer du sedan i cirkeln till höger.`:'Klicka på spelaren som ska spärra.';
   if(ED.tool==='mark')return ED.selP?`Klicka på motspelaren som ${ED.selP} ska markera (från ${at}).`:'Klicka på spelaren som ska markera.';
   const tl=TOOLS.find(x=>x[0]===ED.tool)[1].toLowerCase();
   return ED.selP?`Klicka på rutan dit ${ED.selP} ska (${tl}) – startar vid ${at}. Dra i vit ring/romb för att ändra mål och båge.`:'Klicka på en spelare – på planen eller i tidslinjen – och välj vad spelaren ska göra. Klippet startar vid tidslinjens röda markör.';
@@ -1198,14 +1231,14 @@ function standSrc(sim,id,tm){
   for(const c of (sim.mv[id]||[])){if(c.s<tm-1e-3){if(c.s+c.d>tm+1e-3)return null;last=c}}
   if(!last)return{start:true,get:()=>sim.t.setup.pos[id],set:v=>{sim.t.setup.pos[id]=v}};
   if(last.t==='mark')return null;
-  return{start:false,get:()=>last.to,set:v=>{last.to=v}};
+  return{start:false,get:()=>last.to,set:v=>setScrTo(sim,last,v)};
 }
 /* var rörelsens startpunkt bestäms: uppställningen (första rörelsen) eller förra rörelsens slutruta */
 function fromSrc(sim,c){
   const L=sim.mv[c.p]||[],i=L.indexOf(c);if(i<0)return null;
   if(i===0)return{get:()=>sim.t.setup.pos[c.p],set:v=>{sim.t.setup.pos[c.p]=v}};
   const pv=L[i-1];if(pv.t==='mark')return null;
-  return{get:()=>pv.to,set:v=>{pv.to=v}};
+  return{get:()=>pv.to,set:v=>setScrTo(sim,pv,v)};
 }
 function ballHandles(sim,c){
   const A=pos(sim,c.p,c.s);if(!A)return'';
@@ -1253,13 +1286,18 @@ function courtClick(p){
     if(hit){ED.selP=hit;ED.selC=null;ED.popFor=null;ED.msg='';return refresh()}
     return emsg('Klicka först på spelaren som ska markera, sedan på motspelaren.');
   }
+  if(tool==='screen'&&hit&&ED.selP&&sideOf(hit)!==sideOf(ED.selP)){
+    if(hit==='GK')return emsg('Välj en utespelare att spärra.');
+    const D=pos(ED.sim,hit,tm+1)||P[hit],S=pos(ED.sim,ED.selP,tm)||D;
+    return addClip({p:ED.selP,t:'screen',on:hit,ang:angOf(D,S),s:r2(tm),d:1});
+  }
   if(hit){ED.selP=hit;ED.selC=null;ED.popFor=null;ED.msg='';return refresh()}
   if(!ED.selP)return emsg('Välj först en spelare.');
   if(!cell)return;
   if(tool==='dribble'&&h!==ED.selP)return emsg('Bara bollhållaren ('+(h||'ingen')+') kan studsa vid '+fmt(tm)+' s.');
   const c={p:ED.selP,t:tool,to:cell,s:r2(tm),d:1};
   if(tool==='feint')c.side='R';
-  if(tool==='screen'){const tp=cellXY(cell);let best=null,bd=1e9;for(const id in P)if(P[id]&&sideOf(id)!==sideOf(ED.selP)&&id!=='GK'){const d=Math.hypot(P[id][0]-tp[0],P[id][1]-tp[1]);if(d<bd){bd=d;best=id}}c.on=best}
+  if(tool==='screen'){const tp=cellXY(cell);let best=null,bd=1e9;for(const id in P)if(P[id]&&sideOf(id)!==sideOf(ED.selP)&&id!=='GK'){const d=Math.hypot(P[id][0]-tp[0],P[id][1]-tp[1]);if(d<bd){bd=d;best=id}}c.on=best;if(best){c.ang=angOf(P[best],tp);delete c.to}}
   addClip(c);
 }
 function addClip(c){
@@ -1337,6 +1375,34 @@ function drawSide(){
   const tabs=[['clip','Klipp'],['text','Text'],['meta','Om kombinationen'],['setup','Uppställning']];
   el.innerHTML=`<div class="ptabs">${tabs.map(([v,l])=>`<button data-ptab="${v}" aria-selected="${ED.tab===v}">${l}</button>`).join('')}</div>`+
     (ED.tab==='clip'?clipPanel():ED.tab==='text'?textPanel():ED.tab==='meta'?metaPanel():setupPanel());
+  if(ED.tab==='clip')bindDial();
+}
+/* spärr: välj sida genom att dra i en cirkel runt försvararen */
+function autoScr(c){const sim=ED.sim,tp=c.to?cellXY(c.to):pos(sim,c.p,c.s+c.d);
+  if(!c.on){let best=null,bd=1e9;for(const id in sim.home)if(id!=='GK'&&sideOf(id)!==sideOf(c.p)){const q=pos(sim,id,c.s+c.d);const d=Math.hypot(q[0]-tp[0],q[1]-tp[1]);if(d<bd){bd=d;best=id}}if(best)c.on=best}
+  if(c.on&&sim.home[c.on])c.ang=angOf(pos(sim,c.on,c.s+c.d),pos(sim,c.p,c.s)||tp)}
+const dialAng=c=>scrOK(c)?c.ang:c.on&&ED.sim.home[c.on]&&isCell(c.to)?angOf(pos(ED.sim,c.on,c.s+c.d),cellXY(c.to)):null;
+function scrDial(c){
+  const A0=dialAng(c);
+  if(A0==null)return`<div style="grid-column:1/-1" class="help">Välj vem som ska spärras, så väljer du sedan sidan i en cirkel.</div>`;
+  const R0=46,a=A0*Math.PI/180,hx=70+Math.sin(a)*R0,hy=70-Math.cos(a)*R0;
+  return`<div style="grid-column:1/-1"><label class="f">Sida – dra pricken runt ${esc(c.on)}</label><div class="sdial"><svg id="sdial" viewBox="0 0 140 140" width="140" height="140" role="slider" aria-label="Spärrens sida" aria-valuemin="0" aria-valuemax="345" aria-valuenow="${A0}" aria-valuetext="${esc(sideWord(A0))}" tabindex="0">
+  <text x="70" y="11" class="dl">mål ↑</text><text x="70" y="137" class="dl">planen ↓</text>
+  <circle cx="70" cy="70" r="${R0}" class="dr"/>${[0,90,180,270].map(d=>{const r=d*Math.PI/180;return`<line x1="${70+Math.sin(r)*(R0-5)}" y1="${70-Math.cos(r)*(R0-5)}" x2="${70+Math.sin(r)*(R0+5)}" y2="${70-Math.cos(r)*(R0+5)}" class="dt"/>`}).join('')}
+  <circle cx="70" cy="70" r="15" class="dd"/><text x="70" y="70" class="dn">${esc(c.on)}</text>
+  <line x1="70" y1="70" x2="${hx}" y2="${hy}" class="dk"/><circle id="sdh" cx="${hx}" cy="${hy}" r="11" class="dh"/></svg>
+  <div class="sdv" id="sdv">${esc(sideWord(A0))}</div></div></div>`}
+function bindDial(){
+  const sv=$('#sdial');if(!sv)return;const c=selClip();if(!c)return;let drag=false,moved=false;
+  const set=a=>{if(a===c.ang)return;if(!moved){snapHist();moved=true}c.ang=a;ED.sim=prep(ED.t);drawCourt();
+    const r=a*Math.PI/180,hx=70+Math.sin(r)*46,hy=70-Math.cos(r)*46,h=$('#sdh');h.setAttribute('cx',hx);h.setAttribute('cy',hy);const k=sv.querySelector('.dk');k.setAttribute('x2',hx);k.setAttribute('y2',hy);
+    sv.setAttribute('aria-valuenow',a);const w=sideWord(a);sv.setAttribute('aria-valuetext',w);$('#sdv').textContent=w};
+  const at=e=>{const b=sv.getBoundingClientRect();return angOf([b.left+b.width/2,b.top+b.height/2],[e.clientX,e.clientY])};
+  sv.addEventListener('pointerdown',e=>{e.preventDefault();drag=true;moved=false;try{sv.setPointerCapture(e.pointerId)}catch(_){}set(at(e))});
+  sv.addEventListener('pointermove',e=>{if(drag)set(at(e))});
+  const end=()=>{if(!drag)return;drag=false;if(moved){ED.msg=`${c.p} spärrar ${c.on} på ${sideWord(c.ang)}.`;ED.ok=true;refresh()}};
+  sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+  sv.addEventListener('keydown',e=>{const k={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15}[e.key];if(!k)return;e.preventDefault();e.stopPropagation();moved=false;set(((dialAng(c)+k)%360+360)%360);ED.msg=`${c.p} spärrar ${c.on} på ${sideWord(c.ang)}.`;ED.ok=true;$('#emsg').textContent=ED.msg});
 }
 function clipPanel(){
   const t=ED.t,c=selClip(),sim=ED.sim;
@@ -1345,9 +1411,10 @@ function clipPanel(){
     const opt=(L,v)=>L.map(id=>`<option ${id===v?'selected':''}>${id}</option>`).join('');
     let h=`<div class="panel"><h3>${esc(c.p)} · ${esc(phrase(c))}</h3>${sim.warn[c.id]?`<div class="warnbox">⚠ ${esc(sim.warn[c.id])}</div>`:''}<div class="fgrid">`;
     if(MOVES.includes(c.t))h+=`<div><label class="f">Typ</label><select data-f="type">${MOVES.map(v=>`<option value="${v}" ${v===c.t?'selected':''}>${TOOLS.find(x=>x[0]===v)[1]}</option>`).join('')}</select></div>`;
-    if(c.t==='mark'||c.t==='screen')h+=`<div><label class="f">${c.t==='mark'?'Markerar':'Spärrar'}</label><select data-f="on">${c.t==='screen'?'<option value="">–</option>':''}${opt(opps,c.on)}</select></div>`;
+    if(c.t==='mark'||c.t==='screen')h+=`<div><label class="f">${c.t==='mark'?'Markerar':'Spärrar'}</label><select data-f="on">${c.t==='screen'?'<option value="">–</option>':''}${opt(c.t==='screen'?opps.filter(x=>x!=='GK'):opps,c.on)}</select></div>`;
     if(MOVES.includes(c.t)){const fs=fromSrc(sim,c);h+=`<div><label class="f">Från ruta</label><input type="text" data-f="from" value="${esc(fs?fs.get():'')}" maxlength="3" ${fs?'':'disabled placeholder="följer markering"'}></div>`}
-    if(MOVES.includes(c.t)&&c.t!=='mark')h+=`<div><label class="f">Till ruta</label><input type="text" data-f="to" value="${esc(c.to)}" maxlength="3"></div><div><label class="f">Båge via</label><input type="text" data-f="via" value="${esc(c.via||'')}" maxlength="3" placeholder="rak"></div>`;
+    if(c.t==='screen')h+=scrDial(c);
+    if(MOVES.includes(c.t)&&c.t!=='mark'&&!scrOK(c))h+=`<div><label class="f">Till ruta</label><input type="text" data-f="to" value="${esc(c.to)}" maxlength="3"></div><div><label class="f">Båge via</label><input type="text" data-f="via" value="${esc(c.via||'')}" maxlength="3" placeholder="rak"></div>`;
     if(c.t==='feint')h+=`<div><label class="f">Fint åt</label><select data-f="side"><option value="L" ${c.side==='L'?'selected':''}>vänster</option><option value="R" ${c.side!=='L'?'selected':''}>höger</option></select></div>`;
     if(BALLS.includes(c.t))h+=`<div><label class="f">Från</label><select data-f="p">${opt([c.p,...mates],c.p)}</select></div>`;
     if(c.t==='pass')h+=`<div><label class="f">Till</label><select data-f="to">${opt(mates,c.to)}</select></div><div><label class="f">Flygtid (s)</label><input type="number" data-f="fly" step="0.05" min="0.15" max="2" value="${c.fly||.4}"></div>`;
@@ -1418,8 +1485,8 @@ function onSideChange(e){
   if(fk==='via'){const s=String(v).trim().toUpperCase();if(s&&!isCell(s)){emsg('Skriv en ruta (eller lämna tomt för rak väg).');el.value=c.via||'';return}}
   mut(()=>{
     switch(fk){
-      case'type':c.t=v;if(v==='mark'){c.on=c.on||theirIds(t)[0]||Object.keys(t.setup.pos).find(id=>sideOf(id)!==sideOf(c.p));delete c.via;delete c.side}else{if(!c.to)c.to=xyCell(pos(ED.sim,c.p,c.s+c.d));if(v==='feint')c.side=c.side||'R';if(v!=='screen'&&v!=='mark')delete c.on}break;
-      case'on':if(v)c.on=v;else delete c.on;break;
+      case'type':c.t=v;if(v==='mark'){c.on=c.on||theirIds(t)[0]||Object.keys(t.setup.pos).find(id=>sideOf(id)!==sideOf(c.p));delete c.via;delete c.side}else{if(!c.to)c.to=xyCell(pos(ED.sim,c.p,c.s+c.d));if(v==='feint')c.side=c.side||'R';if(v!=='screen'&&v!=='mark')delete c.on;if(v!=='screen')delete c.ang;else autoScr(c)}break;
+      case'on':if(v){c.on=v;if(c.t==='screen'&&c.ang==null)autoScr(c)}else{if(c.t==='screen'&&scrOK(c)){c.to=c.to||xyCell(pos(ED.sim,c.p,c.s+c.d))}delete c.on;delete c.ang}break;
       case'to':c.to=c.t==='pass'?v:String(v).trim().toUpperCase();break;
       case'via':{const s=String(v).trim().toUpperCase();if(s)c.via=s;else delete c.via;break}
       case'side':c.side=v;break;
@@ -1506,6 +1573,7 @@ function bindEditor(){
       if(d.kind==='bfrom'){if(id===d.c.p)return;if(!d.moved){snapHist();d.moved=true}if(d.c.to===id)d.c.to=d.c.p;d.c.p=id}
       else{if(id===d.c.to||id===d.c.p)return;if(!d.moved){snapHist();d.moved=true}d.c.to=id}}
     else if(d.kind==='from'){const fs=fromSrc(ED.sim,d.c);if(!fs||fs.get()===cell)return;if(!d.moved){snapHist();d.moved=true}fs.set(cell)}
+    else if(d.kind==='to'&&scrOK(d.c)){const a=angOf(pos(ED.sim,d.c.on,d.c.s+d.c.d),p);if(a===d.c.ang)return;if(!d.moved){snapHist();d.moved=true}d.c.ang=a}
     else{const key=d.kind==='to'?'to':'via';if(d.c[key]===cell)return;if(!d.moved){snapHist();d.moved=true}d.c[key]=cell}
     ED.sim=prep(ED.t);drawCourt();
   });

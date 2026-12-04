@@ -28,7 +28,7 @@ const LIMITS = {
 };
 
 type P = [number, number];
-type Clip = { p: string; t: string; s: number; d: number; fly: number; to?: string; on?: string; via?: string; side?: string; line: number };
+type Clip = { p: string; t: string; s: number; d: number; fly: number; to?: string; on?: string; via?: string; side?: string; ang?: number; line: number };
 
 const isCell = (s: string) => /^[A-T](1[0-5]|[1-9])$/.test(s);
 const xy = (c: string): P => [COLS.indexOf(c[0]) + 0.5, +c.slice(1) - 0.5];
@@ -112,6 +112,7 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
       let m: RegExpExecArray | null;
       if (lw === "via") { const v = (tk[++j] || "").toUpperCase().replace(/[,;]$/, ""); if (isCell(v)) { c.via = v; continue; } E('"via" ska följas av en ruta'); return; }
       if (lw === "på") { const v = (tk[++j] || "").toUpperCase(); if (ALLP.includes(v)) { c.on = v; continue; } E('"på" ska följas av en position'); return; }
+      if (lw === "sida" && ty === "screen") { const v = (tk[++j] || "").toLowerCase().replace(/[,;°]$/, ""); const W2: Record<string, number> = { bak: 0, baksidan: 0, höger: 90, fram: 180, framsidan: 180, vänster: 270 }; const a = v in W2 ? W2[v] : NUM(v); if (a != null && isFinite(a)) { c.ang = ((Math.round(a) % 360) + 360) % 360; continue; } E('"sida" ska följas av grader (0 = mot mål/baksidan, 90 = höger, 180 = framsidan, 270 = vänster)'); return; }
       if (lw === "flyg") { const f = NUM(tk[++j]); if (f != null) { c.fly = f; hasFly = true; } continue; }
       if (lw === "vänster") { c.side = "L"; continue; }
       if (lw === "höger") { c.side = "R"; continue; }
@@ -130,7 +131,8 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
     if (s0 == null) { E("tid saknas (t.ex. 0.5-1.5 eller @1.2)"); return; }
     c.s = s0;
     if (MOVES.includes(ty)) {
-      if (ty === "mark" ? !c.on : !c.to) { E(ty === "mark" ? "vem ska markeras?" : "ruta saknas"); return; }
+      if (ty === "screen" && c.ang != null && !c.on) { E("vem ska spärras? (t.ex. på V3)"); return; }
+      if (ty === "mark" ? !c.on : !c.to && !(ty === "screen" && c.ang != null)) { E(ty === "mark" ? "vem ska markeras?" : "ruta saknas"); return; }
       const d = range ? range[1] - range[0] : 1;
       if (!(d > 0.05)) { E("sluttiden måste vara efter starttiden"); return; }
       c.d = d;
@@ -184,6 +186,13 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
         P0 = tg(end);
         continue;
       }
+      if (c.t === "screen" && c.ang != null && c.on) {
+        const r = (c.ang * Math.PI) / 180;
+        const tg = (x: number): P => { if (dep > 3) return A; const d = pos(c.on!, x, dep + 1); return d ? pushOut([d[0] + Math.sin(r), d[1] - Math.cos(r)]) : A; };
+        if (tm < end) return clipPt(c, A, tg(tm), ease((tm - c.s) / c.d));
+        P0 = tg(end);
+        continue;
+      }
       const B = xy(c.to!);
       if (tm < end) return clipPt(c, A, B, ease((tm - c.s) / c.d));
       P0 = B;
@@ -218,6 +227,7 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
   for (const id in mv) for (const c of mv[id]) {
     if (c.t === "dribble" && holderAt(c.s + 0.01) !== id) errs.push(`Rad ${c.line}: ${id} har inte bollen när studsen börjar (${r1(c.s)} s)`);
     if (c.t === "mark") continue;
+    if (c.t === "screen" && c.ang != null) { const A = pos(id, c.s)!, B = pos(id, c.s + c.d)!, len = Math.hypot(B[0] - A[0], B[1] - A[1]), tMin = len / LIMITS.runSpeed + LIMITS.startup; if (len > 1.5 && c.d < tMin - 0.05) errs.push(`Rad ${c.line}: ${id} rör sig ${r1(len)} m på ${r1(c.d)} s – för snabbt, behöver minst ${r1(tMin)} s`); continue; }
     const A = pos(id, c.s)!, B = xy(c.to!);
     let len = 0, prev = A, through = false;
     for (let k = 1; k <= 24; k++) { const q = clipPt(c, A, B, k / 24); len += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; if (k < 24 && id !== "GK" && inArea(q, 5.5)) through = true; }
