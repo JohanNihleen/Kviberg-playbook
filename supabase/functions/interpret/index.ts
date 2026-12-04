@@ -68,6 +68,7 @@ start <POS> <RUTA>, <POS> <RUTA>, … boll <POS>       (alla 13 spelare; vid utv
 <POS> markera <POS> <a>-<b>                           (försvarare/anfallare följer och skuggar målspelaren hela tiden a–b)
 <POS> pass <POS> @<t> [flyg <sek>]                     (bollhållaren passar vid tiden t; flygtid normalt 0.4)
 <POS> skott @<t>
+<POS> hemgång                                        (anfallare som springer hem när skottet går; ingen tid)
 
 FORMATREGLER (svaret kontrolleras automatiskt mot dessa – fel skickas tillbaka till dig)
 - Tiderna är fria: flera spelare rör sig samtidigt och kan starta förskjutet.
@@ -79,7 +80,7 @@ FORMATREGLER (svaret kontrolleras automatiskt mot dessa – fel skickas tillbaka
 - "via" ger en böjd väg (kurvan går genom via-rutan). Använd det när spelaren ska runda någon, gå i båge eller runt målgården.
 - Rörelsemarkörerna delar upp kombinationen i begripliga rörelser för spelarna (normalt 3–5). Varje klipp hör till den rörelse där det startar. Tränaren kallar delarna "rörelse 1", "rörelse 2" … (förr "steg").
 - Målvakten (GK) flyttas automatiskt av appen efter bollen – skriv inga spring/studs/fint/spärr/markera för GK.
-- Hemgång (anfallarnas löpning hem efter avslutet) läggs till automatiskt av appen – skriv den inte.
+- Hemgång (anfallarnas löpning hem efter avslutet): skriv "<POS> hemgång" (utan tid) för varje anfallare som ska springa hem – appen startar löpningen när skottet går. Normalt båda kanterna + den nia som står längst ut och inte sköt (balansspelaren). Skriver du ingen hemgångsrad lägger appen in det normala valet; "hemgång ingen" = ingen springer hem. Vid ändringar: behåll befintliga hemgångsrader om tränaren inte ber om annat.
 - Skriv kommentarer och rolltexter på enkel svenska, riktade till spelarna. Nämn gärna rutor (t.ex. ”stöt mot F9”) och zoner (”zon 2”) – appen markerar dem på planen.
 - Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig kombination ("som jugge men åt vänster") – utgå från den mallen.
 

@@ -15,6 +15,7 @@ const VERBS: Record<string, string> = {
   markera: "mark", markerar: "mark",
   pass: "pass", passa: "pass", passar: "pass", passning: "pass",
   skott: "shot", skjut: "shot", skjuter: "shot",
+  "hemgång": "home", hem: "home",
 };
 const LIMITS = {
   // snabbaste rimliga tid för en förflyttning: sträcka / marschfart + startsträcka (elit: 5 m ≈ 1.0 s, 10 m ≈ 1.8 s, 20 m ≈ 3.2 s)
@@ -81,7 +82,7 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
     const E = (m: string) => { errs.push(`Rad ${i + 1} ”${line.slice(0, 50)}”: ${m}`); };
     if (line.startsWith("#")) { if (!/^#+\s*@?\d+(?:[.,]\d+)?/.test(line)) E('rörelsemarkören behöver en tid, t.ex. "## 1.5 Kommentar"'); return; }
     const sp = line.search(/\s/), kw = (sp < 0 ? line : line.slice(0, sp)).toLowerCase().replace(/:$/, ""), rest = sp < 0 ? "" : line.slice(sp + 1).trim();
-    if (["namn", "callsign", "call-sign", "call", "anrop", "sida", "typ", "system", "taggar", "beskrivning", "utkast"].includes(kw)) return;
+    if (["namn", "callsign", "call-sign", "call", "anrop", "sida", "typ", "system", "taggar", "beskrivning", "utkast", "hemgång"].includes(kw)) return;
     if (kw === "roll") { const m = /^([A-Za-z0-9]{2})\s*:?/.exec(rest); if (!m || !ALLP.includes(m[1].toUpperCase())) E("okänd position i roll"); return; }
     if (kw === "start") {
       hadStart = true;
@@ -98,6 +99,12 @@ export function check(src: string, opts: { quality?: boolean } = {}): string[] {
     if (!ALLP.includes(p)) { E("raden ska börja med ett nyckelord eller en position"); return; }
     const ty = VERBS[(tk[1] || "").toLowerCase()];
     if (!ty) { E(`okänd handling "${tk[1] || ""}"`); return; }
+    if (ty === "home") {
+      // hemgång har ingen egen tid – appen lägger den vid skottet
+      if (!ATT.includes(p)) E("hemgång gäller bara anfallare (LW LB CB RB RW LP)");
+      for (const w of tk.slice(2)) if (!isCell(w.toUpperCase()) && !/^\d+(?:[.,]\d+)?s?$/.test(w)) { E(`förstod inte "${w}" – skriv bara t.ex. "LW hemgång"`); break; }
+      return;
+    }
     const c: Clip = { p, t: ty, s: 0, d: 0, fly: 0.4, line: i + 1 };
     let range: number[] | null = null, at: number | null = null, hasFly = false;
     for (let j = 2; j < tk.length; j++) {
