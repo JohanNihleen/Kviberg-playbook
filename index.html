@@ -14,16 +14,16 @@
    COLOUR vit grund, bläck #141414, Kviberg-röd #c8102e, svart, motståndare #5d7385, boll #ffd21f
    TYPE Barlow Condensed rubriker + Barlow text
    LAYOUT laptop: planen vänster, roll/tidslinje höger; mobil: titel, plan, kontroller, tidslinje */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--muted:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2dfdc,#2d2d2d);--panel:light-dark(#f6f3f0,#1c1c1c);--red:#c8102e;--redt:light-dark(#a50d26,#ff6b7d);--ok:light-dark(#1d7a3e,#5fd08a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--muted:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2dfdc,#2d2d2d);--panel:light-dark(#f6f3f0,#1c1c1c);--red:#c8102e;--on:#fff;--redt:light-dark(#a50d26,#ff6b7d);--ok:light-dark(#1d7a3e,#5fd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 .g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--red);color:#fff;border-bottom:6px solid #111}
+.top{background:var(--red);color:var(--on);border-bottom:6px solid #111}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
-.brand{color:#fff;text-decoration:none;font:800 24px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:10px}
+.brand{color:var(--on);text-decoration:none;font:800 24px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:10px}
 .brand i{display:inline-block;width:26px;height:26px;border-radius:50%;background:#111;border:3px solid #fff}
 .brand span{font-weight:600;opacity:.85}
 .who{display:flex;gap:8px;align-items:center;font-size:14px}
@@ -35,7 +35,7 @@ h3{font-size:20px;font-weight:700}
 main{padding-block:24px 56px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn:hover{background:var(--panel)}
-.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri{background:var(--red);border-color:var(--red);color:var(--on)}
 .btn.pri:hover{background:#a50d26}
 .btn.sm{min-height:34px;padding:5px 11px;font-size:14px;border-radius:8px}
 .btn.danger{border-color:var(--redt);color:var(--redt)}
@@ -45,14 +45,14 @@ main{padding-block:24px 56px}
 .chip[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
 :root[data-theme=dark] .chip[aria-pressed=true]{background:#f2f2f2;color:#111;border-color:#f2f2f2}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#f2f2f2;color:#111;border-color:#f2f2f2}}
-.chip.me[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip.me[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--panel);color:var(--muted);margin:0 4px 4px 0}
 .tag.draft{background:#ffd21f;color:#3a2a00}
 .muted{color:var(--muted)}
 input[type=text],input[type=number],input[type=password],select,textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
 textarea{min-height:70px;resize:vertical}
 label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
-.gate{min-height:100svh;background:var(--red);color:#fff;display:grid;place-items:center;padding:24px}
+.gate{min-height:100svh;background:var(--red);color:var(--on);display:grid;place-items:center;padding:24px}
 .gate .box{width:min(380px,100%);text-align:left}
 .gate h1{font-size:clamp(56px,14vw,88px);font-weight:800;margin:6px 0 4px}
 .gate p{margin:0 0 24px;font-size:18px}
@@ -91,7 +91,7 @@ label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .courtwrap{position:relative;background:var(--panel);border-radius:16px;padding:8px}
 .courtwrap svg{display:block;width:100%;height:auto;touch-action:manipulation}
 .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.ctrl .pb{width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:18px;cursor:pointer}
+.ctrl .pb{width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:var(--on);font-size:18px;cursor:pointer}
 .ctrl .ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer}
 .ctrl .sp{margin-left:auto;display:flex;gap:4px}
 .ctrl .sp button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 9px;font-weight:600;font-size:14px;cursor:pointer;min-height:34px}
@@ -170,7 +170,7 @@ details.set summary{cursor:pointer;font-weight:700}
 .ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .tlwrap{margin-top:16px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);user-select:none}
 .tlbar{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1.5px solid var(--line);background:var(--panel);flex-wrap:wrap;font-size:14px}
-.tlbar .pb{width:38px;height:38px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;font-size:15px}
+.tlbar .pb{width:38px;height:38px;border-radius:50%;border:0;background:var(--red);color:var(--on);cursor:pointer;font-size:15px}
 .tlgrid{display:grid;grid-template-columns:92px minmax(0,1fr)}
 .tlnames{border-right:1.5px solid var(--line)}
 .tlnames>div{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:700;font-size:14px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -243,17 +243,17 @@ details.set summary{cursor:pointer;font-weight:700}
 .tsel{position:relative}
 #tbtn{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #d6d2ca;border-radius:10px;min-height:56px;padding:6px 14px;font:600 17px Barlow,sans-serif;color:#141414;cursor:pointer;text-align:left}
 #tbtn b{margin-left:auto;font-size:14px;color:#777}
-#tbtn:focus-visible,#tlist:focus-visible,.login input:focus-visible{outline:3px solid #c8102e;outline-offset:2px}
+#tbtn:focus-visible,#tlist:focus-visible,.login input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #tlist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);max-height:min(320px,38svh);overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1.5px solid #d6d2ca;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
 #tlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600}
 #tlist li em{margin-left:auto;font-style:normal;font-weight:500;font-size:12px;color:#888}
 #tlist li.act{background:#f1eee8}
-#tlist li[aria-selected=true]{color:#c8102e}
+#tlist li[aria-selected=true]{color:var(--redt)}
 .crest{width:34px;height:34px;object-fit:contain;flex:none;display:block;align-self:center}
 .crest.ini{width:32px;height:32px;border-radius:50%;background:#2b2b2b;color:#fff;display:inline-grid;place-items:center;font:700 13px "Barlow Condensed",sans-serif}
 .prow{display:flex;gap:10px}
 .login input{flex:1;background:#fff;color:#111;border:1.5px solid #d6d2ca;font-size:24px;letter-spacing:.3em;text-align:center;border-radius:10px;min-height:56px}
-.login .go{background:#c8102e;color:#fff;border:0;border-radius:10px;padding:0 24px;font-weight:700;font-size:18px;cursor:pointer}
+.login .go{background:var(--red);color:var(--on);border:0;border-radius:10px;padding:0 24px;font-weight:700;font-size:18px;cursor:pointer}
 .login .err{min-height:24px;margin-top:12px;font-weight:600;color:#a00d25}
 @media(max-width:760px){.login{grid-template-columns:1fr}.lphoto{min-height:30svh}.lmain{padding-top:24px}}
 #tbtn .tph{color:#777;font-weight:500}
@@ -288,6 +288,14 @@ details.set summary{cursor:pointer;font-weight:700}
 .edside .fgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .tools:empty{display:none}
 .tlhelp{cursor:help;white-space:nowrap}
+.who .adm{background:transparent;color:var(--on);border:1.5px solid currentColor}
+.admd{border:0;border-radius:14px;padding:22px;width:min(360px,calc(100% - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.admd::backdrop{background:rgba(0,0,0,.55)}
+.admd h2{margin:0 0 4px;font:800 28px/1.1 "Barlow Condensed",sans-serif}
+.admd p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.admd input{width:100%;box-sizing:border-box;font-size:24px;letter-spacing:.3em;text-align:center;border-radius:10px;min-height:52px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.admd .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.admd .err{min-height:20px;margin-top:8px;font-weight:600;color:var(--redt);font-size:14px}
 </style>
 </head>
 <body>
@@ -313,7 +321,6 @@ function applyVis(){const c=document.documentElement.classList;c.toggle('nogrid'
 const visTog=(hm)=>`<div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="zone" aria-pressed="${VIS.zone}">▥ Zoner</button><button data-vis="att" aria-pressed="${VIS.att}">▲ Anfall</button><button data-vis="def" aria-pressed="${VIS.def}">● Försvar</button><button data-vis="path" aria-pressed="${VIS.path}" title="Visa eller dölj rörelsebanorna (pilarna)">↗ Banor</button>${hm?`<button data-vis="home" aria-pressed="${VIS.home}">↩ Hemgång</button>`:''}</div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vis]');if(!b)return;const k=b.dataset.vis;VIS[k]=!VIS[k];try{localStorage.setItem('kv-'+k,VIS[k]?'1':'0')}catch(_){}applyVis();if(k==='home')onHomeToggle()});
 applyVis();
-const LOGO='<img src="logo.png" alt="" onerror="this.outerHTML=\'<i></i>\'">';
 const COLS='ABCDEFGHIJKLMNOPQRST';
 const ATT=['LW','LB','CB','RB','RW','LP'];
 const DEF=['V1','V2','V3','H3','H2','H1','GK'];
@@ -765,7 +772,7 @@ const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},se
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let ROLE=null,PIN=ss.get('kv-pin');
 let VW=null,ED=null;
-function errMsg(e){const c=e&&e.code;if(c==='not_admin'||c==='bad_pin')return'Admin-koden gäller inte längre – lås och logga in igen.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_pins')return'Koderna måste vara minst 4 tecken och olika.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
+function errMsg(e){const c=e&&e.code;if(c==='not_admin'||c==='bad_pin')return'Admin-koden gäller inte längre – logga ut och logga in igen.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_pins')return'Koderna måste vara minst 4 tecken och olika.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
 function backup(){ls.set('kv-backup',JSON.stringify({at:Date.now(),data:DATA}))}
 async function saveTactic(t){
   try{t=norm(t);await rpc('save_tactic',{pin:PIN,tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
@@ -775,15 +782,32 @@ function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossar
 
 /* ---------- shell ---------- */
 function header(){
-  return `<header class="top g"><div class="wrap"><a class="brand" href="#">${LOGO}Kvibergs HK <span>e-Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':''}<button id="lock">Lås</button></div></div></header>`;
+  return `<header class="top g"><div class="wrap"><a class="brand" href="#"><img src="${esc(TEAM.logo)}" alt="">${esc(TEAM.name)} <span>e-Playbook</span></a><div class="who">${ROLE==='admin'?'<span>Admin</span>':'<button id="adm" class="adm">Admin</button>'}<button id="lock">Logga ut</button></div></div></header>`;
 }
-function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();stopEd();ED=null;location.hash='';route()}}
-const TEAMS=[{id:'kviberg',name:'Kvibergs HK',logo:'logos/kviberg.png',pb:true},
- ...[['Alingsås HK','alingsas'],['Amo HK','amo'],['HF Karlskrona','karlskrona'],['HK Malmö','malmo'],['Hammarby IF','hammarby'],['IF Hallby','hallby'],['IFK Kristianstad','kristianstad'],['IFK Skövde','skovde'],['IK Sävehof','savehof'],['Lugi HF','lugi'],['OV Helsingborg','ovh'],['Skånela IF','skanela'],['Ystads IF','ystad'],['Önnereds HK','onnered']].map(([n,f])=>({id:f,name:n,logo:'logos/'+f+'.png'}))];
+function bindHeader(){$('#lock').onclick=()=>{ss.del('kv-pin');PIN=null;ROLE=null;DATA.tactics=[];stopView();stopEd();ED=null;location.hash='';route()};
+  const a=$('#adm');if(a)a.onclick=adminLogin}
+function adminLogin(){
+  let d=document.getElementById('admd');if(d)d.remove();
+  d=document.createElement('dialog');d.id='admd';d.className='admd';
+  d.innerHTML=`<form><h2>Admin</h2><p>Ange admin-pin för att redigera kombinationerna.</p><input id="apin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" aria-label="Admin-pin"><div class="err" role="alert"></div><div class="row"><button type="button" class="btn" value="x">Avbryt</button><button class="btn pri">Logga in</button></div></form>`;
+  document.body.appendChild(d);const f=d.querySelector('form'),inp=d.querySelector('#apin'),er=d.querySelector('.err');
+  d.querySelector('[value=x]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
+  f.onsubmit=async e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;er.textContent='Kontrollerar…';
+    try{const r=await rpc('get_playbook',{pin:v});if(r.role!=='admin')throw{code:'bad_pin'};load(r);PIN=v;ss.set('kv-pin',v);d.close();route()}
+    catch(x){er.textContent=x.code==='bad_pin'?'Fel admin-pin, försök igen.':'Kunde inte nå servern – kontrollera nätet.';inp.value='';inp.focus()}};
+  d.showModal();inp.focus()}
+/* lag: alla delar samma kombinationer och pin; färgen = huvudfärgen i klubbloggan */
+const TEAMS=[['Kvibergs HK','kviberg','#c8102e'],['Alingsås HK','alingsas','#0471bb'],['Amo HK','amo','#045596'],['HF Karlskrona','karlskrona','#eba805'],['HK Malmö','malmo','#ba1c23'],['Hammarby IF','hammarby','#00843d'],['IF Hallby','hallby','#1a4d93'],['IFK Kristianstad','kristianstad','#256ab4'],['IFK Skövde','skovde','#03458f'],['IK Sävehof','savehof','#037a47'],['Lugi HF','lugi','#ab0734'],['OV Helsingborg','ovh','#037f55'],['Skånela IF','skanela','#c10129'],['Ystads IF','ystad','#f9ed04'],['Önnereds HK','onnered','#008357']].map(([n,f,c])=>({id:f,name:n,logo:'logos/'+f+'.png',c}));
+let TEAM=TEAMS.find(t=>t.id===ls.get('kv-team'))||TEAMS[0];
+function applyTeam(t){TEAM=t||TEAMS[0];const r=document.documentElement.style,c=TEAM.c,n=parseInt(c.slice(1),16),L=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),Y=.2126*L[0]+.7152*L[1]+.0722*L[2];
+  r.setProperty('--red',c);r.setProperty('--on',Y>.4?'#141414':'#fff');
+  if(TEAM.id==='kviberg')r.removeProperty('--redt');else r.setProperty('--redt',`light-dark(color-mix(in srgb,${c} ${Y>.4?45:80}%,#000),color-mix(in srgb,${c} 65%,#fff))`);
+  const fi=document.querySelector('link[rel=icon]');if(fi)fi.href=TEAM.logo;document.title=TEAM.name+' e-Playbook'}
+applyTeam(TEAM);
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
 function gate(msg){
-  let team=null;
+  let team=ls.get('kv-team')?TEAM:null;
   root.innerHTML=`<div class="login"><div class="lphoto" role="img" aria-label="Handbollsspelare i hoppskott"><span class="credit">Foto: Miguel Puig / Unsplash</span></div>
   <div class="lmain"><div class="lbox">
     <h1>e-Playbook</h1><p class="lsub" id="lsub"></p>
@@ -799,7 +823,7 @@ function gate(msg){
   const paint=()=>{btn.innerHTML=team?`${crest(team)}<span>${esc(team.name)}</span><b aria-hidden="true">▾</b>`:`<span class="tph">Välj ditt lag</span><b aria-hidden="true">▾</b>`;$('#lsub').textContent='Er plan för anfall och försvar, animerat rörelse för rörelse.';
     lst.querySelectorAll('li').forEach((li,i)=>{li.setAttribute('aria-selected',TEAMS[i]===team);li.classList.toggle('act',i===act)});lst.setAttribute('aria-activedescendant','opt-'+TEAMS[act].id)};
   const open=o=>{lst.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){act=team?TEAMS.indexOf(team):0;paint();lst.focus();lst.querySelector('.act')?.scrollIntoView({block:'nearest'})}};
-  const pick=i=>{team=TEAMS[i];$('#err').textContent='';open(false);paint();btn.focus()};
+  const pick=i=>{team=TEAMS[i];applyTeam(team);$('#err').textContent='';open(false);paint();btn.focus()};
   btn.onclick=()=>open(lst.hidden);
   btn.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open(true)}};
   lst.onclick=e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i)};
@@ -810,9 +834,9 @@ function gate(msg){
   btn.focus();
   $('#pinf').onsubmit=async e=>{e.preventDefault();
     if(!team){$('#err').textContent='Välj ditt lag först.';btn.focus();return}
-    if(!team.pb){$('#err').textContent=`${team.name} har ingen playbook här än.`;return}
     const v=$('#pin').value.trim();if(!v)return;$('#err').textContent='Kontrollerar…';
-    try{const d=await rpc('get_playbook',{pin:v});load(d);PIN=v;ss.set('kv-pin',v);route()}
+    try{const d=await rpc('get_playbook',{pin:v});if(d.role==='admin'){$('#err').textContent='Logga in med lagets Playbook-pin. Admin loggar du in som via knappen Admin uppe till höger.';$('#pin').value='';$('#pin').focus();return}
+      load(d);PIN=v;ss.set('kv-pin',v);ls.set('kv-team',team.id);route()}
     catch(er){$('#err').textContent=er.code==='bad_pin'?'Fel Playbook-pin, försök igen.':'Kunde inte nå servern – kontrollera nätet.';$('#pin').value='';$('#pin').focus()}};
 }
 function route(){
@@ -1408,7 +1432,7 @@ function onSideChange(e){
 
 /* AI */
 function setAi(m,err){const e=$('#aist');if(e){e.textContent=m;e.className='aist'+(err?' err':'')}}
-function aiErr(code,detail){return({not_admin:'Bara admin kan använda AI-tolkningen – lås och logga in med admin-koden.',no_key:'API-nyckeln saknas i Supabase (ANTHROPIC_API_KEY under Edge Functions → Secrets).',bad_key:'API-nyckeln i Supabase fungerar inte – kontrollera den.',busy:'Playbook AI är upptagen just nu – försök igen om en stund.',refusal:'Playbook AI ville inte svara på den beskrivningen – formulera om.',too_large:'Beskrivningen är för lång.',bad_output:'AI:ns svar gick inte att läsa – försök igen.'})[code]||('Något gick fel'+(detail?' ('+detail+')':'')+'. Försök igen.')}
+function aiErr(code,detail){return({not_admin:'Bara admin kan använda AI-tolkningen – logga in via knappen Admin uppe till höger.',no_key:'API-nyckeln saknas i Supabase (ANTHROPIC_API_KEY under Edge Functions → Secrets).',bad_key:'API-nyckeln i Supabase fungerar inte – kontrollera den.',busy:'Playbook AI är upptagen just nu – försök igen om en stund.',refusal:'Playbook AI ville inte svara på den beskrivningen – formulera om.',too_large:'Beskrivningen är för lång.',bad_output:'AI:ns svar gick inte att läsa – försök igen.'})[code]||('Något gick fel'+(detail?' ('+detail+')':'')+'. Försök igen.')}
 async function interpret(){
   const q=$('#aiq').value.trim();if(!q){setAi('Skriv först vad som ska hända.',true);return}if(ED.aiBusy)return;
   if(ED.prop)discardProp();
