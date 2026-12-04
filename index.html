@@ -346,6 +346,10 @@ details.set summary{cursor:pointer;font-weight:700}
 .mob .vis{gap:4px}
 .mob .vis button{padding:4px 8px;font-size:12px;min-height:30px}
 .mob .fsbody{max-width:100%}
+.mob .vis{align-items:center}
+.mob .vis .zoomc,.mob .vis .fsb{position:static;backdrop-filter:none}
+.mob .vis .zoomc{order:9;margin-left:auto}
+.mob .vis .fsb{order:10;width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -684,6 +688,7 @@ function cardFrame(sim,tm){
 }
 let CP=null;
 function cardPlay(a){
+  if(MOB)return;
   if(CP&&CP.a===a)return;
   cardStop();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -700,6 +705,31 @@ function cardPlay(a){
     CP.raf=requestAnimationFrame(fr);
   };
   CP.raf=requestAnimationFrame(fr);
+}
+/* mobil: alla synliga kort animerar i loop */
+let MA=null;
+function mobAnimStop(){if(!MA)return;cancelAnimationFrame(MA.raf);MA.io.disconnect();MA.on.forEach(c=>{c.a.classList.remove('playing');c.g.innerHTML=''});MA=null}
+function mobAnimAll(){
+  mobAnimStop();
+  if(!MOB||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cards=[...root.querySelectorAll('.card[data-tid]')];if(!cards.length)return;
+  const HOLD=1.2,on=new Map();
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const a=e.target;
+    if(e.isIntersecting){if(on.has(a))return;const t=DATA.tactics.find(x=>x.id===a.dataset.tid),g=a.querySelector('.an');if(!t||!g)return;
+      const sim=prep(t);on.set(a,{a,g,sim,steps:stepList(t,sim.T),bars:[...a.querySelectorAll('.cprog b')],t0:null});a.classList.add('playing')}
+    else{const c=on.get(a);if(c){c.a.classList.remove('playing');c.g.innerHTML='';c.bars.forEach(b=>b.style.width='');on.delete(a)}}
+  }),{rootMargin:'80px 0px'});
+  cards.forEach(a=>io.observe(a));
+  MA={io,on,raf:0};
+  const fr=ts=>{
+    if(!MA||MA.on!==on)return;
+    if(!cards[0].isConnected){mobAnimStop();return}
+    on.forEach(c=>{if(c.t0==null)c.t0=ts;const tm=Math.min(c.sim.T,((ts-c.t0)/1000)%(c.sim.T+HOLD));
+      c.g.innerHTML=cardFrame(c.sim,tm);
+      c.steps.forEach((s,i)=>{if(c.bars[i])c.bars[i].style.width=(clamp((tm-s.t0)/Math.max(.001,s.t1-s.t0),0,1)*100).toFixed(1)+'%'})});
+    MA.raf=requestAnimationFrame(fr);
+  };
+  MA.raf=requestAnimationFrame(fr);
 }
 function cardStop(a){
   if(!CP||(a&&CP.a!==a))return;
@@ -878,7 +908,7 @@ applyTeam(TEAM);
 /* mobil eller dator avgörs automatiskt: smal skärm, eller pekskärm utan mus på en liten enhet */
 const isMob=()=>matchMedia('(max-width:760px)').matches||(matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
 let MOB=isMob();document.documentElement.classList.toggle('mob',MOB);
-addEventListener('resize',()=>{const m=isMob();if(m===MOB)return;MOB=m;document.documentElement.classList.toggle('mob',m);if(typeof VW!=='undefined'&&VW&&!VW.preview)openView(VW.t0,false,VW.side,VW.tm)});
+addEventListener('resize',()=>{const m=isMob();if(m===MOB)return;MOB=m;document.documentElement.classList.toggle('mob',m);if(MOB&&root.querySelector('.card[data-tid]'))mobAnimAll();else mobAnimStop();if(typeof VW!=='undefined'&&VW&&!VW.preview)openView(VW.t0,false,VW.side,VW.tm)});
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
 function gate(msg){
@@ -942,10 +972,11 @@ function home(){
   </div></main>`;
   bindHeader();
   root.querySelectorAll('.card[data-tid]').forEach(a=>{
-    a.onpointerenter=e=>{if(e.pointerType!=='touch')cardPlay(a)};
+    a.onpointerenter=e=>{if(e.pointerType==='mouse'&&!MOB)cardPlay(a)};
     a.onpointerleave=()=>{if(document.activeElement!==a)cardStop(a)};
-    a.onfocus=()=>cardPlay(a);a.onblur=()=>{if(!a.matches(':hover'))cardStop(a)};
+    a.onfocus=()=>{if(!MOB&&a.matches(':focus-visible'))cardPlay(a)};a.onblur=()=>{if(!a.matches(':hover'))cardStop(a)};
   });
+  mobAnimAll();
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.tab;HS.tag=null;home()});
   root.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{HS.tag=HS.tag===b.dataset.tag?null:b.dataset.tag;home()});
   const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const p=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
@@ -1009,6 +1040,7 @@ function bindZoom(svg,dragPan){
 const spLab=v=>String(v).replace('.',',')+'×';
 /* mobil: plan + knappar först, sedan Start/Jag är, beskrivning och rörelser */
 function mobLayout(){const st=$('.stage'),cw=st&&st.querySelector('.courtwrap');if(!cw)return;
+  const vis=cw.querySelector('.vis'),zc=cw.querySelector('.zoomc'),fb=cw.querySelector('#fsb');if(vis){if(zc)vis.append(zc);if(fb)vis.append(fb)}
   const vc=$('.vctl'),vp=$('.vpick'),p=$('.tvhead p');if(vc)cw.after(vc);if(vp)(vc||cw).after(vp);if(p)(vp||vc||cw).after(p)}
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null;FS=false;fsDrop()}
 /* fullskärm: planen + draglinjen + knapparna flyttas in i en modal ovanpå sidan */
@@ -1048,7 +1080,7 @@ function openView(t0,preview,side,keepTm){
     <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${zoomCtl()}<button class="fsb" id="fsb" type="button" aria-label="Visa planen i helskärm" title="Helskärm">${FSICON}</button>${visTog(true)}</div>
   </div>
   <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
-  $('#vtl').innerHTML=vtlHTML();bindVtl();bindZoom($('#cv'),true);if(MOB)mobLayout();$('#fsb').onclick=()=>FS&&$('#fsov')?exitFs():enterFs();if(FS)enterFs();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
+  $('#vtl').innerHTML=vtlHTML();bindVtl();bindZoom($('#cv'),true);if(MOB){mobLayout();if(keepTm===undefined&&!preview&&!FS)scrollTo(0,0)}$('#fsb').onclick=()=>FS&&$('#fsov')?exitFs():enterFs();if(FS)enterFs();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
   const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t0),false);
@@ -1068,13 +1100,13 @@ function openView(t0,preview,side,keepTm){
   renderSide();drawView();
 }
 function gotoStep(k){if(!VW)return;const s=VW.steps[k];VW.tm=s.t0;VW.until=s.t1;play()}
-function play(){VW.playing=true;VW.last=null;if(VW.raf)cancelAnimationFrame(VW.raf);VW.raf=requestAnimationFrame(tick);updCtrl()}
+function play(){VW.playing=true;VW.last=null;VW.hold=null;if(VW.raf)cancelAnimationFrame(VW.raf);VW.raf=requestAnimationFrame(tick);updCtrl()}
 function tick(ts){
   if(!VW||!VW.playing)return;
   const dt=VW.last==null?0:Math.min(.1,(ts-VW.last)/1000);VW.last=ts;
   VW.tm+=dt*VW.speed;
   if(VW.until!=null&&VW.tm>=VW.until){VW.tm=VW.until;VW.playing=false}
-  if(VW.tm>=VW.sim.T){VW.tm=VW.sim.T;VW.playing=false}
+  if(VW.tm>=VW.sim.T){VW.tm=VW.sim.T;if(VW.hold==null)VW.hold=ts;else if(ts-VW.hold>900){VW.tm=0;VW.hold=null;VW.lastK=-1}}else VW.hold=null;
   drawView();
   if(VW.playing)VW.raf=requestAnimationFrame(tick);
 }
