@@ -396,7 +396,7 @@ function prep(t){
     if(!home[c.p]){sim.warn[c.id]=c.p+' är inte med i uppställningen';continue}
     if(MOVES.includes(c.t)){if(c.t==='mark'?!home[c.on]:!isCell(c.to)){sim.warn[c.id]='Saknar mål';continue}mv[c.p].push(c)}
   }
-  for(const id in mv){mv[id].sort((a,b)=>a.s-b.s);const L=mv[id];for(let i=1;i<L.length;i++)if(L[i].s<L[i-1].s+L[i-1].d-1e-3)sim.warn[L[i].id]='Krockar med '+id+'s förra rörelse'}
+  for(const id in mv){mv[id].sort((a,b)=>a.s-b.s);const L=mv[id];for(let i=1;i<L.length;i++)if(L[i].s<L[i-1].s+L[i-1].d-1e-3)sim.warn[L[i].id]='Krockar med '+id+'s förra klipp'}
   let h=sim.h0;
   for(const e of t.clips.filter(c=>BALLS.includes(c.t)).sort((a,b)=>a.s-b.s)){
     if(!h){sim.warn[e.id]='Ingen har bollen här';continue}
@@ -534,14 +534,10 @@ function sceneSVG(sim,tm,o={}){
 }
 /* planen i listans kort: samma plan som i visningen men utan rutnät, zoner och etiketter */
 const MINICOURT=`<rect x="-.3" y="-1.1" width="20.6" height="16.4" fill="#3383b4"/><rect width="20" height="15" fill="url(#floor)"/><path d="M2.5 0A6 6 0 0 0 8.5 6H11.5A6 6 0 0 0 17.5 0Z" fill="#da9a48" stroke="#fff" stroke-width=".1"/><path d="M0 2.958A9 9 0 0 0 8.5 9H11.5A9 9 0 0 0 20 2.958" fill="none" stroke="#fff" stroke-width=".1" stroke-dasharray=".45 .35"/><path d="M9.5 7H10.5M9.92 4H10.08" stroke="#fff" stroke-width=".1"/><path d="M0 15V0H20V15" fill="none" stroke="#fff" stroke-width=".12"/><rect x="8.5" y="-.95" width="3" height=".95" fill="#3a3a3a" fill-opacity=".25"/><rect x="8.5" y="-.95" width="3" height=".95" fill="url(#net)"/><path d="M8.5 0V-.95H11.5V0" fill="none" stroke="#c8102e" stroke-width=".14" stroke-dasharray=".2 .2"/>`;
-/* stillbild: startuppställningen och bollens väg. .an fylls med animationen när man hovrar. */
+/* stillbild: startuppställningen med bollen hos bollhållaren (animationens första bildruta, inga linjer).
+   .an fylls med animationen när man hovrar. */
 function miniSVG(t){
-  const sim=prep(t);let pts=[],s='';
-  for(let i=0;i<=60;i++){const b=ball(sim,sim.T*i/60);if(b&&b.xy)pts.push(b.xy)}
-  if(pts.length>1)s+=`<polyline points="${pts.map(f).join(' ')}" fill="none" stroke="#111" stroke-opacity=".8" stroke-width=".13" stroke-linejoin="round" stroke-linecap="round"/>`;
-  for(const id in sim.home)s+=pieceSVG(t,id,pos(sim,id,0));
-  if(pts.length){const[x,y]=pts[pts.length-1];s+=`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".32" fill="#ffd21f" stroke="#3a2a00" stroke-width=".07"/>`}
-  return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true">${MINICOURT}<g class="st">${s}</g><g class="an"></g></svg>`;
+  return `<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true">${MINICOURT}<g class="st">${cardFrame(prep(t),0)}</g><g class="an"></g></svg>`;
 }
 /* en bildruta av animationen i kortet: bara spelare och boll (inga banor), oberoende av visningens filter */
 function cardFrame(sim,tm){
@@ -626,7 +622,7 @@ function fromText(src,base){
   String(src||'').replace(/\r/g,'').split('\n').forEach((raw,i)=>{
     const line=raw.trim();if(!line||line.startsWith('//'))return;
     const E=m=>errs.push(`Rad ${i+1}: ${m}`);
-    if(line.startsWith('#')){const m=new RegExp('^#+\\s*@?'+NRE+'\\s*(?:s\\b|sek\\b)?\\s*[:–-]?\\s*(.*)$').exec(line);if(!m)return E('stegmarkören behöver en tid, t.ex. "## 1.5 Kommentar"');t.markers.push({t:r2(NUM(m[1])),note:m[2].trim()});return}
+    if(line.startsWith('#')){const m=new RegExp('^#+\\s*@?'+NRE+'\\s*(?:s\\b|sek\\b)?\\s*[:–-]?\\s*(.*)$').exec(line);if(!m)return E('rörelsemarkören behöver en tid, t.ex. "## 1.5 Kommentar"');t.markers.push({t:r2(NUM(m[1])),note:m[2].trim()});return}
     const sp=line.search(/\s/),kw=(sp<0?line:line.slice(0,sp)).toLowerCase().replace(/:$/,''),rest=sp<0?'':line.slice(sp+1).trim();
     switch(kw){
       case'namn':t.name=rest;return;
@@ -783,7 +779,7 @@ function newForm(){
   const sysOpts=Object.keys(SYS).map(s=>`<option>${s}</option>`).join('');
   $('#newf').innerHTML=`<div class="panel" style="max-width:640px"><h3>Ny kombination</h3><label class="f" for="nn">Namn</label><input type="text" id="nn" placeholder="T.ex. Kryss CB–RB"><label class="f" for="ncs">Call-sign (internt smeknamn, valfritt)</label><input type="text" id="ncs" placeholder="T.ex. Röd" maxlength="40">
   <div class="row2"><div><label class="f" for="nt">Typ</label><select id="nt"><option value="off">Anfall</option><option value="def">Försvar</option></select></div><div><label class="f" for="nsys">Försvarssystem (startuppställning)</label><select id="nsys">${sysOpts}</select></div></div>
-  <p class="muted" style="font-size:14px;margin:10px 0 0">I editorn kan du beskriva rörelsen i text och låta Playbook AI bygga den.</p>
+  <p class="muted" style="font-size:14px;margin:10px 0 0">I editorn kan du beskriva kombinationen i text och låta Playbook AI bygga den.</p>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" id="nok">Skapa och öppna editorn</button><button class="btn" id="nno">Avbryt</button></div><div class="status" id="nst"></div></div>`;
   $('#nt').value=HS.tab;$('#nn').focus();
   $('#nno').onclick=()=>$('#newf').innerHTML='';
@@ -1020,8 +1016,8 @@ function renderEditor(){
   <p class="mob banner">Editorn är byggd för dator – på mobil fungerar den men blir trång.</p>
   <div class="edtop"><div class="names"><span class="muted">${ED.isNew?'Ny kombination':'Redigerar'} – klicka på namnen för att byta</span><input class="ename" id="edname" data-n="name" value="${esc(t.name)}" aria-label="Klassiskt namn" placeholder="Klassiskt namn"><input class="ecall" id="edcall" data-n="call" value="${esc(t.call||'')}" aria-label="Call-sign" placeholder="+ Call-sign (internt smeknamn)" maxlength="40"></div><div class="act"><button class="btn" id="cancel">Avbryt</button></div></div>
   <div class="status" id="svst"></div>
-  <div class="ed2 aitop"><div><div class="ai"><textarea id="aiq" placeholder="Beskriv rörelsen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”CB studsar höger, passar RB i fart, LP spärrar H2 och RB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LP spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
-  <div class="aist" id="aist">Playbook AI bygger eller ändrar rörelsen direkt – Ångra tar tillbaka det som var.</div></div>
+  <div class="ed2 aitop"><div><div class="ai"><textarea id="aiq" placeholder="Beskriv kombinationen med egna ord – t.ex. ”Jugge-start men åt vänster” eller ”CB studsar höger, passar RB i fart, LP spärrar H2 och RB skjuter i luckan”. Finns det redan rörelser kan du be om ändringar: ”låt LP spärra V3 istället”."></textarea><button class="btn pri" id="aig">Tolka</button></div>
+  <div class="aist" id="aist">Playbook AI bygger eller ändrar kombinationen direkt – Ångra tar tillbaka det som var.</div></div>
   <div class="act2"><button class="btn" id="aundo" title="Ångra senaste ändringen (⌘Z)"${ED.hist.length?'':' disabled'}>↶ Ångra</button>${ED.isNew?'':`<button class="btn danger trash" id="deltac" title="Radera kombination" aria-label="Radera kombination"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>`}<button class="btn" id="prev">Förhandsgranska</button><button class="btn pri" id="save">Spara</button></div></div>
   <div class="ed2 edmain">
    <section><div class="tools" id="tools"></div>
@@ -1051,12 +1047,12 @@ function hint(){
   if(ED.prop)return'Förslaget spelas upp på planen. Gröna klipp är nya, överstrukna försvinner.';
   if(ED.tab==='setup')return ED.setupBall?'Klicka på den spelare som ska ha bollen från start.':(ED.selP?`Klicka på rutan där ${ED.selP} ska stå från start.`:'Dra en spelare till en ny ruta – eller klicka på spelaren och sedan på rutan.');
   const at=fmt(ED.time)+' s';
-  if(!ED.armed)return ED.popFor?`Välj rörelse för ${ED.popFor} i menyn.`:ED.selP?`${ED.selP} vald – dubbelklicka för att välja rörelse, klicka på en ruta så springer ${ED.selP} dit, eller dra för att flytta.`:'Dubbelklicka på en spelare – på planen eller på spelarens rad i tidslinjen – för att välja rörelse. Dra en spelare för att ändra utgångsläget.';
+  if(!ED.armed)return ED.popFor?`Välj vad ${ED.popFor} ska göra i menyn.`:ED.selP?`${ED.selP} vald – dubbelklicka för att välja vad ${ED.selP} ska göra, klicka på en ruta så springer ${ED.selP} dit, eller dra för att flytta.`:'Dubbelklicka på en spelare – på planen eller på spelarens rad i tidslinjen – för att välja vad spelaren ska göra. Dra en spelare för att ändra utgångsläget.';
   if(ED.tool==='pass')return`Klicka på medspelaren som bollhållaren ska passa till (vid ${at}).`;
   if(ED.tool==='shot')return`Klicka på planen så skjuter bollhållaren vid ${at}.`;
   if(ED.tool==='mark')return ED.selP?`Klicka på motspelaren som ${ED.selP} ska markera (från ${at}).`:'Klicka på spelaren som ska markera.';
   const tl=TOOLS.find(x=>x[0]===ED.tool)[1].toLowerCase();
-  return ED.selP?`Klicka på rutan dit ${ED.selP} ska (${tl}) – startar vid ${at}. Dra i vit ring/romb för att ändra mål och båge.`:'Klicka på en spelare – på planen eller i tidslinjen – och välj rörelse. Klippet startar vid tidslinjens röda markör.';
+  return ED.selP?`Klicka på rutan dit ${ED.selP} ska (${tl}) – startar vid ${at}. Dra i vit ring/romb för att ändra mål och båge.`:'Klicka på en spelare – på planen eller i tidslinjen – och välj vad spelaren ska göra. Klippet startar vid tidslinjens röda markör.';
 }
 function drawCourt(){
   const t=curT(),sim=ED.sim,setup=ED.tab==='setup'&&!ED.prop,tm=setup?0:ED.time;
@@ -1137,7 +1133,7 @@ function courtClick(p){
   const h=holderAt(sim,tm+.001);
   if(!ED.armed){
     if(hit){ED.selP=hit;ED.selC=null;ED.popFor=null;ED.msg='';return refresh()}
-    if(!ED.selP||!cell){ED.popFor=null;return emsg('Dubbelklicka på en spelare för att välja rörelse.')}
+    if(!ED.selP||!cell){ED.popFor=null;return emsg('Dubbelklicka på en spelare för att välja vad den ska göra.')}
     return addClip({p:ED.selP,t:'run',to:cell,s:r2(tm),d:1});
   }
   const tool=ED.tool;
@@ -1188,19 +1184,19 @@ function drawTL(){
   for(let v=0;v<=T+2+1e-6;v+=.5){const mj=Math.abs(v-Math.round(v))<1e-6;ru+=`<i class="tk${mj?' mj':''}" style="left:${X(v)}px">${mj?`<span>${v}</span>`:''}</i>`}
   const ms=t.markers.map((m,i)=>({...m,i})).sort((a,b)=>a.t-b.t);
   let ml='';
-  ms.forEach((m,j)=>{ru+=`<div class="mk${ED.selM===m.i&&!ED.prop?' sel':''}" data-mk="${m.i}" style="left:${X(m.t)}px" title="Steg ${j+1}${m.note?': '+esc(m.note):''} – dra för att flytta, klicka för att skriva kommentar">${j+1}</div>`;ml+=`<i class="ml" style="left:${X(m.t)}px"></i>`});
+  ms.forEach((m,j)=>{ru+=`<div class="mk${ED.selM===m.i&&!ED.prop?' sel':''}" data-mk="${m.i}" style="left:${X(m.t)}px" title="Rörelse ${j+1}${m.note?': '+esc(m.note):''} – dra för att flytta, klicka för att skriva kommentar">${j+1}</div>`;ml+=`<i class="ml" style="left:${X(m.t)}px"></i>`});
   const lane=id=>{let h='';for(const c of t.clips.filter(c=>c.p===id))h+=clipHTML(c,sim,X,pxs,'');if(ED.prop)for(const c of ED.prop.gone.filter(c=>c.p===id))h+=clipHTML(c,sim,X,pxs,'gone');return `<div class="lane${ED.selP===id?' sel':''}" data-lane="${id}">${h}</div>`};
   const nm=id=>`<div data-pn="${id}" class="${ED.selP===id?'sel':''}"><span class="sw ${isOurs(t,id)?'o':'t'}"></span>${id}</div>`;
   const sc=$('#tlsc'),sl=sc?sc.scrollLeft:0;
   $('#tlw').innerHTML=`<div class="tlbar"><button class="pb" id="tplay" aria-label="Spela">${ED.playing?'❚❚':'▶'}</button><span class="tm" id="ttime" style="min-width:52px">${fmt(ED.time)} s</span><select id="tspeed" aria-label="Uppspelningsfart" style="width:auto;padding:4px 8px;font-size:14px">${SPEEDS.map(v=>`<option value="${v}" ${v===ED.speed?'selected':''}>${spLab(v)}</option>`).join('')}</select>
-   <button class="btn sm" id="addmk" ${ED.prop?'disabled':''}>+ Stegmarkör vid ${fmt(ED.time)} s</button>
+   <button class="btn sm" id="addmk" ${ED.prop?'disabled':''}>+ Rörelsemarkör vid ${fmt(ED.time)} s</button>
    <button class="btn sm" id="tundo" ${ED.prop||!ED.hist.length?'disabled':''} title="⌘Z">↶ Ångra</button><button class="btn sm" id="tredo" ${ED.prop||!ED.fut.length?'disabled':''} title="⇧⌘Z">↷ Gör om</button>
-   <span class="muted tlhelp" style="margin-left:auto" title="Dubbelklicka på en spelares rad = välj rörelse · dra klipp = flytta · kanten = längd · Alt = utan magnet · Delete = ta bort · mellanslag = spela">ⓘ Tips</span></div>
+   <span class="muted tlhelp" style="margin-left:auto" title="Dubbelklicka på en spelares rad = välj vad spelaren gör · dra klipp = flytta · kanten = längd · Alt = utan magnet · Delete = ta bort · mellanslag = spela">ⓘ Tips</span></div>
   <div class="tlgrid"><div class="tlnames"><div class="rul"><button id="zo" title="Zooma ut">−</button><button id="zi" title="Zooma in">+</button></div>${ours.map(nm).join('')}<div class="dv" id="dvt">${ED.hideTh?'▸':'▾'} Motst.</div>${ED.hideTh?'':th.map(nm).join('')}</div>
   <div class="tlsc" id="tlsc"><div class="tltracks" id="tracks" style="width:${W}px"><div class="ruler" id="ruler">${ru}</div>${ours.map(lane).join('')}<div class="dv"></div>${ED.hideTh?'':th.map(lane).join('')}${ml}<div class="ph" id="ph" style="left:${X(ED.time)}px"></div></div></div></div>`;
   $('#tlsc').scrollLeft=sl;
 }
-function updPh(){const p=$('#ph');if(p)p.style.left=(PAD+ED.time*ED.pxs)+'px';const tt=$('#ttime');if(tt)tt.textContent=fmt(ED.time)+' s';const b=$('#tplay');if(b)b.textContent=ED.playing?'❚❚':'▶';const a=$('#addmk');if(a)a.textContent='+ Stegmarkör vid '+fmt(ED.time)+' s'}
+function updPh(){const p=$('#ph');if(p)p.style.left=(PAD+ED.time*ED.pxs)+'px';const tt=$('#ttime');if(tt)tt.textContent=fmt(ED.time)+' s';const b=$('#tplay');if(b)b.textContent=ED.playing?'❚❚':'▶';const a=$('#addmk');if(a)a.textContent='+ Rörelsemarkör vid '+fmt(ED.time)+' s'}
 function setTime(v){ED.time=r2(clamp(v,0,ED.sim.T));drawCourt();updPh()}
 function edPlay(){
   if(ED.playing){ED.playing=false;cancelAnimationFrame(ED.raf);updPh();return}
@@ -1249,13 +1245,13 @@ function clipPanel(){
   }
   if(ED.selM!=null&&t.markers[ED.selM]){
     const m=t.markers[ED.selM],no=[...t.markers].sort((a,b)=>a.t-b.t).indexOf(m)+1;
-    return `<div class="panel"><h3>Steg ${no}</h3><label class="f">Börjar vid (s)</label><input type="number" data-f="mk-t" step="0.1" min="0" value="${m.t}">
+    return `<div class="panel"><h3>Rörelse ${no}</h3><label class="f">Börjar vid (s)</label><input type="number" data-f="mk-t" step="0.1" min="0" value="${m.t}">
     <label class="f">Kommentar till spelarna</label><textarea data-f="mk-note" placeholder="T.ex. Vänta tills V2 kliver ut">${esc(m.note||'')}</textarea>
-    <button class="btn sm danger" id="mkdel" style="margin-top:10px">Ta bort stegmarkören</button></div>`;
+    <button class="btn sm danger" id="mkdel" style="margin-top:10px">Ta bort rörelsemarkören</button></div>`;
   }
   const warns=Object.entries(sim.warn);
-  return `<div class="panel"><h3>Bygg rörelsen</h3><p class="help" style="margin:0">Skriv i rutan ovanför och tryck <b>Tolka</b>, eller bygg för hand: dubbelklicka på en spelare (på planen eller på spelarens rad i tidslinjen), välj rörelse och klicka sedan på en ruta eller spelare. Dra en spelare för att ändra utgångsläget. Klippet startar där den röda markören står i tidslinjen.</p>
-  <p class="help">Klicka på ett klipp för att ändra det. Stegmarkörerna (svarta flaggor) delar upp rörelsen i steg som spelarna ser – klicka på en för att skriva kommentaren, dubbelklicka på linjalen för att lägga till.</p>
+  return `<div class="panel"><h3>Bygg kombinationen</h3><p class="help" style="margin:0">Skriv i rutan ovanför och tryck <b>Tolka</b>, eller bygg för hand: dubbelklicka på en spelare (på planen eller på spelarens rad i tidslinjen), välj vad spelaren ska göra och klicka sedan på en ruta eller spelare. Dra en spelare för att ändra utgångsläget. Klippet startar där den röda markören står i tidslinjen.</p>
+  <p class="help">Klicka på ett klipp för att ändra det. Rörelsemarkörerna (svarta flaggor) delar upp kombinationen i rörelser som spelarna ser – klicka på en för att skriva kommentaren, dubbelklicka på linjalen för att lägga till.</p>
   ${warns.length?`<div class="warnbox">Att titta på:<ul>${warns.map(([id,w])=>{const c=t.clips.find(x=>x.id===id);return`<li>${esc(c?c.p+' '+VERB[c.t]+' @'+fmt(c.s)+': ':'')}${esc(w)}</li>`}).join('')}</ul></div>`:''}</div>`;
 }
 function textPanel(){
@@ -1264,7 +1260,7 @@ function textPanel(){
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm pri" id="srcok">Använd texten</button><button class="btn sm" id="srcreset">Återställ</button></div>
   <div id="srcerr"></div>
   <details style="margin-top:10px"><summary class="help" style="cursor:pointer">Hur skriver man?</summary><pre class="mono help" style="white-space:pre-wrap">start LW A1, LB C10, … boll CB
-## 0 Kommentar för steg 1
+## 0 Kommentar för rörelse 1
 CB studs M11 0-1.6
 LB spring H12 0-1.2 via G11
 LB fint E8 vänster 2-2.8
@@ -1276,7 +1272,7 @@ LW skott @4.2</pre></details></div>`;
 function metaPanel(){
   const t=ED.t,tags=t.type==='off'?OFFTAGS:DEFTAGS;
   return `<div class="panel"><label class="f" style="margin-top:0">Klassiskt namn (huvudnamn)</label><input type="text" data-f="name" value="${esc(t.name)}"><label class="f">Call-sign (internt smeknamn)</label><input type="text" data-f="call" maxlength="40" value="${esc(t.call||'')}">
-  <label class="f">Ritad med start</label><select data-f="start"><option value="V" ${t.start!=='H'?'selected':''}>Vänster</option><option value="H" ${t.start==='H'?'selected':''}>Höger</option></select><div class="muted" style="font-size:13px;margin-top:4px">Spelarna kan välja start vänster/höger – rörelsen speglas då.</div>
+  <label class="f">Ritad med start</label><select data-f="start"><option value="V" ${t.start!=='H'?'selected':''}>Vänster</option><option value="H" ${t.start==='H'?'selected':''}>Höger</option></select><div class="muted" style="font-size:13px;margin-top:4px">Spelarna kan välja start vänster/höger – kombinationen speglas då.</div>
   <label class="f">Taggar (kommaseparerade)</label><input type="text" data-f="tags" value="${esc((t.tags||[]).join(', '))}"><div class="muted" style="font-size:13px;margin-top:4px">Förslag: ${tags.join(', ')}</div>
   <label class="f">Beskrivning</label><textarea data-f="desc">${esc(t.desc||'')}</textarea>
   <label class="chk"><input type="checkbox" data-f="draft" ${t.draft?'checked':''}>Markera som utkast</label>
@@ -1416,7 +1412,7 @@ function bindEditor(){
     const tb=e.target.closest('[data-ptab]');if(tb){ED.tab=tb.dataset.ptab;ED.msg='';stopEd();refresh();return}
     const id=e.target.id;
     if(id==='cdel'&&ED.selC)return delClip(ED.selC);
-    if(id==='mkdel'&&ED.selM!=null){const i=ED.selM;return mut(()=>{ED.t.markers.splice(i,1);ED.selM=null},'Stegmarkören borttagen.')}
+    if(id==='mkdel'&&ED.selM!=null){const i=ED.selM;return mut(()=>{ED.t.markers.splice(i,1);ED.selM=null},'Rörelsemarkören borttagen.')}
     if(id==='srcreset'){ED.src=null;drawSide();return}
     if(id==='srcok'){const r=fromText($('#src').value,ED.t);if(r.errs.length){$('#srcerr').innerHTML=`<div class="warnbox">Inget ändrades:<ul>${r.errs.slice(0,10).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;return}
       return mut(()=>{ED.t=r.t;fixSel()},'Texten är inläst.')}
@@ -1428,7 +1424,7 @@ function bindEditor(){
     if(id==='tplay')return edPlay();
     if(id==='tundo')return undo();
     if(id==='tredo')return redo();
-    if(id==='addmk'){const tm=ED.time;return mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s – skriv en kommentar till höger.')}
+    if(id==='addmk'){const tm=ED.time;return mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny rörelsemarkör vid '+fmt(tm)+' s – skriv en kommentar till höger.')}
     if(id==='zi'||id==='zo'){ED.pxs=clamp(ED.pxs*(id==='zi'?1.3:1/1.3),40,320);drawTL();return}
     if(id==='dvt'){ED.hideTh=!ED.hideTh;drawTL();return}
     const pn=e.target.closest('[data-pn]');if(pn){if(dblEcho())return;const id=pn.dataset.pn;ED.selP=ED.selP===id?null:id;ED.popFor=null;ED.selC=null;ED.msg='';refresh()}
@@ -1448,7 +1444,7 @@ function bindEditor(){
       if(dbl(ln?'l:'+ln.dataset.lane:onR?'r':'-',e)&&!ED.prop&&(ln||onR)){
         e.preventDefault();ED.tdrag=null;
         if(ln)return openPop(ln.dataset.lane,true);
-        const tm=r2(Math.max(0,tx(e.clientX)));return mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny stegmarkör vid '+fmt(tm)+' s.');
+        const tm=r2(Math.max(0,tx(e.clientX)));return mut(()=>{ED.t.markers.push({t:tm,note:''});ED.selM=ED.t.markers.length-1;ED.selC=null;ED.tab='clip'},'Ny rörelsemarkör vid '+fmt(tm)+' s.');
       }
       d={kind:'scrub'};if(ED.playing){ED.playing=false;cancelAnimationFrame(ED.raf)}setTime(tx(e.clientX));if(ln&&ED.selP!==ln.dataset.lane&&!ED.prop){ED.selP=ln.dataset.lane;ED.selC=null}}
     d.moved=false;d.tx=tx;ED.tdrag=d;e.preventDefault();
