@@ -314,6 +314,38 @@ details.set summary{cursor:pointer;font-weight:700}
 .zoomc{position:absolute;top:12px;right:14px;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(10,30,48,.55);color:#fff;font:700 16px/1 Barlow,sans-serif;backdrop-filter:blur(4px)}
 .zoomc .zr{width:120px;accent-color:#fff;cursor:pointer;margin:0}
 #cv.zoomed{cursor:grab;touch-action:none}
+.fsb{position:absolute;top:10px;right:12px;z-index:5;width:38px;height:38px;border-radius:10px;border:0;display:grid;place-items:center;background:rgba(10,30,48,.55);color:#fff;cursor:pointer;backdrop-filter:blur(4px)}
+.fsb:hover{background:rgba(10,30,48,.8)}
+.courtwrap:has(.fsb) .zoomc{right:60px}
+.fsov{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.fsbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;max-width:min(100%,calc((100svh - 150px) * 1.27 + 16px));margin:0 auto;width:100%}
+.fsov .courtwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.fsov .courtwrap svg{flex:1;min-height:0;width:100%;height:100%}
+.fsov .vctl{margin:0!important;flex:none}
+/* mobil (klassen sätts automatiskt) */
+.mob .top .wrap{gap:8px;flex-wrap:nowrap;min-height:54px}
+.mob .brand{font-size:20px;gap:8px;min-width:0}
+.mob .brand img{height:32px}
+.mob .brand span{display:none}
+.mob .who #adm{display:none}
+.mob .who button{padding:6px 10px;min-height:34px;font-size:13px}
+.mob .tvhead{margin-bottom:10px}
+.mob .tvhead h1{font-size:30px}
+.mob .stage{display:flex;flex-direction:column;gap:12px}
+.mob .stage .vctl{margin:0!important}
+.mob .stage .vpick{gap:10px;margin-top:4px}
+.mob .stage>p{margin:4px 0 0}
+.mob #vtl{display:none}
+.mob .courtwrap{padding:4px;border-radius:12px}
+.mob .zoomc{top:8px;right:52px;padding:3px 8px}
+.mob .zoomc .zr{width:84px}
+.mob .fsb{top:6px;right:8px;width:36px;height:36px}
+.mob .ctrl{gap:6px}
+.mob .ctrl .sp{margin-left:0;width:100%;justify-content:space-between}
+.mob .ctrl .sp button{flex:1}
+.mob .vis{gap:4px}
+.mob .vis button{padding:4px 8px;font-size:12px;min-height:30px}
+.mob .fsbody{max-width:100%}
 </style>
 </head>
 <body>
@@ -843,6 +875,10 @@ function applyTeam(t){TEAM=t||TEAMS[0];const r=document.documentElement.style,c=
   if(TEAM.id==='kviberg')r.removeProperty('--redt');else r.setProperty('--redt',`light-dark(color-mix(in srgb,${c} ${Y>.4?45:80}%,#000),color-mix(in srgb,${c} 65%,#fff))`);
   const fi=document.querySelector('link[rel=icon]');if(fi)fi.href=TEAM.logo;document.title=TEAM.name+' e-Playbook'}
 applyTeam(TEAM);
+/* mobil eller dator avgörs automatiskt: smal skärm, eller pekskärm utan mus på en liten enhet */
+const isMob=()=>matchMedia('(max-width:760px)').matches||(matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
+let MOB=isMob();document.documentElement.classList.toggle('mob',MOB);
+addEventListener('resize',()=>{const m=isMob();if(m===MOB)return;MOB=m;document.documentElement.classList.toggle('mob',m);if(typeof VW!=='undefined'&&VW&&!VW.preview)openView(VW.t0,false,VW.side,VW.tm)});
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
 function gate(msg){
@@ -971,13 +1007,35 @@ function bindZoom(svg,dragPan){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>d=null);
 }
 const spLab=v=>String(v).replace('.',',')+'×';
-function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null}
+/* mobil: plan + knappar först, sedan Start/Jag är, beskrivning och rörelser */
+function mobLayout(){const st=$('.stage'),cw=st&&st.querySelector('.courtwrap');if(!cw)return;
+  const vc=$('.vctl'),vp=$('.vpick'),p=$('.tvhead p');if(vc)cw.after(vc);if(vp)(vc||cw).after(vp);if(p)(vp||vc||cw).after(p)}
+function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);VW=null;FS=false;fsDrop()}
+/* fullskärm: planen + draglinjen + knapparna flyttas in i en modal ovanpå sidan */
+let FS=false;
+const FSICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FSX='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+function fsDrop(){const o=document.getElementById('fsov');if(o)o.remove();document.body.style.overflow='';document.removeEventListener('keydown',fsKey)}
+function fsKey(e){if(e.key==='Escape'){e.preventDefault();exitFs()}}
+function enterFs(){
+  const cw=$('.stage .courtwrap'),vc=$('.vctl');if(!cw||!vc||document.getElementById('fsov'))return;FS=true;
+  const ph1=document.createElement('i'),ph2=document.createElement('i');ph1.id='fsph1';ph2.id='fsph2';ph1.hidden=ph2.hidden=true;
+  cw.before(ph1);vc.before(ph2);
+  const ov=document.createElement('div');ov.id='fsov';ov.className='fsov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Planen i helskärm');
+  const h=document.createElement('div');h.className='fsbody';h.append(cw,vc);ov.append(h);document.body.append(ov);
+  document.body.style.overflow='hidden';document.addEventListener('keydown',fsKey);fsBtn();const b=$('#fsb');if(b)b.focus()}
+function exitFs(){
+  FS=false;const ov=document.getElementById('fsov');if(!ov)return;
+  const cw=ov.querySelector('.courtwrap'),vc=ov.querySelector('.vctl'),p1=$('#fsph1'),p2=$('#fsph2');
+  if(p1&&cw)p1.replaceWith(cw);if(p2&&vc)p2.replaceWith(vc);fsDrop();fsBtn();if(VW)alignSide();const b=$('#fsb');if(b)b.focus()}
+function fsBtn(){const b=$('#fsb');if(!b)return;b.innerHTML=FS?FSX:FSICON;b.setAttribute('aria-label',FS?'Stäng helskärm':'Visa planen i helskärm');b.title=FS?'Stäng helskärm (Esc)':'Helskärm'}
 function openView(t0,preview,side,keepTm){
   stopEd();
   const base=t0.start==='H'?'H':'V';side=side||ls.get('kv-side-'+t0.id)||base;if(side!=='V'&&side!=='H')side=base;
   const tm0=side===base?t0:mirrorT(t0),t=VIS.home?tm0:noHome(tm0);
   const sim=prep(t),steps=stepList(t,sim.T);
   let role=ls.get('kv-me');if(role&&!ourIds(t).includes(role))role=null;
+  fsDrop();
   VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
@@ -987,10 +1045,10 @@ function openView(t0,preview,side,keepTm){
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
   </div></div></div>
   <div class="tv"><div class="stage">
-    <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${zoomCtl()}${visTog(true)}</div>
+    <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${zoomCtl()}<button class="fsb" id="fsb" type="button" aria-label="Visa planen i helskärm" title="Helskärm">${FSICON}</button>${visTog(true)}</div>
   </div>
   <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
-  $('#vtl').innerHTML=vtlHTML();bindVtl();bindZoom($('#cv'),true);alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
+  $('#vtl').innerHTML=vtlHTML();bindVtl();bindZoom($('#cv'),true);if(MOB)mobLayout();$('#fsb').onclick=()=>FS&&$('#fsov')?exitFs():enterFs();if(FS)enterFs();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
   const eb=$('#edit');if(eb)eb.onclick=()=>openEditor(clone(t0),false);
