@@ -81,7 +81,7 @@ FORMATREGLER (svaret kontrolleras automatiskt mot dessa – fel skickas tillbaka
 - Rörelsemarkörerna delar upp kombinationen i begripliga rörelser för spelarna (normalt 3–5). Varje klipp hör till den rörelse där det startar. Tränaren kallar delarna "rörelse 1", "rörelse 2" … (förr "steg").
 - Målvakten (GK) flyttas automatiskt av appen efter bollen – skriv inga spring/studs/fint/spärr/markera för GK.
 - Hemgång (anfallarnas löpning hem efter avslutet): skriv "<POS> hemgång" (utan tid) för varje anfallare som ska springa hem – appen startar löpningen när skottet går. Normalt båda kanterna + den nia som står längst ut och inte sköt (balansspelaren). Skriver du ingen hemgångsrad lägger appen in det normala valet; "hemgång ingen" = ingen springer hem. Vid ändringar: behåll befintliga hemgångsrader om tränaren inte ber om annat.
-- Skriv kommentarer och rolltexter på enkel svenska, riktade till spelarna. Nämn gärna rutor (t.ex. ”stöt mot F9”) och zoner (”zon 2”) – appen markerar dem på planen.
+- Skriv beskrivning, kommentarer och rolltexter på enkel svenska, riktade till spelarna. Skriv ALDRIG rutnamn (som F9, A4 eller B8) i dessa texter – beskriv platsen med zonerna och linjerna i stället, t.ex. ”får bollen i zon 2 vid niometerslinjen och springer in mot avslut i zon 3”, ”går in mot sexmeterslinjen i zon 3”, ”står kvar i hörnet i zon 1”. Säg vänster/höger sida när det behövs. Rutnamn används bara i start- och rörelseraderna. Appen markerar zonerna på planen.
 - Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig kombination ("som jugge men åt vänster") – utgå från den mallen.
 
 ${KNOWLEDGE}
