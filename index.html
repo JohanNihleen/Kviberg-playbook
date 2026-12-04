@@ -82,7 +82,8 @@ label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .cmeta{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted)}
 .pl{font:700 .5px "Barlow Condensed",sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .empty{padding:32px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
-.tvhead{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap;margin-bottom:16px}
+.tvhead{display:flex;justify-content:space-between;gap:16px 40px;align-items:start;flex-wrap:wrap;margin-bottom:20px}
+.tvhead>div:first-child{flex:1 1 380px;min-width:0}
 .tvhead p{margin:8px 0 0;max-width:68ch}
 .back{display:inline-block;margin-bottom:10px;color:var(--muted);text-decoration:none;font-weight:600}
 .tv{display:grid;gap:24px}
@@ -101,7 +102,8 @@ label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .prog div b{display:block;height:100%;width:0;background:var(--red)}
 .note{margin-top:12px;padding:12px 14px;background:var(--panel);border-left:4px solid var(--red);border-radius:6px;min-height:50px}
 .roles h3{margin-bottom:10px}
-.vpick{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0 0 20px}
+.vpick{flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.vpick #edit{align-self:flex-end}
 .task{margin-top:14px;padding:14px 16px;border-radius:12px;background:#111;color:#fff}
 .task b{display:block;font:700 18px "Barlow Condensed",sans-serif;color:#ff8a98;margin-bottom:2px}
 .tl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -884,8 +886,7 @@ function openView(t0,preview,side,keepTm){
   VW={t,t0,side,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div>${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}</div>
-  <div class="vpick"><div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div></div>
+  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div><div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div></div></div>
   <div class="tv"><div class="stage">
     <div class="courtwrap">${visTog(true)}<svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg></div>
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
