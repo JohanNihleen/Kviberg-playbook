@@ -70,7 +70,44 @@ function pushOut(p: P): P {
 function guard(tg: P): P { const dx = 10 - tg[0], dy = -tg[1], L = Math.hypot(dx, dy) || 1; return pushOut([tg[0] + (dx / L) * 1.1, tg[1] + (dy / L) * 1.1]); }
 
 /** quality: extra krav för nya kombinationer (försvaret ska reagera på passningarna). */
+/** Alternativa avslut: raden `avslut "Namn" [när "läsning"]` startar ett avslut. Allt före första avslutet är stammen
+ *  (gemensam). Varje avslut kontrolleras som en hel kombination: stammen + avslutets rader (radnumren behålls). */
 export function check(src: string, opts: { quality?: boolean } = {}): string[] {
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  const heads = lines.map((l, i) => (/^avslut\b/i.test(l.trim()) ? i : -1)).filter((i) => i >= 0);
+  if (!heads.length) return checkOne(src, opts);
+  const errs: string[] = [];
+  if (heads.length === 1) errs.push(`Rad ${heads[0] + 1}: bara ett avslut – skriv minst två avslut, eller ta bort raden "avslut"`);
+  if (heads.length > 4) errs.push(`Högst 4 avslut (du skrev ${heads.length})`);
+  const timeOf = (l: string) => {
+    const t = l.trim();
+    let m = /^#+\s*@?(\d+(?:[.,]\d+)?)/.exec(t); if (m) return NUM(m[1]);
+    if (!/^(LW|LB|CB|RB|RW|LP|GK|[VH][123])\s/i.test(t)) return null;
+    m = /\s@?(\d+(?:[.,]\d+)?)\s*-\s*\d/.exec(t) || /\s@(\d+(?:[.,]\d+)?)/.exec(t); return m ? NUM(m[1]) : null;
+  };
+  const names: string[] = [];
+  const firsts: number[] = [];
+  heads.forEach((h, k) => {
+    const end = k + 1 < heads.length ? heads[k + 1] : lines.length;
+    const body = lines.slice(h + 1, end).filter((l) => !/hemgång/i.test(l));
+    const mk = body.filter((l) => l.trim().startsWith("#")).map(timeOf).filter((v): v is number => v != null);
+    const ts = mk.length ? mk : body.map(timeOf).filter((v): v is number => v != null);
+    if (ts.length) firsts.push(Math.min(...ts));
+    names.push((/^avslut\s+"?([^"]*)"?/i.exec(lines[h].trim()) || [])[1] || `Avslut ${k + 1}`);
+  });
+  const at = firsts.length ? Math.min(...firsts) : Infinity;
+  lines.slice(0, heads[0]).forEach((l, i) => { const v = timeOf(l); if (v != null && !/^start\b/i.test(l.trim()) && v >= at - 1e-3) errs.push(`Rad ${i + 1}: stammen (före första avslutet) har en händelse vid ${r1(v)} s, efter förgreningen vid ${r1(at)} s – flytta raden in i avsluten`); });
+  heads.forEach((h, k) => {
+    const end = k + 1 < heads.length ? heads[k + 1] : lines.length;
+    lines.slice(h + 1, end).forEach((l, j) => { const v = timeOf(l); if (v != null && v < at - 1e-3) errs.push(`Rad ${h + j + 2}: i avslut "${names[k]}" börjar något vid ${r1(v)} s, före förgreningen vid ${r1(at)} s`); });
+    if (!/^typ\s+f/im.test(src) && !lines.slice(h + 1, end).some((l) => /\b(skott|skjut|skjuter)\b/i.test(l))) errs.push(`Avslut "${names[k]}" slutar utan skott – varje avslut ska avslutas med ett skott`);
+    const sub = lines.map((l, i) => (i < heads[0] || (i > h && i < end) ? l : ""));
+    for (const e of checkOne(sub.join("\n"), opts)) errs.push(`Avslut "${names[k]}": ${e}`);
+  });
+  return [...new Set(errs)];
+}
+
+function checkOne(src: string, opts: { quality?: boolean } = {}): string[] {
   const errs: string[] = [];
   const start: Record<string, string> = {};
   let ball0: string | null = null, hadStart = false;

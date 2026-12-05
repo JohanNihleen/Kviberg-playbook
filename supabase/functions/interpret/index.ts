@@ -69,6 +69,7 @@ start <POS> <RUTA>, <POS> <RUTA>, … boll <POS>       (alla 13 spelare; vid utv
 <POS> pass <POS> @<t> [flyg <sek>]                     (bollhållaren passar vid tiden t; flygtid normalt 0.4)
 <POS> skott @<t>
 <POS> hemgång                                        (anfallare som springer hem när skottet går; ingen tid)
+avslut "<namn>" [när "<läsning>"]                  (startar ett alternativt avslut – se ALTERNATIVA AVSLUT)
 
 FORMATREGLER (svaret kontrolleras automatiskt mot dessa – fel skickas tillbaka till dig)
 - Tiderna är fria: flera spelare rör sig samtidigt och kan starta förskjutet.
@@ -82,6 +83,7 @@ FORMATREGLER (svaret kontrolleras automatiskt mot dessa – fel skickas tillbaka
 - Målvakten (GK) flyttas automatiskt av appen efter bollen – skriv inga spring/studs/fint/spärr/markera för GK.
 - Hemgång (anfallarnas löpning hem efter avslutet): skriv "<POS> hemgång" (utan tid) för varje anfallare som ska springa hem – appen startar löpningen när skottet går. Normalt båda kanterna + den nia som står längst ut och inte sköt (balansspelaren). Skriver du ingen hemgångsrad lägger appen in det normala valet; "hemgång ingen" = ingen springer hem. Vid ändringar: behåll befintliga hemgångsrader om tränaren inte ber om annat.
 - Skriv beskrivning, kommentarer och rolltexter på enkel svenska, riktade till spelarna. Skriv ALDRIG rutnamn (som F9, A4 eller B8) i dessa texter – beskriv platsen med zonerna och linjerna i stället, t.ex. ”får bollen i zon 2 vid niometerslinjen och springer in mot avslut i zon 3”, ”går in mot sexmeterslinjen i zon 3”, ”står kvar i hörnet i zon 1”. Säg vänster/höger sida när det behövs. Rutnamn används bara i start- och rörelseraderna. Appen markerar zonerna på planen.
+- ALTERNATIVA AVSLUT: en kombination kan förgrena sig i 2–4 avslut (”läsningar”) från EN rörelse. Allt före förgreningen skrivs först som vanligt (stammen, gemensam för alla avslut). Sedan kommer ett block per avslut: raden avslut "<kort namn>" när "<läsning>" följd av avslutets rörelsemarkörer och rader. Varje avslut börjar med en rörelsemarkör på förgreningstiden (samma tid i alla avslut) och inget i ett avslut får börja före den tiden; inget i stammen får börja efter den. Varje avslut ska sluta med ett skott och är en komplett fortsättning av stammen (samma regler: bollkedja, tempo, försvarets reaktion). Namnet är kort och säger vad som händer (”LP inne”, ”Skott LB”, ”Kant höger”). Läsningen säger NÄR spelarna väljer avslutet, utifrån försvarets reaktion (”V3 kliver ut mot CB”, ”H2 backar”) – med zoner/linjer, aldrig rutnamn. Hemgångsrader skrivs i stammen (de gäller alla avslut). Gör avslut bara när tränaren ber om det (”alternativa avslut”, ”läsningar”, ”om försvaret …”, ”ge tre avslut”). Vid ändringar: behåll befintliga avslut och deras namn om tränaren inte ber om annat.
 - Använd klubbens ordlista nedan för vad deras ord betyder. Om användaren refererar till en befintlig kombination ("som jugge men åt vänster") – utgå från den mallen.
 
 ${KNOWLEDGE}
