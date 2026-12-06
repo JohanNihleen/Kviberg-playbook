@@ -1203,7 +1203,7 @@ function d3Apply(){
   if(!D3.on){if(D3.mod)D3.mod.detach();return}
   const msg=$('#v3msg');msg.hidden=false;msg.textContent='Laddar 3D…';
   if(D3.cam==='me'&&!(VW&&VW.role))D3.cam='coach';
-  D3.p=D3.p||import(new URL('3d/kv3d.js?v=1',location.href).href);
+  D3.p=D3.p||import(new URL('3d/kv3d.js?v=2',location.href).href);
   D3.p.then(m=>{D3.mod=m;if(!D3.on||!v.isConnected)return;
     return m.attach(v,{state:d3State,fn:{pos,ball,isOurs,sideOf,clipPts},onMode:k=>{D3.cam=k;d3Cams()}},f=>{if(msg.isConnected)msg.textContent='Laddar 3D… '+Math.round(f*100)+' %'})
       .then(()=>{msg.hidden=true;if(m.getMode()!==D3.cam&&D3.cam!=='free')m.setCam(D3.cam);d3Cams()})})

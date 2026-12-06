@@ -138,13 +138,13 @@ function makePlayer(id,kind){
   if(kind==='ours')A.idle=act('Idle_Loop');
   A.ready=act('Sword_Idle');A.walk=act('Walk_Loop');A.jog=act('Jog_Fwd_Loop');A.sprint=act('Sprint_Loop');A.air=act('Jump_Loop');
   const pc=clip('Punch_Cross').clone();pc.name='throw_upper';pc.tracks=pc.tracks.filter(t=>UPPER.test(t.name));A.throw=act(null,pc);
-  let hand=null,fing=null;m.traverse(o=>{if(o.isBone&&o.name==='hand_r')hand=o;if(o.isBone&&o.name==='middle_01_r')fing=o});
+  const B={};m.traverse(o=>{if(o.isBone)B[o.name]=o});const hand=B.hand_r,fing=B.middle_01_r;
   const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,24),new THREE.MeshBasicMaterial({map:S.blob,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.012;
   const lab=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(id,kind==='ours'?'#c8102e':kind==='gk'?'#e2b007':'#1d2d3b','#fff'),depthTest:false,transparent:true,sizeAttenuation:false}));
   lab.scale.set(.05,.025,1);lab.position.y=2.2;lab.renderOrder=10;
   root.add(lab);
   S.scene.add(root,sh);
-  return{id,kind,root,model:m,mx,A,hand,fing,sh,lab,labKind:kind};
+  return{id,kind,root,model:m,mx,A,B,hand,fing,sh,lab,labKind:kind};
 }
 
 /* spår per spelare: position, fart, sträcka och riktning var 1/30 s – räknas en gång per uppspelning */
@@ -174,7 +174,37 @@ const at=(arr,tm)=>{const k=clamp(tm/DT,0,arr.length-1),i=Math.floor(k),u=k-i;co
 const atA=(arr,tm)=>{const k=clamp(tm/DT,0,arr.length-1),i=Math.floor(k);return lerpA(arr[i],arr[Math.min(arr.length-1,i+1)],k-i)};
 
 const STRIDE={walk:1.35,jog:3.3,sprint:4.6};
-function poseP(pl,tk,tm){
+/* ---- handbollsposer i kod, ovanpå animationsklippen ----
+   aim(): vrid ett ben så att det pekar åt en given riktning (i världen). Oberoende av riggens axlar. */
+const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_q=new THREE.Quaternion(),_qw=new THREE.Quaternion(),_qp=new THREE.Quaternion(),_I=new THREE.Quaternion(),_q2=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0);
+function applyDelta(b,q,w){if(w<1){_q2.copy(q);q.copy(_I).slerp(_q2,w)}b.getWorldQuaternion(_qw).premultiply(q);b.parent.getWorldQuaternion(_qp).invert();b.quaternion.copy(_qp.multiply(_qw));b.updateWorldMatrix(false,true)}
+function aim(b,c,dir,w){if(!b||!c||w<=.001)return;b.getWorldPosition(_a);c.getWorldPosition(_b);_b.sub(_a).normalize();_q.setFromUnitVectors(_b,dir);applyDelta(b,_q,w)}
+function twist(b,ang,w){if(!b||w<=.001)return;_q.setFromAxisAngle(UP,ang);applyDelta(b,_q,w)}
+const vmix=(a,b,u)=>a.clone().lerp(b,u).normalize();
+/* riktningar uttryckta i spelarens ram: f = framåt, u = upp, r = höger (sida s=+1 höger arm, -1 vänster) */
+const L=(F,R,f,u,r)=>F.clone().multiplyScalar(f).addScaledVector(UP,u).addScaledVector(R,r).normalize();
+/* kast över axeln: uppsving bakåt/uppåt → släpp framför och ovanför huvudet → genomföring ned mot motsatt höft */
+function throwPose(pl,x,k,F,R){
+  const B=pl.B,w=sstep(-.62*k,-.38*k,x)*(1-sstep(.32*k,.7*k,x));if(w<=.001)return;
+  const key=(a,b,c)=>x<=-.16*k?a:x<=0?vmix(a,b,sstep(-.16*k,0,x)):vmix(b,c,sstep(0,.24*k,x));
+  const tw=x<=-.16*k?-.6:x<=0?-.6+.95*sstep(-.16*k,0,x):.35+.15*sstep(0,.24*k,x);
+  twist(B.spine_02,tw*.5,w);twist(B.spine_03,tw*.5,w);
+  aim(B.upperarm_r,B.lowerarm_r,key(L(F,R,-.45,.22,.9),L(F,R,.55,.75,.35),L(F,R,.85,-.25,-.2)),w);
+  aim(B.lowerarm_r,B.hand_r,key(L(F,R,-.5,.88,-.05),L(F,R,.8,.6,0),L(F,R,.55,-.6,-.45)),w);
+  /* vänsterarmen pekar mot målet i uppsvinget och dras in vid släppet */
+  aim(B.upperarm_l,B.lowerarm_l,key(L(F,R,.75,.2,-.45),L(F,R,.3,-.3,-.6),L(F,R,.1,-.8,-.4)),w*.8);
+  aim(B.lowerarm_l,B.hand_l,key(L(F,R,.9,.25,-.1),L(F,R,.6,.1,.3),L(F,R,.4,-.3,.4)),w*.8);
+}
+/* försvar: armarna uppe framför (hjälpa / blockera); målvakt: armarna ut och upp; spärr: armarna in mot kroppen */
+function armsPose(pl,kind,w,F,R){
+  const B=pl.B;if(w<=.001)return;
+  for(const s of[1,-1]){const ua=s>0?B.upperarm_r:B.upperarm_l,la=s>0?B.lowerarm_r:B.lowerarm_l,h=s>0?B.hand_r:B.hand_l;
+    if(kind==='def'){aim(ua,la,L(F,R,.55,.3,.55*s),w);aim(la,h,L(F,R,.5,.85,-.05*s),w)}
+    else if(kind==='gk'){aim(ua,la,L(F,R,.25,.3,.9*s),w);aim(la,h,L(F,R,.2,.9,.3*s),w)}
+    else if(kind==='scr'){aim(ua,la,L(F,R,.1,-.95,.3*s),w);aim(la,h,L(F,R,.55,-.45,.15*s),w)}}
+}
+function liftOf(tk,tm){let lift=0;for(const e of tk.shots){const u=(tm-(e.s-.32))/.75;if(u>0&&u<1)lift=Math.max(lift,Math.sin(Math.PI*u)*.55)}return lift}
+function poseP(pl,tk,tm,yaw,side){
   const A=pl.A,sp=at(tk.sp,tm),d=at(tk.D,tm);
   /* fart → vikter mellan stå / gå / jogga / sprinta */
   let w={idle:0,walk:0,jog:0,sprint:0};
@@ -183,18 +213,24 @@ function poseP(pl,tk,tm){
   const cyc=(a,len)=>{const D=a.getClip().duration;a.time=((d/len)%1+1)%1*D};
   cyc(A.walk,STRIDE.walk);cyc(A.jog,STRIDE.jog);cyc(A.sprint,STRIDE.sprint);
   if(A.idle)A.idle.time=tm%A.idle.getClip().duration;A.ready.time=tm%A.ready.getClip().duration;
-  /* skott: hopp med kastarm; pass: kastarm */
-  let air=0,lift=0,thr=0,tt=0;
-  for(const e of tk.shots){const u=(tm-(e.s-.32))/.75;if(u>-.1&&u<1.15){air=Math.max(air,sstep(-.1,.08,u)*(1-sstep(.9,1.15,u)));lift=Math.max(lift,u>0&&u<1?Math.sin(Math.PI*u)*.55:0)}}
-  for(const e of[...tk.throws]){const x=tm-e.s+.33;if(x>-.05&&x<1){const wt=sstep(-.05,.12,x)*(1-sstep(.62,1,x));if(wt>thr){thr=wt;tt=clamp(x,0,1)}}}
-  const loco=1-air;
-  if(A.idle){A.idle.setEffectiveWeight(w.idle*loco*(scr?0:1));A.ready.setEffectiveWeight(w.idle*loco*(scr?1:0))}
+  /* skott: hoppet (benen från Jump_Loop) */
+  let air=0;for(const e of tk.shots){const u=(tm-(e.s-.32))/.75;if(u>-.1&&u<1.15)air=Math.max(air,sstep(-.1,.08,u)*(1-sstep(.9,1.15,u)))}
+  const loco=1-air,att=side==='A';
+  /* anfallare står upprätt (Idle_Loop), försvarare/målvakt i bred benställning (Sword_Idle – armarna läggs om nedan) */
+  if(A.idle){A.idle.setEffectiveWeight(w.idle*loco);A.ready.setEffectiveWeight(0)}
   else A.ready.setEffectiveWeight(w.idle*loco);
   A.walk.setEffectiveWeight(w.walk*loco);A.jog.setEffectiveWeight(w.jog*loco);A.sprint.setEffectiveWeight(w.sprint*loco);
   A.air.setEffectiveWeight(air);A.air.time=.4;
-  A.throw.setEffectiveWeight(thr*12);A.throw.time=tt;
+  A.throw.setEffectiveWeight(0);
   pl.mx.update(0);
-  return lift;
+  const F=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),R=F.clone().cross(UP);
+  const still=(w.idle+w.walk*.6)*loco;
+  if(pl.kind==='gk')armsPose(pl,'gk',still,F,R);
+  else if(!att)armsPose(pl,'def',still,F,R);
+  else if(scr)armsPose(pl,'scr',still,F,R);
+  let best=null,bx=0;
+  for(const e of tk.throws){const k=e.t==='shot'?1:.75,x=tm-e.s;if(x>-.7*k&&x<.75*k&&(!best||Math.abs(x)<Math.abs(bx))){best=e;bx=x}}
+  if(best)throwPose(pl,bx,best.t==='shot'?1:.75,F,R);
 }
 
 /* banor för rörelsen som pågår: platta band på golvet med pilspets */
@@ -248,9 +284,10 @@ function frame(){
     if(!pl)pl=S.players[id]=makePlayer(id,kind);
     const side=fn.sideOf(id);if(side==='A'&&!st.vis.att||side==='D'&&!st.vis.def)continue;
     const tk=S.tracks.tr[id];const p=at(tk.P,tm),yaw=atA(tk.Y,tm);
-    const lift=poseP(pl,tk,tm);
+    const lift=liftOf(tk,tm);
     pl.root.visible=pl.sh.visible=true;
-    pl.root.position.set(p[0]-10,lift,p[1]);pl.root.rotation.y=yaw;
+    pl.root.position.set(p[0]-10,lift,p[1]);pl.root.rotation.y=yaw;pl.root.updateMatrixWorld(true);
+    poseP(pl,tk,tm,yaw,fn.sideOf(id));
     pl.sh.position.set(p[0]-10,.012,p[1]);pl.sh.scale.setScalar(1-lift*.6);
     const dim=st.role&&id!==st.role&&kind==='ours';
     pl.lab.material.opacity=dim?.55:1;
