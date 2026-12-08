@@ -13,7 +13,7 @@ function trRotSeq(n,gi){return [...Array(n)].map((_,r)=>(gi+r)%n)}
 function trClk(t){t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 /* t0 = passets klockslag i minuter när stationerna börjar (null utan starttid) */
 function trRotTable(g,t0){const n=g.length,m=Math.max(0,...g.map(b=>+b.min||0));
-  return `<table class="trrot"><thead><tr><th></th>${[...Array(n)].map((_,r)=>`<th>${!m?'Varv '+(r+1):t0!=null?`${trClk(t0+r*m)}–${trClk(t0+(r+1)*m)}`:`${r*m}–${(r+1)*m} min`}</th>`).join('')}</tr></thead><tbody>${[...Array(n)].map((_,gi)=>`<tr><th>${trGrpName(gi)}</th>${trRotSeq(n,gi).map(k=>`<td><b>${k+1}</b> ${esc(trBlk(g[k]).name)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+  return `<table class="trrot"><thead><tr><th></th>${[...Array(n)].map((_,r)=>`<th>${!m?'Varv '+(r+1):t0!=null?`${trClk(t0+r*m)}–${trClk(t0+(r+1)*m)}`:`${r*m}–${(r+1)*m} min`}</th>`).join('')}</tr></thead><tbody>${[...Array(n)].map((_,gi)=>`<tr data-g="${gi}"><th>${trGrpName(gi)}</th>${trRotSeq(n,gi).map(k=>`<td><b>${k+1}</b> ${esc(trBlk(g[k]).name)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function trStHead(g){const m=Math.max(0,...g.map(b=>+b.min||0)),n=g.length;return trRot(g)?`Stationer · ${n} grupper byter · ${n} × ${m} min`:`${n} grupper samtidigt · ${m} min`}
 /* etikett för ett block i en del med flera grupper */
 const trLab=(g,k)=>g.length<2?'':trRot(g)?'Station '+(k+1):(g[k].gn||trGrpName(k));
@@ -90,8 +90,8 @@ async function trPicker(el,o){
 }
 
 /* ---------- ett pass ---------- */
-function trBlockHTML(b,lab){
-  const r=trBlk(b),min=b.min?`<span class="trmin">${esc(b.min)} min</span>`:'';
+function trBlockHTML(b,lab,nomin){
+  const r=trBlk(b),min=b.min&&!nomin?`<span class="trmin">${esc(b.min)} min</span>`:'';
   let img='',sub='';
   if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xStill(r.e.anim,-1)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
   else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${miniSVG(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
@@ -102,7 +102,25 @@ function trBlockHTML(b,lab){
   return `<article class="trb${r.gone?' gone':''}">${img}<div class="trbt"><div class="trbh">${lab?`<span class="trstn">${esc(lab)}</span>`:''}${min}${kind?`<span class="trk">${kind}</span>`:''}</div><h3>${r.e?`<a href="#to-${esc(r.e.id)}">${esc(r.name)}</a>`:r.t?`<a href="#t-${esc(r.t.id)}">${esc(r.name)}</a>`:vOk?`<a href="${esc(trVHref(b))}">${esc(r.name)}</a>`:esc(r.name)}</h3>${b.note?`<p class="trnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
 }
 function trT0s(s){const G=trGroups(s.blocks);if(!s.start)return G.map(()=>null);const[h,mm]=s.start.split(':').map(Number);let t=h*60+mm;return G.map(g=>{const a=t;t+=trGMin(g);return a})}
-function trBlocksHTML(s){const T=trT0s(s);return trGroups(s.blocks).map((g,gi)=>g.length>1?`<section class="trst"><div class="trsth">${trStHead(g)}</div>${trRot(g)?`<div class="trrotw">${trRotTable(g,T[gi])}</div>`:''}<div class="trstg">${g.map((b,k)=>trBlockHTML(b,trLab(g,k))).join('')}</div></section>`:trBlockHTML(g[0])).join('')||'<div class="empty">Passet har inga block än.</div>'}
+/* passvyn: schema överst, varje del med klockslag, "Vilken grupp är du i?" vid stationer */
+function trPartWhen(g,t0){const d=trGMin(g);return t0!=null&&d?trClk(t0)+'–'+trClk(t0+d):d?d+' min':''}
+function trPartWhat(g){const n=g.length,m=Math.max(0,...g.map(b=>+b.min||0));return n<2?'Hela laget':trRot(g)?`Stationer · ${n} grupper byter${m?' var '+m+':e minut':''}`:`${n} grupper samtidigt`}
+function trPartSum(g){const nm=b=>trBlk(b).name;return g.length<2?nm(g[0]):trRot(g)?g.map(nm).join(' → '):g.map((b,k)=>trLab(g,k)+': '+nm(b)).join(' · ')}
+function trNowPart(s){if(s.template||s.day!==trToday()||!s.start)return -1;const T=trT0s(s),d=new Date(),n=d.getHours()*60+d.getMinutes();return trGroups(s.blocks).findIndex((g,i)=>n>=T[i]&&n<T[i]+trGMin(g))}
+function trBlocksHTML(s){const G=trGroups(s.blocks),T=trT0s(s),now=trNowPart(s);
+  if(!G.length)return '<div class="empty">Passet har inget innehåll än.</div>';
+  const sch=G.length>1?`<nav class="trsch" aria-label="Passets schema"><h2>Schema</h2><ol>${G.map((g,i)=>`<li${i===now?' class="now"':''}><button type="button" data-go="${i}"><span class="trscht">${esc(trPartWhen(g,T[i]))}</span><span class="trschw"><b>${esc(trPartSum(g))}</b><small>${esc(trPartWhat(g))}${i===now?' · pågår nu':''}</small></span></button></li>`).join('')}</ol></nav>`:'';
+  return sch+G.map((g,i)=>{const multi=g.length>1,n=g.length;
+    return `<section class="trpart${multi?' multi':''}${i===now?' now':''}" id="trdel${i}"><header class="trparth"><span class="trpn" aria-hidden="true">${i+1}</span><span class="trpw">${esc(trPartWhen(g,T[i]))}</span><span class="trpk">${esc(trPartWhat(g))}</span>${i===now?'<span class="tag vnew">Pågår nu</span>':''}</header>
+    ${trRot(g)?`<div class="trme" role="group" aria-label="Vilken grupp är du i?"><span>Vilken grupp är du i?</span>${[...Array(n)].map((_,k)=>`<button type="button" class="btn sm" data-me="${i}:${k}" aria-pressed="false">${trGrpName(k)}</button>`).join('')}</div><p class="trpath" id="trpath${i}" hidden></p><div class="trrotw">${trRotTable(g,T[i])}</div>`:''}
+    ${multi?`<div class="trstg">${g.map((b,k)=>trBlockHTML(b,trLab(g,k),1)).join('')}</div>`:trBlockHTML(g[0],'',1)}</section>`}).join('')}
+/* markera vägen för en grupp genom stationerna (k=null avmarkerar) */
+function trMeShow(s,i,k){const sec=$('#trdel'+i),p=$('#trpath'+i);if(!sec||!p)return;
+  sec.querySelectorAll('[data-me]').forEach(b=>b.setAttribute('aria-pressed',k!=null&&+b.dataset.me.split(':')[1]===k));
+  sec.querySelectorAll('.trrot tbody tr').forEach(tr=>tr.classList.toggle('me',k!=null&&+tr.dataset.g===k));
+  if(k==null){p.hidden=true;p.innerHTML='';return}
+  const g=trGroups(s.blocks)[i],t0=trT0s(s)[i],m=Math.max(0,...g.map(b=>+b.min||0));
+  p.hidden=false;p.innerHTML=`<b>${trGrpName(k)} kör:</b> `+trRotSeq(g.length,k).map((st,r)=>`<span>${t0!=null&&m?`<span class="trpt0">${trClk(t0+r*m)}</span> `:''}<b class="trsn">${st+1}</b> ${esc(trBlk(g[st]).name)}</span>`).join(' <span aria-hidden="true">→</span> ')}
 async function trSessionPage(id){
   if(!trReady()){trLoading('Laddar passet…');try{await trLoad()}catch(e){const p=$('#trp');if(p)p.textContent='Kunde inte läsa passet. '+errMsg(e);return}}
   if(location.hash!=='#p-'+id)return;
@@ -120,6 +138,9 @@ async function trSessionPage(id){
   <div class="status" id="trst" role="status"></div>
   <div class="trblocks">${trBlocksHTML(s)}</div></div></main>`;
   bindHeader();if(ME&&(s.blocks||[]).some(b=>b.k==='vid'))vThumbs();
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const e=$('#trdel'+b.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});
+  TS.me=TS.me||{};for(const key in TS.me)if(key.startsWith(s.id+':'))trMeShow(s,+key.split(':')[1],TS.me[key]);
+  root.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const[i,k]=b.dataset.me.split(':').map(Number),key=s.id+':'+i;TS.me[key]=TS.me[key]===k?null:k;trMeShow(s,i,TS.me[key])});
   const st=t=>{const e=$('#trst');if(e)e.textContent=t};
   const body=x=>({template:!!x.template,published:!!x.published,day:x.day||null,start:x.start||null,place:x.place||'',title:x.title||'',note:x.note||'',blocks:x.blocks||[]});
   const u=$('#truse');if(u)u.onclick=()=>peOpen({...clone(s),id:null,template:false,published:false,day:trToday()});

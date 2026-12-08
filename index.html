@@ -671,7 +671,6 @@ input[type=date]{border:1.5px solid var(--line);background:var(--bg);color:var(-
 .trbt h4{margin:10px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.trbt p{margin:0;white-space:pre-line}
 .trbh{display:flex;gap:8px;align-items:center}.trmin{font-weight:800;background:var(--ink);color:var(--bg);border-radius:999px;padding:2px 10px;font-size:13px}
 .trk{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.trnote{font-weight:600}
-.trst{border:2px dashed var(--line);border-radius:16px;padding:10px}.trsth{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.05em;margin:0 0 8px;color:var(--redt)}
 .trstg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}.trstg .trb{grid-template-columns:minmax(0,1fr)}.trstg .trimg{max-width:340px}
 .trpick{margin-top:12px}.trpick .trpq{margin:10px 0}.trpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:420px;overflow:auto}
 .trpi{display:flex;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:6px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
@@ -769,6 +768,26 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
 .peadd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 html.mob .pemode{order:3;display:grid;grid-template-columns:repeat(3,1fr);width:100%}html.mob .pemode button{font-size:13px;padding:6px 4px;line-height:1.15}
 html.mob .peihd{flex-wrap:wrap}html.mob .peihd .pegn{flex:1 1 100%;width:auto}html.mob .peihd b,html.mob .peihd input[data-f=name]{flex:1 1 100%;order:5}html.mob .peihd .trk{margin-right:auto}
+/* passvyn: schema, delar med klockslag, min grupp */
+.trsch{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.trsch h2{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 6px;color:var(--muted)}
+.trsch ol{list-style:none;margin:0;padding:0}.trsch li+li{border-top:1px solid var(--line)}
+.trsch button{display:flex;gap:14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:inherit;padding:8px 6px;cursor:pointer}
+.trsch button:hover{background:var(--bg)}
+.trscht{flex:0 0 98px;font-weight:800;font-variant-numeric:tabular-nums}.trsch li.now .trscht{color:var(--redt)}
+.trschw{min-width:0}.trschw b{display:block;font-weight:700}.trschw small{color:var(--muted);font-size:13px}
+.trpart{scroll-margin-top:90px}.trpart.multi{border:2px dashed var(--line);border-radius:16px;padding:10px}
+.trparth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.trpn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:15px}
+.trpart.now .trpn{background:var(--red);color:#fff}
+.trpw{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.trpk{font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.05em;color:var(--redt)}
+.trme{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.trme>span{font-weight:700;margin-right:4px}
+.trme .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.trpath{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);line-height:1.8}.trpath>span{white-space:nowrap}.trpt0{font-weight:700;font-variant-numeric:tabular-nums}
+.trsn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px}
+.trrot tr.me th,.trrot tr.me td{background:color-mix(in srgb,var(--red) 22%,transparent)}
+html.mob .trsch button{flex-direction:column;gap:2px}html.mob .trscht{flex:none}html.mob .trpath>span{white-space:normal}
 </style>
 </head>
 <body>
@@ -3238,7 +3257,7 @@ function trRotSeq(n,gi){return [...Array(n)].map((_,r)=>(gi+r)%n)}
 function trClk(t){t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 /* t0 = passets klockslag i minuter när stationerna börjar (null utan starttid) */
 function trRotTable(g,t0){const n=g.length,m=Math.max(0,...g.map(b=>+b.min||0));
-  return `<table class="trrot"><thead><tr><th></th>${[...Array(n)].map((_,r)=>`<th>${!m?'Varv '+(r+1):t0!=null?`${trClk(t0+r*m)}–${trClk(t0+(r+1)*m)}`:`${r*m}–${(r+1)*m} min`}</th>`).join('')}</tr></thead><tbody>${[...Array(n)].map((_,gi)=>`<tr><th>${trGrpName(gi)}</th>${trRotSeq(n,gi).map(k=>`<td><b>${k+1}</b> ${esc(trBlk(g[k]).name)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+  return `<table class="trrot"><thead><tr><th></th>${[...Array(n)].map((_,r)=>`<th>${!m?'Varv '+(r+1):t0!=null?`${trClk(t0+r*m)}–${trClk(t0+(r+1)*m)}`:`${r*m}–${(r+1)*m} min`}</th>`).join('')}</tr></thead><tbody>${[...Array(n)].map((_,gi)=>`<tr data-g="${gi}"><th>${trGrpName(gi)}</th>${trRotSeq(n,gi).map(k=>`<td><b>${k+1}</b> ${esc(trBlk(g[k]).name)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function trStHead(g){const m=Math.max(0,...g.map(b=>+b.min||0)),n=g.length;return trRot(g)?`Stationer · ${n} grupper byter · ${n} × ${m} min`:`${n} grupper samtidigt · ${m} min`}
 /* etikett för ett block i en del med flera grupper */
 const trLab=(g,k)=>g.length<2?'':trRot(g)?'Station '+(k+1):(g[k].gn||trGrpName(k));
@@ -3315,8 +3334,8 @@ async function trPicker(el,o){
 }
 
 /* ---------- ett pass ---------- */
-function trBlockHTML(b,lab){
-  const r=trBlk(b),min=b.min?`<span class="trmin">${esc(b.min)} min</span>`:'';
+function trBlockHTML(b,lab,nomin){
+  const r=trBlk(b),min=b.min&&!nomin?`<span class="trmin">${esc(b.min)} min</span>`:'';
   let img='',sub='';
   if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xStill(r.e.anim,-1)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
   else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${miniSVG(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
@@ -3327,7 +3346,25 @@ function trBlockHTML(b,lab){
   return `<article class="trb${r.gone?' gone':''}">${img}<div class="trbt"><div class="trbh">${lab?`<span class="trstn">${esc(lab)}</span>`:''}${min}${kind?`<span class="trk">${kind}</span>`:''}</div><h3>${r.e?`<a href="#to-${esc(r.e.id)}">${esc(r.name)}</a>`:r.t?`<a href="#t-${esc(r.t.id)}">${esc(r.name)}</a>`:vOk?`<a href="${esc(trVHref(b))}">${esc(r.name)}</a>`:esc(r.name)}</h3>${b.note?`<p class="trnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
 }
 function trT0s(s){const G=trGroups(s.blocks);if(!s.start)return G.map(()=>null);const[h,mm]=s.start.split(':').map(Number);let t=h*60+mm;return G.map(g=>{const a=t;t+=trGMin(g);return a})}
-function trBlocksHTML(s){const T=trT0s(s);return trGroups(s.blocks).map((g,gi)=>g.length>1?`<section class="trst"><div class="trsth">${trStHead(g)}</div>${trRot(g)?`<div class="trrotw">${trRotTable(g,T[gi])}</div>`:''}<div class="trstg">${g.map((b,k)=>trBlockHTML(b,trLab(g,k))).join('')}</div></section>`:trBlockHTML(g[0])).join('')||'<div class="empty">Passet har inga block än.</div>'}
+/* passvyn: schema överst, varje del med klockslag, "Vilken grupp är du i?" vid stationer */
+function trPartWhen(g,t0){const d=trGMin(g);return t0!=null&&d?trClk(t0)+'–'+trClk(t0+d):d?d+' min':''}
+function trPartWhat(g){const n=g.length,m=Math.max(0,...g.map(b=>+b.min||0));return n<2?'Hela laget':trRot(g)?`Stationer · ${n} grupper byter${m?' var '+m+':e minut':''}`:`${n} grupper samtidigt`}
+function trPartSum(g){const nm=b=>trBlk(b).name;return g.length<2?nm(g[0]):trRot(g)?g.map(nm).join(' → '):g.map((b,k)=>trLab(g,k)+': '+nm(b)).join(' · ')}
+function trNowPart(s){if(s.template||s.day!==trToday()||!s.start)return -1;const T=trT0s(s),d=new Date(),n=d.getHours()*60+d.getMinutes();return trGroups(s.blocks).findIndex((g,i)=>n>=T[i]&&n<T[i]+trGMin(g))}
+function trBlocksHTML(s){const G=trGroups(s.blocks),T=trT0s(s),now=trNowPart(s);
+  if(!G.length)return '<div class="empty">Passet har inget innehåll än.</div>';
+  const sch=G.length>1?`<nav class="trsch" aria-label="Passets schema"><h2>Schema</h2><ol>${G.map((g,i)=>`<li${i===now?' class="now"':''}><button type="button" data-go="${i}"><span class="trscht">${esc(trPartWhen(g,T[i]))}</span><span class="trschw"><b>${esc(trPartSum(g))}</b><small>${esc(trPartWhat(g))}${i===now?' · pågår nu':''}</small></span></button></li>`).join('')}</ol></nav>`:'';
+  return sch+G.map((g,i)=>{const multi=g.length>1,n=g.length;
+    return `<section class="trpart${multi?' multi':''}${i===now?' now':''}" id="trdel${i}"><header class="trparth"><span class="trpn" aria-hidden="true">${i+1}</span><span class="trpw">${esc(trPartWhen(g,T[i]))}</span><span class="trpk">${esc(trPartWhat(g))}</span>${i===now?'<span class="tag vnew">Pågår nu</span>':''}</header>
+    ${trRot(g)?`<div class="trme" role="group" aria-label="Vilken grupp är du i?"><span>Vilken grupp är du i?</span>${[...Array(n)].map((_,k)=>`<button type="button" class="btn sm" data-me="${i}:${k}" aria-pressed="false">${trGrpName(k)}</button>`).join('')}</div><p class="trpath" id="trpath${i}" hidden></p><div class="trrotw">${trRotTable(g,T[i])}</div>`:''}
+    ${multi?`<div class="trstg">${g.map((b,k)=>trBlockHTML(b,trLab(g,k),1)).join('')}</div>`:trBlockHTML(g[0],'',1)}</section>`}).join('')}
+/* markera vägen för en grupp genom stationerna (k=null avmarkerar) */
+function trMeShow(s,i,k){const sec=$('#trdel'+i),p=$('#trpath'+i);if(!sec||!p)return;
+  sec.querySelectorAll('[data-me]').forEach(b=>b.setAttribute('aria-pressed',k!=null&&+b.dataset.me.split(':')[1]===k));
+  sec.querySelectorAll('.trrot tbody tr').forEach(tr=>tr.classList.toggle('me',k!=null&&+tr.dataset.g===k));
+  if(k==null){p.hidden=true;p.innerHTML='';return}
+  const g=trGroups(s.blocks)[i],t0=trT0s(s)[i],m=Math.max(0,...g.map(b=>+b.min||0));
+  p.hidden=false;p.innerHTML=`<b>${trGrpName(k)} kör:</b> `+trRotSeq(g.length,k).map((st,r)=>`<span>${t0!=null&&m?`<span class="trpt0">${trClk(t0+r*m)}</span> `:''}<b class="trsn">${st+1}</b> ${esc(trBlk(g[st]).name)}</span>`).join(' <span aria-hidden="true">→</span> ')}
 async function trSessionPage(id){
   if(!trReady()){trLoading('Laddar passet…');try{await trLoad()}catch(e){const p=$('#trp');if(p)p.textContent='Kunde inte läsa passet. '+errMsg(e);return}}
   if(location.hash!=='#p-'+id)return;
@@ -3345,6 +3382,9 @@ async function trSessionPage(id){
   <div class="status" id="trst" role="status"></div>
   <div class="trblocks">${trBlocksHTML(s)}</div></div></main>`;
   bindHeader();if(ME&&(s.blocks||[]).some(b=>b.k==='vid'))vThumbs();
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const e=$('#trdel'+b.dataset.go);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})});
+  TS.me=TS.me||{};for(const key in TS.me)if(key.startsWith(s.id+':'))trMeShow(s,+key.split(':')[1],TS.me[key]);
+  root.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const[i,k]=b.dataset.me.split(':').map(Number),key=s.id+':'+i;TS.me[key]=TS.me[key]===k?null:k;trMeShow(s,i,TS.me[key])});
   const st=t=>{const e=$('#trst');if(e)e.textContent=t};
   const body=x=>({template:!!x.template,published:!!x.published,day:x.day||null,start:x.start||null,place:x.place||'',title:x.title||'',note:x.note||'',blocks:x.blocks||[]});
   const u=$('#truse');if(u)u.onclick=()=>peOpen({...clone(s),id:null,template:false,published:false,day:trToday()});
