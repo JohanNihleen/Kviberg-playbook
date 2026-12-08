@@ -42,11 +42,11 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 function navItems(){
   if(!ME)return[];const it=[];
   if(ROLE)it.push(['home','#','Kombinationer'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
-  if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0,'väntar på godkännande']);
+  if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0,'väntar på godkännande'],['ovningar','#ovningar','Övningsbank']);
   if(libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
   if(isAdminAny())it.push(['klubben','#klubben','Klubben']);
   return it}
-function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h}
+function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h}
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const RN=t=>ROLEN[t.role]||'';
@@ -58,7 +58,7 @@ function header(){
   const P=ME&&ME.profile,nm=P?fullName(P):'';
   const who=ME?`<details class="am acc"><summary aria-label="Kontomeny">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span></summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
-  const it=ED?[]:navItems(),cur=navCur();
+  const it=ED||XE?[]:navItems(),cur=navCur();
   const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
   return `<header class="top g${nav?' hasnav':''}"><div class="wrap"><div class="tl"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}<span class="bn">${esc(TEAM.name)}</span>${!ME&&TEAM.team?` <span>${esc(TEAM.team)}</span>`:''}</a>${tp}</div><div class="who">${who}</div></div>${nav}</header>`;
 }
