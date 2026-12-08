@@ -831,7 +831,7 @@ async function boot(){
   if(hErr!==null){GS.m='in';GS.msg=/expired|invalid/i.test(hErr)||!hErr?'Länken har gått ut eller redan använts. Logga in, eller begär en ny länk via “Glömt lösenordet?”.':hErr}
   if(rec&&session){GS.m='newpw';return gate()}
   if(session){if(GS.join)GS.m='in';try{await afterLogin()}catch(e){gate('Kunde inte nå servern – kontrollera nätet.')}return}
-  if(CODE){try{const d=await rpc('code_playbook',{p_code:CODE});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagkoden gäller inte längre – be tränaren om den nya.')}return}
+  if(CODE){try{const d=await rpc('code_playbook',{p_name:CODE.n,p_pin:CODE.p});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagnamnet eller PIN gäller inte längre – be tränaren om de nya.')}return}
   gate();
 }
 boot();

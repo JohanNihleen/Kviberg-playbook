@@ -1013,7 +1013,7 @@ function fromText(src,base){
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let VW=null,ED=null;
-function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
+function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
 function backup(){ls.set('kv-backup',JSON.stringify({at:Date.now(),data:DATA}))}
 async function saveTactic(t){
   try{t=norm(t);await rpc('tactic_save',{p_team:CUR.id,p_tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
@@ -1098,7 +1098,7 @@ function bindSettings(){
 }
 /* ---------- konton, lag och inloggning ---------- */
 const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
-let SB=null,ME=null,CUR=null,ROLE=null,CODE=ss.get('kv-code'),NOTE='';
+let SB=null,ME=null,CUR=null,ROLE=null,CODE=(()=>{try{const c=JSON.parse(ss.get('kv-code')||'null');return c&&c.n&&c.p?c:null}catch(e){return null}})(),NOTE='';
 const GS={m:'in',msg:'',ok:'',email:'',join:null};
 const canEdit=()=>ROLE==='coach';
 const canManage=()=>ROLE==='coach'||ROLE==='clubadmin';
@@ -1169,7 +1169,7 @@ function gate(msg){
   const F={
     in:`<label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><label class="lbl" for="pw">Lösenord</label><input id="pw" type="password" autocomplete="current-password"><button class="go wide">Logga in</button><button type="button" class="lnk" data-m="forgot">Glömt lösenordet?</button>`,
     up:`<div class="r2"><div><label class="lbl" for="fn">Förnamn</label><input id="fn" autocomplete="given-name" maxlength="60"></div><div><label class="lbl" for="ln">Efternamn</label><input id="ln" autocomplete="family-name" maxlength="60"></div></div><label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><label class="lbl" for="pw">Lösenord (minst 8 tecken)</label><input id="pw" type="password" autocomplete="new-password" minlength="8"><button class="go wide">Skapa konto</button><p class="fine">Vi sparar ditt namn och din e-post, inget mer. Du kan radera kontot när du vill under Min profil.</p>`,
-    code:`<label class="lbl" for="pin">Lagkod</label><div class="prow"><input id="pin" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="••••"><button class="go" type="submit">Öppna</button></div><p class="fine">För spelare utan konto. Koden får du av din tränare – den visar lagets kombinationer i läsläge.</p>`,
+    code:`<label class="lbl" for="cname">Lagnamn</label><input id="cname" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="t.ex. kvibergs-p12" value="${esc(GS.cname||'')}"><label class="lbl" for="pin">PIN</label><div class="prow"><input id="pin" class="code" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="••••"><button class="go" type="submit">Öppna</button></div><p class="fine">För ungdomsspelare (U13 och yngre) utan konto. Lagnamn och PIN får du av din tränare – de visar lagets kombinationer i läsläge.</p>`,
     forgot:`<h2 class="lh">Glömt lösenordet</h2><p class="fine">Ange din e-post så skickar vi en länk där du väljer ett nytt lösenord.</p><label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><button class="go wide">Skicka länk</button><button type="button" class="lnk" data-m="in">Tillbaka till inloggning</button>`,
     newpw:`<h2 class="lh">Välj nytt lösenord</h2><label class="lbl" for="pw">Nytt lösenord (minst 8 tecken)</label><input id="pw" type="password" autocomplete="new-password" minlength="8"><button class="go wide">Spara lösenord</button>`,
     sent:`<div class="okbox" role="status">${esc(GS.ok)}</div><button type="button" class="lnk" data-m="in">Till inloggningen</button>`};
@@ -1184,9 +1184,10 @@ function gate(msg){
     const email=v('em').trim(),pw=v('pw');if($('#em'))GS.email=email;
     const busy=t=>{er.textContent=t;if(btn)btn.disabled=true};
     try{
-      if(m==='code'){const c=v('pin').trim();if(!c)return;busy('Kontrollerar…');const d=await rpc('code_playbook',{p_code:c});if(btn)btn.disabled=false;
-        if(d.error){er.textContent=d.error==='rate_limited'?'För många försök – vänta tio minuter och försök igen.':'Fel lagkod, försök igen.';$('#pin').value='';$('#pin').focus();return}
-        CODE=c;ss.set('kv-code',c);ME=null;CUR=null;load(d);route();return}
+      if(m==='code'){const n=v('cname').trim(),c=v('pin').trim();GS.cname=n;if(!n){er.textContent='Skriv lagnamnet.';$('#cname').focus();return}if(!/^\d{4}$/.test(c)){er.textContent='PIN är fyra siffror.';$('#pin').focus();return}
+        busy('Kontrollerar…');const d=await rpc('code_playbook',{p_name:n,p_pin:c});if(btn)btn.disabled=false;
+        if(d.error){er.textContent=d.error==='rate_limited'?'För många försök – vänta en stund och försök igen.':'Fel lagnamn eller PIN, försök igen.';$('#pin').value='';$('#pin').focus();return}
+        CODE={n,p:c};ss.set('kv-code',JSON.stringify(CODE));ME=null;CUR=null;load(d);route();return}
       if(m!=='newpw'&&!/^\S+@\S+\.\S+$/.test(email)){er.textContent='Ange en giltig e-postadress.';return}
       if((m==='up'||m==='newpw')&&pw.length<8){er.textContent='Lösenordet måste vara minst 8 tecken.';return}
       if(!SB)throw new Error('network');
@@ -1294,7 +1295,9 @@ function renderTeam(){
   <section class="panel"><h3>Spelare och tränare (${act.length})</h3>${act.map(row).join('')||'<p class="muted">Inga medlemmar ännu.</p>'}</section>
   <section class="panel"><h3>Bjud in spelare</h3><p class="fine">Dela länken i lagchatten. Nya spelare skapar ett konto och hamnar under “Väntar på godkännande” tills du godkänner dem.</p><div class="lrow"><input type="text" readonly id="plink" value="${esc(plink)}" aria-label="Spelarlänk"><button class="btn sm" data-copy="plink">Kopiera</button></div><button class="btn sm" id="newpl" style="margin-top:8px">Skapa ny länk</button> <span class="fine">Den gamla länken slutar då att fungera.</span></section>
   ${isCA?`<section class="panel"><h3>Bjud in tränare</h3><p class="fine">Den som öppnar tränarlänken blir tränare direkt – dela den bara med rätt person.</p>${clink?`<div class="lrow"><input type="text" readonly id="clink" value="${esc(clink)}" aria-label="Tränarlänk"><button class="btn sm" data-copy="clink">Kopiera</button></div><p class="fine">Gäller till ${esc(new Date(A.coach_token_expires).toLocaleString('sv-SE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}.</p>`:''}<button class="btn sm" id="newcl">${clink?'Skapa ny tränarlänk':'Skapa tränarlänk (gäller 7 dagar)'}</button></section>`:''}
-  <section class="panel"><h3>Lagkod för läsläge</h3><p class="fine">För yngre spelare utan konto. Den som har koden kan se lagets kombinationer – inget annat, och inga personuppgifter.</p>${A.team_code?`<div class="bigcode">${esc(A.team_code)}</div>${A.team_code.length<6?'<p class="fine warn">Koden är kort och lätt att gissa – skapa en ny.</p>':''}<button class="btn sm" id="codenew">Skapa ny kod</button> <button class="btn sm danger" id="codeoff">Stäng av lagkoden</button>`:'<button class="btn sm" id="codeon">Slå på lagkod</button>'}</section>
+  <section class="panel"><h3>Lagkod för läsläge</h3><label class="chk"><input type="checkbox" id="youth" ${A.youth?'checked':''}>Ungdomslag (U13 eller yngre)</label>${A.youth?`<p class="fine">Spelare utan konto loggar in med lagnamn + PIN under fliken Lagkod. De ser lagets kombinationer – inget annat, och inga personuppgifter.</p>
+    <label class="lbl" for="cnm">Lagnamn</label><div class="lrow"><input type="text" id="cnm" value="${esc(A.code_name||'')}" maxlength="40" autocapitalize="none" spellcheck="false" aria-label="Lagnamn för lagkod"><button class="btn sm" id="cnsave">Spara namn</button></div><p class="fine">Små bokstäver, siffror och bindestreck. Måste vara unikt.</p>
+    ${A.team_code?`<label class="lbl">PIN</label><div class="bigcode">${esc(A.team_code)}</div><button class="btn sm" id="codenew">Ny PIN</button> <button class="btn sm danger" id="codeoff">Stäng av lagkoden</button>`:'<button class="btn sm" id="codeon">Slå på lagkod</button>'}`:'<p class="fine">Lagkod finns bara för ungdomslag (U13 eller yngre). Äldre spelare skapar ett eget konto via spelarlänken ovan.</p>'}</section>
   ${isCA?`<section class="panel"><h3>Nytt lag i ${esc(CUR.club_name)}</h3><div class="lrow"><input type="text" id="ntn" placeholder="T.ex. F16" maxlength="60" aria-label="Lagets namn"><button class="btn sm" id="ntc">Skapa lag</button></div><p class="fine">Skapa sedan en tränarlänk för lagets tränare.</p></section>`:''}
   <div class="status" id="tst" role="status"></div>`;
   fillAv();
@@ -1309,11 +1312,14 @@ function renderTeam(){
       if(a==='rm'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('member_remove',{p_team:CUR.id,p_user:u});return reloadTeam('Borttagen ur laget.')}
       if(b.id==='newpl'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Gamla länken slutar fungera';return}await rpc('team_link_player',{p_team:CUR.id});return reloadTeam('Ny spelarlänk skapad.')}
       if(b.id==='newcl'){await rpc('team_link_coach',{p_team:CUR.id});return reloadTeam('Tränarlänken är skapad.')}
-      if(b.id==='codeon'||b.id==='codenew'){if(b.id==='codenew'&&!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Gamla koden slutar fungera';return}await rpc('team_code_set',{p_team:CUR.id,p_on:true});return reloadTeam('Lagkoden är klar – berätta den för laget.')}
+      if(b.id==='cnsave'){st.textContent='Sparar…';const n=await rpc('team_code_name_set',{p_team:CUR.id,p_name:$('#cnm').value});return reloadTeam(`Lagnamnet är nu ${n}.`+(A.team_code?' Berätta det nya namnet för laget.':''))}
+      if(b.id==='codeon'||b.id==='codenew'){if(b.id==='codenew'&&!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Gamla PIN slutar fungera';return}await rpc('team_code_set',{p_team:CUR.id,p_on:true});return reloadTeam('Klart – berätta lagnamn och PIN för laget.')}
       if(b.id==='codeoff'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('team_code_set',{p_team:CUR.id,p_on:false});return reloadTeam('Lagkoden är avstängd.')}
       if(b.id==='ntc'){const n=$('#ntn').value.trim();if(!n){st.textContent='Skriv lagets namn.';return}st.textContent='Skapar…';await rpc('team_create',{p_club:CUR.club_id,p_name:n});ME=await rpc('me');renderTeam();bindHeaderOnly();$('#tst').textContent=`Laget ${n} är skapat. Byt till det i lagväljaren uppe till höger.`;return}
     }catch(x){st.textContent=errMsg(x)}};
-  tp.onchange=async e=>{const r=e.target.closest('.mrow[data-u]');if(!r||!e.target.matches('.num,.pos'))return;
+  tp.onchange=async e=>{if(e.target.id==='youth'){const on=e.target.checked;if(!on&&A.team_code&&!confirm('Lagkoden stängs av och slutar fungera direkt. Fortsätta?')){e.target.checked=true;return}
+      st.textContent='Sparar…';try{await rpc('team_youth_set',{p_team:CUR.id,p_on:on});return reloadTeam(on?'Laget är markerat som ungdomslag – nu kan du slå på en lagkod.':'Laget är inte längre ungdomslag.'+(A.team_code?' Lagkoden är avstängd.':''))}catch(x){e.target.checked=!on;st.textContent=errMsg(x)}return}
+    const r=e.target.closest('.mrow[data-u]');if(!r||!e.target.matches('.num,.pos'))return;
     const n=r.querySelector('.num').value,ps=r.querySelector('.pos').value,num=n===''?null:Math.max(0,Math.min(999,parseInt(n,10)||0));
     st.textContent='Sparar…';try{await rpc('member_set',{p_team:CUR.id,p_user:r.dataset.u,p_number:num,p_position:ps||null,p_set_numpos:true});
       const m=TA.members.find(x=>x.user_id===r.dataset.u);if(m){m.number=num;m.position=ps||null}
@@ -2154,7 +2160,7 @@ async function boot(){
   if(hErr!==null){GS.m='in';GS.msg=/expired|invalid/i.test(hErr)||!hErr?'Länken har gått ut eller redan använts. Logga in, eller begär en ny länk via “Glömt lösenordet?”.':hErr}
   if(rec&&session){GS.m='newpw';return gate()}
   if(session){if(GS.join)GS.m='in';try{await afterLogin()}catch(e){gate('Kunde inte nå servern – kontrollera nätet.')}return}
-  if(CODE){try{const d=await rpc('code_playbook',{p_code:CODE});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagkoden gäller inte längre – be tränaren om den nya.')}return}
+  if(CODE){try{const d=await rpc('code_playbook',{p_name:CODE.n,p_pin:CODE.p});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagnamnet eller PIN gäller inte längre – be tränaren om de nya.')}return}
   gate();
 }
 boot();

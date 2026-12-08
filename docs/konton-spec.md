@@ -25,7 +25,7 @@ Beslutat 2026-12-08 (grillning med Johan). Fas 1 byggs nu, fas 2 när fler före
 - **Spelare:** lagets spelarlänk (delas i lagchatten) → skapar konto → väntar på tränarens godkännande.
   Tränaren kan generera en ny länk (den gamla slutar gälla).
 - **Tränare:** tränarlänk från klubbadmin (gäller 7 dagar), eller klubbadmin befordrar en spelare.
-- **Ungdom (< 13 år):** tränaren kan slå på en **lagkod** – läsläge utan konto och utan personuppgifter.
+- **Ungdom (U13 eller yngre):** laget markeras som ungdomslag på Laget-sidan. Bara då kan tränaren slå på en **lagkod** = unikt **lagnamn** (t.ex. kvibergs-p12, går att ändra) + fyrsiffrig **PIN**. Läsläge utan konto och utan personuppgifter. Spärr: 20 fel per IP per 10 min och 60 fel per lag per timme. (Johan 2026-12-08)
 - **Förening (fas 2):** ”Registrera förening” → plattformsadmin godkänner. Till dess skapas föreningar manuellt.
 - **Inloggning:** e-post + lösenord, bekräftelse via e-post, ”glömt lösenord”. Utskick från e-playbook.org (Resend).
 
@@ -44,7 +44,7 @@ Beslutat 2026-12-08 (grillning med Johan). Fas 1 byggs nu, fas 2 när fler före
 - Edge Function `interpret` kräver inloggad tränare och räknar AI-kvoten (`ai_begin`/`ai_refund`).
 
 ## Migrering
-Kvibergs HK → lag **A-herrar** får alla kombinationer och ordlistan. Gamla spelar-PIN:en blir A-herrars lagkod.
+Kvibergs HK → lag **A-herrar** får alla kombinationer och ordlistan. Gamla spelar-PIN:en blev först A-herrars lagkod, men stängdes av 2026-12-08 eftersom A-herrar inte är ungdomslag.
 Admin-PIN:en tas bort. Johan blir plattformsadmin, klubbadmin för Kviberg och tränare för A-herrar.
 Lagväljaren med 15 klubbar ersätts av föreningens egen färg och logga.
 
