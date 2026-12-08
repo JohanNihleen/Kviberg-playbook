@@ -42,7 +42,7 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const sw=act.length>1&&ROLE?`<select id="tsw" class="tsw" aria-label="Byt lag">${act.map(t=>`<option value="${esc(t.id)}"${CUR&&t.id===CUR.id?' selected':''}>${esc(t.club_name+' – '+t.name)}</option>`).join('')}</select>`:'';
-  const who=ME?`${sw}<details class="am"><summary aria-label="Kontomeny">${avHTML(ME.profile,'sm')}<span class="nm">${esc(ME.profile.first_name||'Konto')}</span></summary><div class="amenu">${CUR&&ROLE?`<div class="amh">${esc(ROLEN[ROLE]||'')} · ${esc(CUR.name)}</div>`:''}${ROLE?'<a href="#">Kombinationer</a>':''}${canManage()?'<a href="#laget">Laget</a>':''}${isAdminAny()?'<a href="#klubben">Klubben</a>':''}<a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
+  const who=ME?`${sw}<details class="am"><summary aria-label="Kontomeny">${avHTML(ME.profile,'sm')}<span class="nm">${esc(ME.profile.first_name||'Konto')}</span></summary><div class="amenu">${CUR&&ROLE?`<div class="amh">${esc(ROLEN[ROLE]||'')} · ${esc(CUR.name)}</div>`:''}${ROLE?'<a href="#">Kombinationer</a>':''}${canManage()?'<a href="#laget">Laget</a>':''}${libClubs().length?'<a href="#klubbkomb">Klubbens kombinationer</a>':''}${isAdminAny()?'<a href="#klubben">Klubben</a>':''}<a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   return `<header class="top g"><div class="wrap"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}${esc(TEAM.name)} <span>${esc(TEAM.team)}</span></a><div class="who">${who}</div></div></header>`;
 }
@@ -285,4 +285,50 @@ function renderClub(){
     }catch(x){st.textContent=errMsg(x)}};
   cp.onchange=async e=>{if(!e.target.matches('.prole'))return;const t=e.target.closest('[data-t]').dataset.t,u=e.target.closest('[data-u]').dataset.u;
     st.textContent='Sparar…';try{await rpc('member_set',{p_team:t,p_user:u,p_role:e.target.value});if(u===me)await refreshMe();reloadClub('Rollen är ändrad.')}catch(x){st.textContent=errMsg(x)}};
+}
+
+/* ---------- Klubbens kombinationer (tränare + klubbadmin): alla lags kombinationer, publicera i fler lag ---------- */
+function libClubs(){if(!ME)return[];const m=new Map();(ME.admin_clubs||[]).forEach(c=>m.set(c.id,c.name));
+  ME.teams.filter(t=>t.member&&t.role==='coach'&&t.status==='active').forEach(t=>m.set(t.club_id,t.club_name));return[...m].map(([id,name])=>({id,name}))}
+let LIB=null,LK=null,LS={tab:'off',team:'',q:'',open:''};
+async function libPage(){
+  stopView();
+  const cl=libClubs();LK=cl.some(c=>c.id===LK)?LK:CUR&&cl.some(c=>c.id===CUR.club_id)?CUR.club_id:cl[0].id;
+  root.innerHTML=header()+`<main class="g"><div class="wrap">${ROLE?'<a class="back" href="#">← Kombinationer</a>':''}<div class="homehead"><div><h1>Klubbens kombinationer</h1><p class="muted" style="margin:6px 0 0">Alla lags kombinationer i ${esc((cl.find(c=>c.id===LK)||{}).name||'klubben')}. Publicera en kombination i fler lag – den delas, så ändringar i ursprungslaget syns överallt.</p></div>${cl.length>1?`<select id="lsel" class="tsw" aria-label="Välj klubb">${cl.map(c=>`<option value="${esc(c.id)}"${c.id===LK?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div><div id="lp"><p class="muted">Laddar…</p></div></div></main>`;
+  bindHeader();const s=$('#lsel');if(s)s.onchange=()=>{LK=s.value;LS.team='';libPage()};
+  try{LIB=await rpc('club_tactics',{p_club:LK});LIB.tactics.forEach(x=>{x.t=norm(clone(x.data))})}catch(e){$('#lp').textContent='Kunde inte läsa klubbens kombinationer. '+errMsg(e);return}
+  if(location.hash==='#klubbkomb')renderLib();
+}
+function renderLib(msg){
+  const L=LIB,TN=Object.fromEntries(L.teams.map(t=>[t.id,t.name])),q=LS.q.toLowerCase();
+  if(LS.team&&!TN[LS.team])LS.team='';
+  const list=L.tactics.filter(x=>x.t.type===LS.tab&&(!LS.team||x.team_id===LS.team||x.shared_to.includes(LS.team))&&(!q||(x.t.name+' '+(x.t.call||'')+' '+(x.t.desc||'')+' '+x.team_name).toLowerCase().includes(q)));
+  const key=x=>x.team_id+'/'+x.t.id;
+  const card=x=>{const t=x.t,k=key(x),others=L.teams.filter(tm=>tm.id!==x.team_id),canAny=others.some(tm=>x.shared_to.includes(tm.id)?(L.is_admin||x.can_share||tm.coach):(L.is_admin||(x.can_share&&tm.coach)));
+    return `<div class="card lib" data-k="${esc(k)}"><div class="cimg">${miniSVG(t)}</div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}
+    <div><span class="tag own">Skapad av ${esc(x.team_name)}</span>${x.shared_to.map(id=>`<span class="tag src">Även i ${esc(TN[id]||'?')}</span>`).join('')}${t.draft?'<span class="tag draft">UTKAST</span>':''}</div><p>${esc(t.desc||'')}</p>
+    <div class="cmeta">${nMoves(t)} · ${fmt(tLen(t))} s</div>
+    <div class="lact"><button class="btn sm" data-act="view">Visa</button>${others.length&&canAny?`<button class="btn sm" data-act="pub" aria-expanded="${LS.open===k}">Publicera i lag</button>`:''}</div>
+    ${LS.open===k?`<div class="pubbox">${others.map(tm=>{const on=x.shared_to.includes(tm.id),ok=on?(L.is_admin||x.can_share||tm.coach):(L.is_admin||(x.can_share&&tm.coach));return `<label class="chk${ok?'':' dis'}"><input type="checkbox" data-pt="${esc(tm.id)}"${on?' checked':''}${ok?'':' disabled'}>${esc(tm.name)}</label>`}).join('')}<p class="fine">${L.is_admin?'Som klubbadmin kan du publicera i alla lag.':'Du kan publicera ditt lags kombinationer i lag där du också är tränare.'}</p></div>`:''}</div></div>`};
+  const counts=t=>L.tactics.filter(x=>x.t.type===LS.tab&&(x.team_id===t||x.shared_to.includes(t))).length;
+  $('#lp').innerHTML=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${LS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${LS.tab==='def'}" data-tab="def">Försvar</button></div>
+  <div class="filters"><input type="text" id="lq" placeholder="Sök på namn, call-sign eller lag" value="${esc(LS.q)}"><div class="chips"><button class="chip" data-lt="" aria-pressed="${!LS.team}">Alla lag</button>${L.teams.map(t=>`<button class="chip" data-lt="${esc(t.id)}" aria-pressed="${LS.team===t.id}">${esc(t.name)} (${counts(t.id)})</button>`).join('')}</div></div>
+  <div class="cards">${list.map(card).join('')||'<div class="empty">Inga kombinationer här.</div>'}</div><div class="status" id="lst" role="status">${esc(msg||'')}</div>`;
+  const lp=$('#lp'),st=$('#lst');
+  lp.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{LS.tab=b.dataset.tab;renderLib()});
+  lp.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{LS.team=b.dataset.lt;renderLib()});
+  const qi=$('#lq');qi.oninput=()=>{LS.q=qi.value;const p=qi.selectionStart;renderLib();const n=$('#lq');n.focus();n.setSelectionRange(p,p)};
+  lp.onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('[data-k]').dataset.k,x=L.tactics.find(y=>key(y)===k);
+    if(b.dataset.act==='pub'){LS.open=LS.open===k?'':k;return renderLib()}
+    if(b.dataset.act==='view'){
+      if(CUR&&x.team_id===CUR.id){location.hash='#t-'+x.t.id;return}
+      const sh=CUR&&DATA.tactics.find(t=>t.src_team===x.team_id&&t.src_id===x.t.id);if(sh){location.hash='#t-'+sh.id;return}
+      const v=clone(x.t);v.src_team=x.team_id;v.src_team_name=x.team_name;v.src_id=v.id;v.from_lib=1;openView(v);window.scrollTo(0,0)}};
+  lp.onchange=async e=>{const c=e.target.closest('input[data-pt]');if(!c)return;const k=c.closest('[data-k]').dataset.k,x=L.tactics.find(y=>key(y)===k),tm=c.dataset.pt,on=c.checked;
+    c.disabled=true;st.textContent='Sparar…';
+    try{await rpc('tactic_publish',{p_src_team:x.team_id,p_id:x.t.id,p_team:tm,p_on:on});
+      x.shared_to=on?[...x.shared_to,tm]:x.shared_to.filter(i=>i!==tm);
+      if(CUR&&tm===CUR.id){try{load(await rpc('team_playbook',{p_team:CUR.id}))}catch(_){}}
+      renderLib(`${x.t.name} är ${on?'publicerad i':'borttagen från'} ${TN[tm]}.`)}
+    catch(er){c.checked=!on;c.disabled=false;st.textContent=errMsg(er)}};
 }

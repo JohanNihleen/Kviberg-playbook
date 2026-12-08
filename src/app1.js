@@ -576,7 +576,7 @@ function fromText(src,base){
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let VW=null,ED=null;
-function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='last_admin')return'Klubben måste ha minst en klubbadmin.';if(c==='not_in_club')return'Personen är inte med i klubben.';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
+function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='bad_team'||c==='no_tactic')return'Det gick inte – ladda om sidan och försök igen.';if(c==='last_admin')return'Klubben måste ha minst en klubbadmin.';if(c==='not_in_club')return'Personen är inte med i klubben.';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
 function backup(){ls.set('kv-backup',JSON.stringify({at:Date.now(),data:DATA}))}
 async function saveTactic(t){
   try{t=norm(t);await rpc('tactic_save',{p_team:CUR.id,p_tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
@@ -594,6 +594,7 @@ function route(){
   stopView();
   const h=decodeURIComponent(location.hash.slice(1));
   if(h==='klubben'&&ME&&isAdminAny()&&!ED)return clubPage();
+  if(h==='klubbkomb'&&ME&&libClubs().length&&!ED)return libPage();
   if(!ROLE){if(ME)return h==='profil'?profilePage():noTeam();return gate()}
   if(ED)return renderEditor();
   if(h==='profil'&&ME)return profilePage();
@@ -617,7 +618,7 @@ function home(){
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
   <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
-  <div class="cards">${shown.map(t=>{const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}).join('')||`<div class="empty">Inga kombinationer här än${canEdit()?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
+  <div class="cards">${shown.map(t=>{const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}).join('')||`<div class="empty">Inga kombinationer här än${canEdit()?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
   ${canEdit()?settingsHTML():''}
   </div></main>`;
   NOTE='';bindHeader();

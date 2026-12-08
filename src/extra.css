@@ -284,4 +284,11 @@
 .pt select,.padd select{width:auto;min-width:110px}
 .padd{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .mrow.pr{align-items:flex-start}
+.tag.src{background:color-mix(in srgb,var(--red) 16%,var(--panel));color:var(--ink)}
+.tag.own{background:var(--ink);color:var(--bg)}
+.card.lib{cursor:default}
+.lact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pubbox{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:2px}
+.pubbox .chk{margin-top:4px}.pubbox .chk.dis{opacity:.5}
+.srcnote{margin:0 0 8px}
 </style>
