@@ -743,6 +743,17 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
 #xpop>button.hm{margin-top:4px;border-top:1px solid #2c2c2c;border-radius:0 0 8px 8px;padding-top:9px}
 #xpop>button.dz{color:#ff7b8b}
 #xpop>button.dz:hover{color:#fff}
+/* stationer där grupperna roterar */
+.trrotw{overflow-x:auto;margin:0 0 10px}
+.trrot{border-collapse:collapse;font-size:14px;min-width:100%}
+.trrot th,.trrot td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.trrot thead th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.trrot tbody th{white-space:nowrap;font-weight:800}
+.trrot td b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;margin-right:4px}
+.trstn{font-weight:800;color:var(--redt);text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+.perot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.perot .muted{font-size:14px}
+@media print{.trprot{grid-column:1/-1;margin:2px 0 4px}.trprot .trrot{font-size:9pt}.trprot .trrot th,.trprot .trrot td{border:1px solid #999;padding:2px 6px;color:#000}.trprot .trrot td b{background:none;color:#000;min-width:0;height:auto;margin-right:3px}}
 </style>
 </head>
 <body>
@@ -3204,7 +3215,17 @@ const WDN=['sön','mån','tis','ons','tors','fre','lör'];
 const trToday=()=>new Date().toLocaleDateString('sv-SE');
 function trDay(d){if(!d)return'';const x=new Date(d+'T12:00:00');return WDN[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]+(x.getFullYear()!==new Date().getFullYear()?' '+x.getFullYear():'')}
 function trGroups(bl){const g=[];(bl||[]).forEach((b,i)=>{if(b.par&&g.length)g[g.length-1].push(b);else g.push([b])});return g}
-function trTotal(s){return trGroups(s.blocks).reduce((n,g)=>n+Math.max(0,...g.map(b=>+b.min||0)),0)}
+/* stationer där grupperna roterar: grupp g kör station (g+varv)%n i varv nr varv */
+function trRot(g){return g.length>1&&!!g[0].rot}
+function trGMin(g){const m=Math.max(0,...g.map(b=>+b.min||0));return trRot(g)?m*g.length:m}
+function trGrpName(i){return 'Grupp '+('ABCDEFGHIJKL'[i]||i+1)}
+function trRotSeq(n,gi){return [...Array(n)].map((_,r)=>(gi+r)%n)}
+function trClk(t){t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+/* t0 = passets klockslag i minuter när stationerna börjar (null utan starttid) */
+function trRotTable(g,t0){const n=g.length,m=Math.max(0,...g.map(b=>+b.min||0));
+  return `<table class="trrot"><thead><tr><th></th>${[...Array(n)].map((_,r)=>`<th>${!m?'Varv '+(r+1):t0!=null?`${trClk(t0+r*m)}–${trClk(t0+(r+1)*m)}`:`${r*m}–${(r+1)*m} min`}</th>`).join('')}</tr></thead><tbody>${[...Array(n)].map((_,gi)=>`<tr><th>${trGrpName(gi)}</th>${trRotSeq(n,gi).map(k=>`<td><b>${k+1}</b> ${esc(trBlk(g[k]).name)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function trStHead(g){const m=Math.max(0,...g.map(b=>+b.min||0));return trRot(g)?`Stationer · grupperna roterar · ${g.length} × ${m} min`:`Stationer samtidigt · ${m} min`}
+function trTotal(s){return trGroups(s.blocks).reduce((n,g)=>n+trGMin(g),0)}
 function trEnd(s){if(!s.start)return'';const[h,m]=s.start.split(':').map(Number),t=h*60+m+trTotal(s);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function trWhen(s){const n=trTotal(s);return[s.template?'Mall':trDay(s.day),s.start?s.start+(n?'–'+trEnd(s):''):'',s.place,n?n+' min':''].filter(Boolean).join(' · ')}
 async function trLoad(){
@@ -3277,7 +3298,7 @@ async function trPicker(el,o){
 }
 
 /* ---------- ett pass ---------- */
-function trBlockHTML(b){
+function trBlockHTML(b,stn){
   const r=trBlk(b),min=b.min?`<span class="trmin">${esc(b.min)} min</span>`:'';
   let img='',sub='';
   if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xStill(r.e.anim,-1)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
@@ -3286,9 +3307,10 @@ function trBlockHTML(b){
   if(r.vid){img=vOk?`<a class="trimg trvid" href="${esc(trVHref(b))}"${trVThumb(b)} aria-label="Spela videon ${esc(r.name)}"><span class="vbig" aria-hidden="true">▶</span></a>`:'';
     sub=(trVSub(b)?`<p class="fine">${esc(trVSub(b))}</p>`:'')+(ME?'':'<p class="fine">Videon kan bara ses av den som är inloggad i laget.</p>')}
   const kind=b.k==='ex'?'Övning':b.k==='tac'?'Kombination':b.k==='vid'?'Video':'';
-  return `<article class="trb${r.gone?' gone':''}">${img}<div class="trbt"><div class="trbh">${min}${kind?`<span class="trk">${kind}</span>`:''}</div><h3>${r.e?`<a href="#to-${esc(r.e.id)}">${esc(r.name)}</a>`:r.t?`<a href="#t-${esc(r.t.id)}">${esc(r.name)}</a>`:vOk?`<a href="${esc(trVHref(b))}">${esc(r.name)}</a>`:esc(r.name)}</h3>${b.note?`<p class="trnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
+  return `<article class="trb${r.gone?' gone':''}">${img}<div class="trbt"><div class="trbh">${stn?`<span class="trstn">Station ${stn}</span>`:''}${min}${kind?`<span class="trk">${kind}</span>`:''}</div><h3>${r.e?`<a href="#to-${esc(r.e.id)}">${esc(r.name)}</a>`:r.t?`<a href="#t-${esc(r.t.id)}">${esc(r.name)}</a>`:vOk?`<a href="${esc(trVHref(b))}">${esc(r.name)}</a>`:esc(r.name)}</h3>${b.note?`<p class="trnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
 }
-function trBlocksHTML(s){return trGroups(s.blocks).map(g=>g.length>1?`<section class="trst"><div class="trsth">Stationer samtidigt · ${Math.max(...g.map(b=>+b.min||0))} min</div><div class="trstg">${g.map(trBlockHTML).join('')}</div></section>`:trBlockHTML(g[0])).join('')||'<div class="empty">Passet har inga block än.</div>'}
+function trT0s(s){const G=trGroups(s.blocks);if(!s.start)return G.map(()=>null);const[h,mm]=s.start.split(':').map(Number);let t=h*60+mm;return G.map(g=>{const a=t;t+=trGMin(g);return a})}
+function trBlocksHTML(s){const T=trT0s(s);return trGroups(s.blocks).map((g,gi)=>g.length>1?`<section class="trst"><div class="trsth">${trStHead(g)}</div>${trRot(g)?`<div class="trrotw">${trRotTable(g,T[gi])}</div>`:''}<div class="trstg">${g.map((b,k)=>trBlockHTML(b,trRot(g)?k+1:0)).join('')}</div></section>`:trBlockHTML(g[0])).join('')||'<div class="empty">Passet har inga block än.</div>'}
 async function trSessionPage(id){
   if(!trReady()){trLoading('Laddar passet…');try{await trLoad()}catch(e){const p=$('#trp');if(p)p.textContent='Kunde inte läsa passet. '+errMsg(e);return}}
   if(location.hash!=='#p-'+id)return;
@@ -3337,8 +3359,8 @@ async function trExToggle(e){
 }
 
 /* ---------- utskrift ---------- */
-function trPB(b,compact){
-  const r=trBlk(b),min=b.min?b.min+' min':'';
+function trPB(b,compact,stn){
+  const r=trBlk(b),min=(stn?'St. '+stn+(b.min?' · ':''):'')+(b.min?b.min+' min':'');
   if(compact)return `<div class="trpc"><b>${esc(min)}</b><span>${r.vid?'Video: ':''}${esc(r.name)}${r.vid&&b.at?' (från '+fmtDur(b.at)+')':''}${b.note?' – '+esc(b.note):''}</span></div>`;
   let x='';
   if(r.e){const d=r.e.data;x=`<div class="trpimg">${xStill(r.e.anim,-1)}</div>${d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:''}${d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:''}`}
@@ -3348,7 +3370,7 @@ function trPB(b,compact){
 }
 function trPrint(s,compact){
   const head=`<header class="trph"><h1>${esc(s.title||'Träning')}</h1><p>${esc([CUR.name,trWhen(s)].filter(Boolean).join(' · '))}</p>${s.note?`<p>${esc(s.note)}</p>`:''}</header>`;
-  const body=trGroups(s.blocks).map(g=>g.length>1?`<div class="trpst${compact?' c':''}"><div class="trpsth">Stationer samtidigt</div>${g.map(b=>trPB(b,compact)).join('')}</div>`:trPB(g[0],compact)).join('');
+  const T=trT0s(s),body=trGroups(s.blocks).map((g,gi)=>g.length>1?`<div class="trpst${compact?' c':''}"><div class="trpsth">${trStHead(g)}</div>${trRot(g)?`<div class="trprot">${trRotTable(g,T[gi])}</div>`:''}${g.map((b,k)=>trPB(b,compact,trRot(g)?k+1:0)).join('')}</div>`:trPB(g[0],compact)).join('');
   xPrint([`<div class="trpr${compact?' compact':''}">${head}${body}</div>`]);
 }
 
@@ -3363,11 +3385,12 @@ function peRender(){
   <div class="panel"><div class="row3">${tpl?'':`<div><label class="f" for="peday">Datum</label><input type="date" id="peday" value="${esc(s.day||'')}"></div>`}<div><label class="f" for="pestart">Starttid</label><input type="time" id="pestart" value="${esc(s.start||'')}"></div><div><label class="f" for="peplace">Plats (valfritt)</label><input type="text" id="peplace" maxlength="80" value="${esc(s.place||'')}"></div></div>
   <label class="f" for="penote">Anteckning till laget (valfritt)</label><textarea id="penote" rows="2" maxlength="2000">${esc(s.note||'')}</textarea></div>
   <h2 class="trh">Block <span class="muted" id="petot">${n?'Totalt '+n+' min'+(s.start?' · '+s.start+'–'+trEnd(s):''):''}</span></h2>
-  <ol class="peblocks">${s.blocks.map((b,i)=>{const r=trBlk(b);return `<li class="pe${b.par&&i?' par':''}" data-i="${i}">
+  <ol class="peblocks">${s.blocks.map((b,i)=>{const r=trBlk(b),gs=!(b.par&&i)&&s.blocks[i+1]&&s.blocks[i+1].par,G=gs?trGroups(s.blocks.slice(i))[0]:null;return `<li class="pe${b.par&&i?' par':''}${gs?' pest':''}" data-i="${i}">
     <div class="pehd"><span class="trk">${b.k==='ex'?'Övning':b.k==='tac'?'Kombination':b.k==='vid'?'Video':'Fritext'}</span>${b.k==='txt'?`<input type="text" data-f="name" maxlength="120" value="${esc(b.name||'')}" placeholder="Rubrik, t.ex. Uppvärmning – jogg och rörlighet" aria-label="Rubrik">`:`<b class="${r.gone?'gone':''}">${esc(r.name)}</b>`}
     <span class="pebt"><button class="ib" data-a="up" aria-label="Flytta upp"${i?'':' disabled'}>↑</button><button class="ib" data-a="dn" aria-label="Flytta ner"${i<s.blocks.length-1?'':' disabled'}>↓</button><button class="ib" data-a="rm" aria-label="Ta bort blocket">✕</button></span></div>
     <div class="perow"><label>Minuter <input type="number" data-f="min" min="0" max="300" value="${esc(b.min||'')}"></label>${b.k==='vid'?`<label>Start i videon <input type="text" class="peat" data-f="at" inputmode="numeric" maxlength="8" value="${b.at?fmtDur(b.at):''}" placeholder="t.ex. 12:30" aria-label="Starttid i videon, minuter och sekunder"></label>`:''}<input type="text" data-f="note" maxlength="1000" value="${esc(b.note||'')}" placeholder="Anteckning (valfritt)" aria-label="Anteckning">
-    ${i?`<label class="pepar"><input type="checkbox" data-f="par"${b.par?' checked':''}> Samtidigt som blocket ovan (station)</label>`:''}</div></li>`}).join('')}</ol>
+    ${i?`<label class="pepar"><input type="checkbox" data-f="par"${b.par?' checked':''}> Samtidigt som blocket ovan (station)</label>`:''}</div>
+    ${gs?`<div class="perot"><label class="pepar"><input type="checkbox" data-f="rot"${b.rot?' checked':''}> Dela in i grupper som byter station</label><span class="muted">${b.rot?esc(G.map((_,gi)=>trGrpName(gi)+': '+trRotSeq(G.length,gi).map(k=>trBlk(G[k]).name).join(' → ')).join(' · ')):`Grupp A börjar här, Grupp B på nästa station – alla byter samtidigt (${G.length} × stationstiden).`}</span></div>`:''}</li>`}).join('')}</ol>
   ${s.blocks.length?'':'<div class="empty">Lägg till övningar, kombinationer, videor eller fritext.</div>'}
   <div class="lrow peadd"><button class="btn" id="peaex">+ Övning</button><button class="btn" id="peatac">+ Kombination</button>${ME?'<button class="btn" id="peavid">+ Video</button>':''}<button class="btn" id="peatxt">+ Fritext</button></div>
   <div id="pepick"></div></div></main>`;
@@ -3379,7 +3402,7 @@ function peRender(){
   $('#pestart').onchange=e=>{s.start=e.target.value;tot()};
   $('#peplace').oninput=e=>{s.place=e.target.value};$('#penote').oninput=e=>{s.note=e.target.value};
   root.querySelectorAll('li.pe').forEach(li=>{const i=+li.dataset.i,b=s.blocks[i];
-    li.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;inp.oninput=inp.onchange=()=>{if(f==='par'){b.par=inp.checked;li.classList.toggle('par',inp.checked)}else if(f==='at'){const a=trAtParse(inp.value);b.at=a;inp.setCustomValidity(Number.isNaN(a)?'Skriv minuter:sekunder, t.ex. 12:30':'')}else if(f==='min')b.min=Math.max(0,Math.min(300,parseInt(inp.value)||0));else b[f]=inp.value;tot()}});
+    li.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;inp.oninput=inp.onchange=()=>{if(f==='par'||f==='rot'){b[f]=inp.checked;peRender();return}else if(f==='at'){const a=trAtParse(inp.value);b.at=a;inp.setCustomValidity(Number.isNaN(a)?'Skriv minuter:sekunder, t.ex. 12:30':'')}else if(f==='min')b.min=Math.max(0,Math.min(300,parseInt(inp.value)||0));else b[f]=inp.value;tot()}});
     li.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{const a=bt.dataset.a;if(a==='rm')s.blocks.splice(i,1);else{const j=a==='up'?i-1:i+1;[s.blocks[i],s.blocks[j]]=[s.blocks[j],s.blocks[i]]}if(s.blocks[0])s.blocks[0].par=false;peRender()})});
   const add=b=>{s.blocks.push(b);peRender();const l=root.querySelectorAll('li.pe');const x=l[l.length-1];if(x)x.scrollIntoView({block:'center'})};
   $('#peatxt').onclick=()=>{add({k:'txt',name:'',min:10,note:''});const l=root.querySelectorAll('li.pe [data-f=name]');if(l.length)l[l.length-1].focus()};
@@ -3402,7 +3425,7 @@ function peRender(){
     if(s.blocks.some(b=>b.k==='txt'&&!(b.name||'').trim())){st('Fritextblocken behöver en rubrik.');return}
     if(s.blocks.some(b=>b.k==='vid'&&Number.isNaN(b.at))){st('Starttiden i videon skrivs som minuter:sekunder, t.ex. 12:30.');return}
     root.querySelectorAll('.act2 button').forEach(b=>b.disabled=true);st('Sparar…');
-    const blocks=s.blocks.map((b,i)=>{const o={k:b.k,name:String(b.name||'').slice(0,120),min:Math.max(0,Math.min(300,+b.min||0)),note:String(b.note||'').slice(0,1000),par:!!(b.par&&i)};if(b.ref)o.ref=b.ref;if(b.k==='vid'){if(b.yt)o.yt=b.yt;if(b.th)o.th=1;if(b.tm)o.tm=b.tm;if(b.at>0)o.at=Math.min(43200,Math.floor(b.at))}return o});
+    const blocks=s.blocks.map((b,i)=>{const o={k:b.k,name:String(b.name||'').slice(0,120),min:Math.max(0,Math.min(300,+b.min||0)),note:String(b.note||'').slice(0,1000),par:!!(b.par&&i)};if(b.rot&&!o.par&&s.blocks[i+1]&&s.blocks[i+1].par)o.rot=true;if(b.ref)o.ref=b.ref;if(b.k==='vid'){if(b.yt)o.yt=b.yt;if(b.th)o.th=1;if(b.tm)o.tm=b.tm;if(b.at>0)o.at=Math.min(43200,Math.floor(b.at))}return o});
     try{const id=await rpc('tr_save',{p_team:CUR.id,p_id:s.id||null,p_body:{template:!!s.template,published:!!pub,day:s.day||null,start:s.start||null,place:s.place||'',title:s.title||'',note:s.note||'',blocks}});
       PE=null;TR=null;NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
     catch(e){root.querySelectorAll('.act2 button').forEach(b=>b.disabled=false);st(errMsg(e))}};
