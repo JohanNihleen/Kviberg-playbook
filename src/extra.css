@@ -566,9 +566,7 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
 .trpv .vbig{font-size:18px}
 .peat{width:6.5em}
 /* övningar: tidslinje med en rad per spelare */
-#xtlw .clip,#xvtl .clip{top:3px;height:21px}
-#xtlw .clip.k-pass,#xtlw .clip.k-shot,#xvtl .clip.k-pass,#xvtl .clip.k-shot{top:19px;height:13px;font-size:10px;padding:0 6px;z-index:4;border-width:1px}
-#xtlw .clip.k-pass .rh,#xtlw .clip.k-shot .rh{width:6px}
+#xtlw .clip.k-pass,#xtlw .clip.k-shot,#xvtl .clip.k-pass,#xvtl .clip.k-shot{z-index:4}
 .lane.xnol{display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--muted);height:44px}
 .tlnames .xdot{margin-right:0;flex:none}
 #xcw .vis{margin-top:6px}

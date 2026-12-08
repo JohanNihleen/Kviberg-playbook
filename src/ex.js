@@ -172,7 +172,7 @@ function xArrow(sim,c,o={}){
 function xFrame(sim,tm,o={}){
   const a=sim.a,i=xStep(sim,tm);let s='';
   if(!o.noArrows){const L=i>=0?sim.st[i].cl.slice():[];if(o.selC){const c=a.clips.find(c=>c.id===o.selC);if(c&&!L.includes(c))L.push(c)}
-    for(const c of L)if(!sim.warn[c.id])s+=xArrow(sim,c,{dim:o.role&&c.p!==o.role&&c.to!==o.role,sel:o.selC===c.id})}
+    let ar='';for(const c of L)if(!sim.warn[c.id])ar+=xArrow(sim,c,{dim:o.role&&c.p!==o.role&&c.to!==o.role,sel:o.selC===c.id});if(ar)s+=`<g class="pa">${ar}</g>`}
   const ps=a.pcs.filter(p=>p.k!=='ball').sort((x,y)=>(x.k==='cone'?0:1)-(y.k==='cone'?0:1)||(x.id===o.role)-(y.id===o.role));
   for(const p of ps)s+=xPieceSVG(p,xPos(sim,p.id,tm),{dim:o.role&&p.id!==o.role&&p.k!=='cone',hi:o.role===p.id,sel:o.sel===p.id});
   for(const b of xBalls(sim,tm))s+=xBallSVG(b);
@@ -279,7 +279,7 @@ function xView(e,preview){
   <div style="margin-top:8px">${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}${(d.tags||[]).map(c=>`<span class="tag">#${esc(c)}</span>`).join('')}</div>
   ${d.desc?`<p>${esc(d.desc)}</p>`:''}<p class="muted xfacts">${esc([xMeta(e),eq?'Utrustning: '+eq:''].filter(Boolean).join(' · '))}${e.team_name?`<br>Skapad av ${esc(e.team_name)}${e.by?' ('+esc(e.by)+')':''}`:''}</p></div>
   <div class="vpick"><div class="xbtns">${!preview&&e.can_edit?'<button class="btn" id="xed">Redigera</button>':''}${!preview&&xCanBank()?'<button class="btn" id="xcp">Gör egen kopia</button><button class="btn" id="xtm" hidden></button>':''}<button class="btn" id="xpr">Skriv ut</button>${!preview&&e.can_edit?'<button class="btn danger" id="xdel">Ta bort</button>':''}</div>
-  <div class="roles"><h3>Sida</h3><div class="chips"><button class="chip" id="xmir" aria-pressed="${mir}">⇋ Spegla</button><button class="chip" data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button></div></div>
+  <div class="roles"><h3>Sida</h3><div class="chips"><button class="chip" id="xmir" aria-pressed="${mir}">⇋ Spegla</button><button class="chip" data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button class="chip" data-vis="path" aria-pressed="${VIS.path}">↗ Banor</button></div></div>
   ${roles.length?`<div class="roles"><h3>Jag är</h3><div class="chips" id="xrch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${roles.map(p=>`<button class="chip me" data-r="${esc(p.id)}" aria-pressed="${role===p.id}">${xSw(p)}${esc(p.lab||(p.k==='gk'?'MV':'?'))}</button>`).join('')}</div></div>`:''}
   <div class="vctl"><div class="scrub" id="xscrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${sim.st.map((s,i)=>`<div style="flex:${s.d}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="xknob"></i></div>
   <div class="ctrl"><button class="ib" id="xrs" aria-label="Börja om">↺</button><button class="ib" id="xpv" aria-label="Föregående rörelse">‹</button><button class="pb" id="xpp" aria-label="Spela">▶</button><button class="ib" id="xnx" aria-label="Nästa rörelse">›</button><span class="stepno" id="xsn"></span>
@@ -374,7 +374,7 @@ function xPrint(list,head){
 const XPAD=14;
 function xOpenEditor(e,isNew){
   xLeave();e=clone(e);e.anim=xNorm(e.anim);e.data=e.data||{};for(const k of['cats','levels','tags'])if(!Array.isArray(e.data[k]))e.data[k]=[];
-  XE={e,isNew,mode:isNew||!e.anim.pcs.length?'setup':'move',tool:'sel',col:0,sel:null,selC:null,selM:null,pop:null,arm:null,hist:[],fut:[],msg:'',ok:false,time:0,playing:false,raf:0,speed:1,pxs:null,z:1,cx:null,cy:null,noPan:true};
+  XE={e,isNew,tab:null,mode:isNew||!e.anim.pcs.length?'setup':'move',tool:'sel',col:0,sel:null,selC:null,selM:null,pop:null,arm:null,hist:[],fut:[],msg:'',ok:false,time:0,playing:false,raf:0,speed:1,pxs:null,z:1,cx:null,cy:null,noPan:true};
   location.hash==='#ovning-edit'?xRenderEditor():(location.hash='#ovning-edit');
 }
 const xSnap=()=>JSON.stringify({n:XE.e.name,d:XE.e.data,a:XE.e.anim,r:XE.e.draft});
@@ -393,13 +393,13 @@ function xRenderEditor(){
   <div class="status" id="xsvst"></div>
   <div id="xai"></div>
   <div class="ed2 edmain"><section>
-   <div class="xsteps" id="xmode"></div><div class="tools" id="xtools"></div>
+   <div class="tools" id="xtools"></div>
    <div class="courtwrap" id="xcw"><svg id="xecv" viewBox="${xVB(e.anim)}" data-court="${e.anim.court}" style="cursor:crosshair;touch-action:none">${xCourt(e.anim)}<g id="xedyn"></g><g id="xhdl"></g></svg>
    <div class="zoomc" title="Zooma planen"><span aria-hidden="true">−</span><input type="range" class="zr" min="1" max="3" step="0.05" value="${XE.z}" aria-label="Zooma planen"><span aria-hidden="true">+</span></div>
-   <div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button></div><div class="apop" id="xpop" hidden></div></div>
-   <div class="edinfo"><span class="msg" id="xemsg"></span><span class="muted" id="xcell">Ruta: –</span></div>
-   <div id="xstepp"></div></section>
-  <div><div class="tlwrap" id="xtlw"></div><aside class="edside" id="xside">${xFormHTML()}</aside></div></div></div></main>`;
+   <div class="vis"><button data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button data-vis="path" aria-pressed="${VIS.path}" title="Visa eller dölj rörelsebanorna (pilarna)">↗ Banor</button></div><div class="apop" id="xpop" hidden></div></div>
+   <div class="edinfo"><span class="msg" id="xemsg"></span><span class="muted" id="xcell">Ruta: –</span></div></section>
+  <div class="tlwrap" id="xtlw"></div></div>
+  <aside class="edside" id="xside"><div class="ptabs" id="xptabs"></div><div id="xstepp"></div><div id="xform">${xFormHTML()}</div></aside></div></main>`;
   bindHeader();xBindEditor();xZoomBind($('#xecv'),e.anim,XE);if(XE.zapply)XE.zapply();xRefresh();
   if(XE.pxs==null)xFitTL();
   if(typeof xAiUI==='function')xAiUI();
@@ -425,7 +425,9 @@ function xRefresh(){
   if(XE.selC&&!a.clips.some(c=>c.id===XE.selC))XE.selC=null;
   if(XE.selM!=null&&!a.markers[XE.selM])XE.selM=null;
   if(XE.pop&&!xPc(a,XE.pop))XE.pop=null;
-  $('#xmode').innerHTML=`<button data-xm="setup" aria-current="${XE.mode==='setup'}" title="Ställ ut spelare, målvakter, bollar och koner">Uppställning</button><button data-xm="move" aria-current="${XE.mode==='move'}" title="Bygg rörelserna i tidslinjen">Rörelser</button>`;
+  if(XE.mode==='setup')XE.tab='setup';else if(!XE.tab||XE.tab==='setup')XE.tab='clip';
+  $('#xptabs').innerHTML=[['clip','Klipp'],['meta','Om övningen'],['setup','Uppställning']].map(([v,l])=>`<button data-ptab="${v}" aria-selected="${XE.tab===v}">${l}</button>`).join('');
+  $('#xform').hidden=XE.tab!=='meta';$('#xstepp').hidden=XE.tab==='meta';
   xTools();xDrawEd();xPanel();xDrawTL();
   const u=$('#xundo');if(u)u.disabled=!XE.hist.length;
   const eq=$('#xeq');if(eq)eq.textContent='Räknas ut från planen: '+(xEquip(a)||'inget än');
@@ -438,7 +440,7 @@ function xTools(){
     return;
   }
   el.innerHTML=XE.arm?`<span class="xtg"><button id="xdisarm">✕ Avbryt</button></span><span class="muted xtsel">${esc(xName(a,XE.arm.p))}: ${XT[XE.arm.t]}</span>`
-    :`<span class="muted">Klicka på en spelare och välj vad den ska göra – eller dra spelaren till en ruta. Nya rörelser börjar vid den röda tidsmarkören (${fmt(XE.time)} s).</span>`;
+    :'';
 }
 function xHint(){
   const a=XE.e.anim;
@@ -501,7 +503,7 @@ function xAddMarker(t){
 function xPanel(){
   const el=$('#xstepp'),a=XE.e.anim,sim=XE.sim;if(!el)return;
   if(XE.mode==='setup'){const p=XE.sel&&xPc(a,XE.sel);
-    el.innerHTML=p&&p.k!=='cone'&&p.k!=='ball'?`<div class="panel xpp"><label class="f" for="xlab">Namn på ${p.k==='gk'?'målvakten':'spelaren'} (nummer, bokstav eller position, högst 3 tecken) · står på ${esc(p.at)}</label><div class="xrow"><input type="text" id="xlab" maxlength="3" value="${esc(p.lab||'')}">${p.k==='p'?XCOL.map((c,i)=>`<button type="button" class="xcolb" data-pc="${i}" aria-pressed="${(p.c|0)===i}" title="${c[2]}" style="background:${c[0]}"></button>`).join(''):''}<button class="btn sm danger" id="xpdel">Ta bort</button></div></div>`:'';
+    el.innerHTML=p&&p.k!=='cone'&&p.k!=='ball'?`<div class="panel xpp"><label class="f" for="xlab">Namn på ${p.k==='gk'?'målvakten':'spelaren'} (nummer, bokstav eller position, högst 3 tecken) · står på ${esc(p.at)}</label><div class="xrow"><input type="text" id="xlab" maxlength="3" value="${esc(p.lab||'')}">${p.k==='p'?XCOL.map((c,i)=>`<button type="button" class="xcolb" data-pc="${i}" aria-pressed="${(p.c|0)===i}" title="${c[2]}" style="background:${c[0]}"></button>`).join(''):''}<button class="btn sm danger" id="xpdel">Ta bort</button></div></div>`:`<div class="panel xpp"><p class="muted" style="margin:0">Lägg till pjäser med knapparna ovanför planen. Klicka på en spelare eller målvakt för att byta namn eller färg. ${a.court==='full'?'Helplan':'Halvplan'} · ${esc(xEquip(a)||'inget utställt än')}</p></div>`;
     return}
   const c=XE.selC&&a.clips.find(x=>x.id===XE.selC);
   if(c){const g=sim.cs[c.id],s=g?g.s:c.s,ball=c.t==='pass'||c.t==='shot';
@@ -569,7 +571,7 @@ function xBindEditor(){
   $('#xcancel').onclick=()=>{if(XE.dirty&&!confirm('Lämna utan att spara ändringarna?'))return;const id=e.id;xStopEd();XE=null;location.hash=id?'#o-'+id:'#ovningar'};
   $('#xprev').onclick=()=>{xStopEd();xView({...clone(e),anim:xNorm(clone(e.anim))},true)};
   $('#xsave').onclick=xSave;
-  $('#xmode').onclick=ev=>{const b=ev.target.closest('[data-xm]');if(!b)return;xStopEd();XE.mode=b.dataset.xm;XE.pop=null;XE.arm=null;XE.msg='';if(XE.mode==='setup'){XE.selC=null;XE.selM=null}else if(!XT[XE.tool])XE.tool='sel';xRefresh()};
+  $('#xptabs').onclick=ev=>{const b=ev.target.closest('[data-ptab]');if(!b)return;xStopEd();XE.tab=b.dataset.ptab;XE.mode=XE.tab==='setup'?'setup':'move';XE.pop=null;XE.arm=null;XE.msg='';if(XE.mode==='setup'){XE.selC=null;XE.selM=null}xRefresh()};
   $('#xtools').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.id==='xdisarm'){XE.arm=null;xRefresh();return}
     if(b.dataset.xc){const to=b.dataset.xc;if(to===e.anim.court)return;xMut(()=>xConvert(e.anim,to),to==='full'?'Helplan – övningen ligger på högra planhalvan.':'Halvplan.');return}
@@ -595,7 +597,7 @@ function xBindEditor(){
     if(id==='xnote')xDrawTL();
     if(c&&id==='xcs'&&isFinite(v))xMut(()=>{c.s=r2(clamp(v,0,120));for(const o of a.clips)if(o!==c&&o.p===c.p&&XMOVES.includes(c.t)&&XMOVES.includes(o.t)&&o.s<c.s+c.d&&o.s+o.d>c.s)o.s=r2(c.s+c.d)});
     if(c&&id==='xcd'&&isFinite(v))xMut(()=>{c.d=r2(clamp(v,.2,10))})};
-  const side=$('#xside');
+  const side=$('#xform');
   side.oninput=ev=>{const k=ev.target.dataset.xf,d=e.data;XE.dirty=true;
     if(k){const v=ev.target.value;if(['pmin','pmax','min'].includes(k)){const n=parseInt(v,10);if(n>0)d[k]=Math.min(n,k==='min'?180:60);else delete d[k]}else d[k]=v}
     if(ev.target.id==='xf-tags')d.tags=ev.target.value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,15)};
