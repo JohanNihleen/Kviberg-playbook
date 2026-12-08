@@ -446,8 +446,8 @@ details.set summary{cursor:pointer;font-weight:700}
 .srcnote{margin:0 0 8px}
 /* header: lagväljare, huvudmeny, konto */
 .top.hasnav{border-bottom:0}
-.tl{display:flex;align-items:center;gap:14px;min-width:0}
-.tl .brand{flex:none}
+.top .tl{display:flex;align-items:center;gap:14px;min-width:0}
+.top .tl .brand{flex:none}
 .tp{display:flex;align-items:center;min-width:0}
 .tp summary,.tp.one{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.22);border:1.5px solid rgba(255,255,255,.3);color:var(--on);cursor:pointer;list-style:none;min-width:0}
 .tp.one{cursor:default}
@@ -477,9 +477,9 @@ details.set summary{cursor:pointer;font-weight:700}
 .tnav a[aria-current]{color:#fff;border-bottom-color:var(--red)}
 .tnav a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 .bdg{background:var(--red);color:#fff;border-radius:999px;font-size:12px;font-weight:800;min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
-.mob .tl{gap:8px}
+.mob .top .tl{gap:8px}
 .mob .brand .bn{display:none}
-.mob .top:not(.hasnav) .brand .bn,.mob .tl:not(:has(.tp)) .brand .bn{display:inline}
+.mob .top:not(.hasnav) .brand .bn,.mob .top .tl:not(:has(.tp)) .brand .bn{display:inline}
 .mob .tpn{font-size:16px}
 .mob .tp summary,.mob .tp.one{padding:4px 10px;gap:6px}
 .mob .tnav a{padding:10px 12px 8px;font-size:14px}
