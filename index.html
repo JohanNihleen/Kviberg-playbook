@@ -2685,6 +2685,64 @@ async function xSave(){
   catch(er){st.textContent=errMsg(er);const b=$('#xsave');if(b)b.disabled=false}
 }
 
+/* ---------- Playbook AI för övningar ---------- */
+const XAI_URL=SB_BASE+'/functions/v1/exercise-ai';
+const XCN=['röd','blå','gul'];
+const xNum=v=>String(Math.round(v*10)/10);
+function xRef(a,id){const p=xPc(a,id);return !p?'?':p.k==='gk'?'mv '+(p.lab||'MV'):XCN[p.c|0]+' '+p.lab}
+/* övningen som textformatet AI:n läser och skriver (samma som i supabase/functions/exercise-ai) */
+function xToText(e){
+  const a=e.anim,d=e.data||{},L=[];
+  L.push('namn '+(e.name||''),'plan '+(a.court==='full'?'hel':'halv'));
+  if(d.desc)L.push('beskrivning '+d.desc.replace(/\n/g,' '));
+  if((d.cats||[]).length)L.push('kategorier '+d.cats.join(', '));
+  if((d.levels||[]).length)L.push('nivå '+d.levels.join(', '));
+  if(d.pmin||d.pmax)L.push('spelare '+(d.pmin||d.pmax)+'-'+(d.pmax||d.pmin));
+  if(d.min)L.push('tid '+d.min);
+  if(d.equip)L.push('utrustning '+d.equip);
+  for(const[k,w]of[['syfte','syfte'],['org','organisation'],['genomf','genomförande'],['coach','coachning'],['vari','variationer']])if(d[k])for(const s of String(d[k]).split('\n'))if(s.trim())L.push(w+' '+s.trim());
+  if((d.tags||[]).length)L.push('taggar '+d.tags.join(', '));
+  if(e.draft)L.push('utkast ja');
+  L.push('pjäser');
+  for(const p of a.pcs){if(p.k==='p')L.push(XCN[p.c|0]+' '+(p.lab||'?')+' '+xNum(p.x)+' '+xNum(p.y));else if(p.k==='gk')L.push('mv '+(p.lab||'MV')+' '+xNum(p.x)+' '+xNum(p.y));else if(p.k==='cone')L.push('kon '+xNum(p.x)+' '+xNum(p.y))}
+  for(const b of a.pcs)if(b.k==='ball')L.push(b.h?'boll '+xRef(a,b.h):'boll '+xNum(b.x)+' '+xNum(b.y));
+  for(const s of a.steps){L.push('## '+(s.note||'').replace(/\n/g,' '));const tp=XTEMPO.find(([v])=>Math.abs(v-s.d)<.01);if(tp&&tp[1]!=='Normalt')L.push('tempo '+tp[1].toLowerCase());
+    for(const m of s.mv){const R=xRef(a,m.p);if(m.t==='pass')L.push(R+' pass '+xRef(a,m.to));else if(m.t==='shot')L.push(R+' skott');else L.push(R+' '+({run:'spring',dribble:'studs',screen:'spärr'})[m.t]+' '+xNum(m.to[0])+' '+xNum(m.to[1])+(m.via?' via '+xNum(m.via[0])+' '+xNum(m.via[1]):''))}}
+  return L.join('\n');
+}
+function xAiUI(){
+  const el=$('#xai');if(!el)return;
+  if(ROLE!=='coach'){el.innerHTML='';return}
+  const q=XE.aiQ||'';
+  el.innerHTML=`<div class="aitop"><div class="ai"><textarea id="xaiq" placeholder="Beskriv övningen med egna ord – t.ex. ”skott i två led från nio meter, alla med boll, byt led efter skott” eller ”Barcakontring 3 mot 2”. Finns det redan en övning kan du be om ändringar: ”lägg till en passare i mitten”.">${esc(q)}</textarea><button class="btn pri" id="xaig">Skapa med AI</button></div>
+  <div class="aist${XE.aiErr?' err':''}" id="xaist">${esc(XE.aiMsg||'Playbook AI bygger hela övningen – plan, uppställning, rörelser och texter. Ångra tar tillbaka det som var.')}</div></div>`;
+  const ta=$('#xaiq');ta.oninput=()=>{XE.aiQ=ta.value};
+  ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();xInterpret()}};
+  $('#xaig').onclick=xInterpret;
+  if(XE.aiBusy)$('#xaig').disabled=true;
+}
+function xAiSet(m,err){if(!XE)return;XE.aiMsg=m;XE.aiErr=!!err;const s=$('#xaist');if(s){s.textContent=m;s.className='aist'+(err?' err':'')}}
+async function xInterpret(){
+  const me=XE,q=(($('#xaiq')||{}).value||'').trim();if(!q){xAiSet('Skriv först vad övningen ska innehålla.',true);return}if(me.aiBusy)return;
+  me.aiBusy=true;$('#xaig').disabled=true;const t0=Date.now(),iv=setInterval(()=>xAiSet('Bygger övningen … '+Math.round((Date.now()-t0)/1000)+' s (brukar ta 20–60 s)'),500);
+  const e=me.e,empty=!e.anim.pcs.length&&!e.name.trim();
+  try{
+    const tk=await token();
+    const r=await fetch(XAI_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:JSON.stringify({team_id:CUR.id,prompt:q,current:empty?null:xToText(e),glossary:DATA.glossary||''})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.error)throw new Error(aiErr(j.error,j.detail));
+    if(XE!==me)return;
+    const x=j.exercise||{};if(!x.anim||!(x.anim.pcs||[]).length)throw new Error('AI:ns svar gick inte att läsa – försök beskriva övningen lite tydligare.');
+    clearInterval(iv);
+    xStopEd();me.hist.push(xSnap());me.fut=[];
+    e.name=x.name||e.name;e.data={cats:[],levels:[],tags:[],...(x.data||{})};e.anim=xNorm(x.anim);e.draft=true;
+    me.k=-1;me.sel=null;me.selM=null;me.tool='sel';me.dirty=true;me.msg='Övningen är inlagd som UTKAST – kontrollera den och spara. Ångra tar tillbaka det som var.';me.ok=true;
+    me.aiMsg='Klart på '+Math.round((Date.now()-t0)/1000)+' s. '+(j.summary||'');me.aiErr=false;me.aiBusy=false;
+    xRenderEditor();xEdPlay();
+  }catch(er){if(XE===me)xAiSet(er.message||String(er),true)}
+  finally{clearInterval(iv);me.aiBusy=false;const b=$('#xaig');if(b)b.disabled=false}
+}
+
 /* ---------- viewer ---------- */
 const SPEEDS=[.1,.25,.5,1];
 const ALTSEL={};
