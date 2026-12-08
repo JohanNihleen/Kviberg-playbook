@@ -609,6 +609,7 @@ input[type=date]{border:1.5px solid var(--line);background:var(--bg);color:var(-
 .vdcols{display:flex;gap:10px}
 .vdc{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid rgba(0,0,0,.35);cursor:pointer;padding:0}
 .vdc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.vm.x{background:#1fa971;border-radius:3px}.vlk2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);flex:0 0 auto}.vl.x .vlk2{color:#1fa971}
 .vm.d{background:#fff;border-radius:3px;border-color:var(--ink)}
 .vdp{margin:0}
 .vdp[hidden]{display:none}
@@ -1815,7 +1816,7 @@ async function videoPlay(arg){
   </div></main>`;
   bindHeader();VNOTE='';
   const el=$('#vv');
-  vLinksUI();vComments();vDrawings();
+  vLinksUI();vExLoad();vComments();vDrawings();
   const u=await signed([v.path].concat(v.thumb?[thumbPath(v)]:[]));
   if(!VP||VP.v!==v)return;
   if(v.thumb&&u[thumbPath(v)])el.poster=u[thumbPath(v)];
@@ -1861,21 +1862,29 @@ async function videoPlay(arg){
 function vJump(t){const el=$('#vv');if(!el)return;el.currentTime=Math.max(0,Math.min((el.duration||1e9)-0.05,t));el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* markeringar under videon: kommentarer (prick) och kombinationer (romb) */
 function vMarks(){const box=$('#vmk');if(!box||!VP)return;const D=VP.v.duration_s||1,pos=t=>Math.max(0,Math.min(100,100*t/D)).toFixed(2);
-  const m=[...VP.com.map(c=>({at:c.at,k:'c',t:fmtDur(c.at)+' · '+fullName(c)+': '+c.body.slice(0,60)})),...VP.v.links.filter(l=>l.at!=null).map(l=>({at:l.at,k:'t',t:fmtDur(l.at)+' · '+l.name})),...VP.dr.map(d=>({at:d.at,k:'d',t:fmtDur(d.at)+' · Ritning'+(d.note?': '+d.note.slice(0,60):'')}))];
+  const m=[...VP.com.map(c=>({at:c.at,k:'c',t:fmtDur(c.at)+' · '+fullName(c)+': '+c.body.slice(0,60)})),...VP.v.links.filter(l=>l.at!=null).map(l=>({at:l.at,k:'t',t:fmtDur(l.at)+' · '+l.name})),...(VP.v.ex||[]).filter(l=>l.at!=null).map(l=>({at:l.at,k:'x',t:fmtDur(l.at)+' · Övning: '+l.name})),...VP.dr.map(d=>({at:d.at,k:'d',t:fmtDur(d.at)+' · Ritning'+(d.note?': '+d.note.slice(0,60):'')}))];
   box.hidden=!m.length;
   box.innerHTML=m.map(x=>`<button type="button" class="vm ${x.k}" data-at="${x.at}" style="left:${pos(x.at)}%" title="${esc(x.t)}" aria-label="${esc(x.t)}"></button>`).join('')}
-/* kopplade kombinationer */
-function vLinksUI(msg){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,canLink=v.can_manage&&v.team_id===CUR.id;
+/* kopplade kombinationer och övningar */
+async function vExLoad(){const P=VP;if(!P)return;try{const L=await rpc('video_exlinks',{p_video:P.v.id,p_team:CUR.id});if(VP!==P)return;P.v.ex=L;vLinksUI();vMarks()}catch(e){}}
+async function vExBank(){const P=VP;try{if(!XB||XB.team!==CUR.id)await xLoad();if(VP===P)vLinksUI()}catch(e){}}
+function vLinksUI(msg){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,canLink=v.can_manage&&v.team_id===CUR.id,ex=v.ex||[];
   const own=DATA.tactics.slice().sort((a,b)=>(a.type===b.type?0:a.type==='off'?-1:1)||a.name.localeCompare(b.name,'sv'));
-  box.hidden=!v.links.length&&!canLink;
-  box.innerHTML=`<h3>Kombinationer i videon</h3>${v.links.length?`<div class="vlk">${v.links.map(l=>`<div class="vl" data-l="${l.id}">${l.at!=null?`<button class="vts" data-at="${l.at}" aria-label="Hoppa till ${fmtDur(l.at)}">${fmtDur(l.at)}</button>`:'<span class="vts none">–</span>'}<span class="vln">${esc(l.name||'Kombination')}</span><a class="btn sm" href="#t-${esc(l.tid)}">Visa</a>${canLink?`<button class="btn sm" data-ldel="${l.id}" aria-label="Ta bort kopplingen till ${esc(l.name||'')}">✕</button>`:''}</div>`).join('')}</div>`:'<p class="muted">Inga kombinationer kopplade än.</p>'}
-  ${canLink?(own.length?`<div class="vladd"><select id="vlsel" aria-label="Välj kombination"><option value="">Välj kombination…</option>${['off','def'].map(ty=>{const g=own.filter(t=>t.type===ty);return g.length?`<optgroup label="${ty==='off'?'Anfall':'Försvar'}">${g.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.src_team?' ('+esc(t.src_team_name||'')+')':''}</option>`).join('')}</optgroup>`:''}).join('')}</select><label class="chk"><input type="checkbox" id="vlat" checked> vid <b id="vlcat">${fmtDur(($('#vv')||{}).currentTime||0)}</b></label><button class="btn sm pri" id="vladd">Koppla</button></div><p class="fine">Spela fram till där ni kör kombinationen och tryck “Koppla”. Den syns då också i kombinationen under “Videor där vi kör den här”.</p>`:'<p class="fine">Laget har inga kombinationer att koppla än.</p>'):''}
+  const bank=XB&&XB.team===CUR.id?XB.exercises.slice().sort((a,b)=>a.name.localeCompare(b.name,'sv')):[];
+  if(canLink&&!(XB&&XB.team===CUR.id)&&!VP.xbReq){VP.xbReq=1;vExBank()}
+  const all=[...v.links.map(l=>({...l,k:'t'})),...ex.map(l=>({...l,k:'x'}))].sort((a,b)=>(a.at==null?-1:a.at)-(b.at==null?-1:b.at));
+  box.hidden=!all.length&&!canLink;
+  box.innerHTML=`<h3>Kombinationer och övningar i videon</h3>${all.length?`<div class="vlk">${all.map(l=>`<div class="vl ${l.k}">${l.at!=null?`<button class="vts" data-at="${l.at}" aria-label="Hoppa till ${fmtDur(l.at)}">${fmtDur(l.at)}</button>`:'<span class="vts none">–</span>'}<span class="vlk2">${l.k==='x'?'Övning':'Kombination'}</span><span class="vln">${esc(l.name||'')}</span><a class="btn sm" href="${l.k==='x'?'#to-'+esc(l.eid):'#t-'+esc(l.tid)}">Visa</a>${canLink?`<button class="btn sm" data-${l.k==='x'?'xdel':'ldel'}="${l.id}" aria-label="Ta bort kopplingen till ${esc(l.name||'')}">✕</button>`:''}</div>`).join('')}</div>`:'<p class="muted">Inga kombinationer eller övningar kopplade än.</p>'}
+  ${canLink?(own.length||bank.length?`<div class="vladd"><select id="vlsel" aria-label="Välj kombination eller övning"><option value="">Välj kombination eller övning…</option>${['off','def'].map(ty=>{const g=own.filter(t=>t.type===ty);return g.length?`<optgroup label="${ty==='off'?'Anfall':'Försvar'}">${g.map(t=>`<option value="t:${esc(t.id)}">${esc(t.name)}${t.src_team?' ('+esc(t.src_team_name||'')+')':''}</option>`).join('')}</optgroup>`:''}).join('')}${bank.length?`<optgroup label="Övningar">${bank.map(e=>`<option value="x:${esc(e.id)}">${esc(e.name)}</option>`).join('')}</optgroup>`:''}</select><label class="chk"><input type="checkbox" id="vlat" checked> vid <b id="vlcat">${fmtDur(($('#vv')||{}).currentTime||0)}</b></label><button class="btn sm pri" id="vladd">Koppla</button></div><p class="fine">Spela fram till där ni kör kombinationen eller övningen och tryck “Koppla”. Den syns då också under “Videor där vi kör den här”.</p>`:'<p class="fine">Laget har inga kombinationer eller övningar att koppla än.</p>'):''}
   <div class="status" id="vlst" role="status">${esc(msg||'')}</div>`;
   box.onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
     const d=e.target.closest('[data-ldel]');if(d){try{await rpc('video_link_delete',{p_id:+d.dataset.ldel});v.links=v.links.filter(l=>l.id!==+d.dataset.ldel);vLinksUI('Kopplingen är borttagen.');vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}return}
-    if(e.target.id==='vladd'){const id=$('#vlsel').value;if(!id){$('#vlst').textContent='Välj en kombination.';return}
-      const t=DATA.tactics.find(x=>x.id===id),el=$('#vv'),at=$('#vlat').checked&&el?el.currentTime:null;
-      try{await rpc('video_link_add',{p_video:v.id,p_tteam:t.src_team||CUR.id,p_tid:t.src_id||t.id,p_at:at});v.links=await rpc('video_links',{p_video:v.id,p_team:CUR.id});vLinksUI(`${t.name} är kopplad${at!=null?' vid '+fmtDur(at):''}.`);vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}}};
+    const x=e.target.closest('[data-xdel]');if(x){try{await rpc('video_exlink_delete',{p_id:+x.dataset.xdel});v.ex=(v.ex||[]).filter(l=>l.id!==+x.dataset.xdel);vLinksUI('Kopplingen är borttagen.');vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}return}
+    if(e.target.id==='vladd'){const val=$('#vlsel').value;if(!val){$('#vlst').textContent='Välj en kombination eller övning.';return}
+      const el=$('#vv'),at=$('#vlat').checked&&el?el.currentTime:null,[k,id]=[val.slice(0,1),val.slice(2)];
+      try{if(k==='t'){const t=DATA.tactics.find(x=>x.id===id);await rpc('video_link_add',{p_video:v.id,p_tteam:t.src_team||CUR.id,p_tid:t.src_id||t.id,p_at:at});v.links=await rpc('video_links',{p_video:v.id,p_team:CUR.id});vLinksUI(`${t.name} är kopplad${at!=null?' vid '+fmtDur(at):''}.`)}
+        else{const x=XB.exercises.find(q=>q.id===id);await rpc('video_exlink_add',{p_video:v.id,p_ex:id,p_at:at});v.ex=await rpc('video_exlinks',{p_video:v.id,p_team:CUR.id});vLinksUI(`${x?x.name:'Övningen'} är kopplad${at!=null?' vid '+fmtDur(at):''}.`)}
+        vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}}};
 }
 /* kommentarer */
 async function vComments(){const box=$('#vcom');if(!box||!VP)return;const P=VP;
@@ -2120,6 +2129,15 @@ async function tVideos(t0){if(!ME||!ROLE||ROLE==='view'||!CUR||t0.from_lib)retur
   const box=$('#tvid');if(!box)return;const P=VW;
   let L;try{L=await rpc('tactic_videos',{p_team:CUR.id,p_tteam:t0.src_team||CUR.id,p_tid:t0.src_id||t0.id})}catch(e){return}
   if(VW!==P||!L.length||!box.isConnected)return;
+  box.hidden=false;
+  box.innerHTML=`<h3>Videor där vi kör den här</h3><div class="tvl">${L.map(v=>`<div class="tvv"><a class="tvth" href="#v-${esc(v.id)}"${v.thumb?` data-thumb="${esc(thumbPath(v))}"`:''} aria-label="Öppna ${esc(v.title)}"><span class="vbig" aria-hidden="true">▶</span></a><div><a class="tvt" href="#v-${esc(v.id)}">${esc(v.title)}</a><div class="vmeta">${esc(vMeta(v))}</div>${v.at&&v.at.length?`<div class="tvat">${v.at.map(a=>`<a class="vts" href="#v-${esc(v.id)}@${Math.floor(a)}">${fmtDur(a)}</a>`).join('')}</div>`:''}</div></div>`).join('')}</div>`;
+  vThumbs()}
+
+/* ---------- övningsvyn: videor där vi kör den här ---------- */
+async function xVideos(e){if(!ME||!ROLE||ROLE==='view'||!CUR)return;
+  const box=$('#xvid');if(!box)return;const P=XV;
+  let L;try{L=await rpc('exercise_videos',{p_team:CUR.id,p_ex:e.id})}catch(er){return}
+  if(XV!==P||!L.length||!box.isConnected)return;
   box.hidden=false;
   box.innerHTML=`<h3>Videor där vi kör den här</h3><div class="tvl">${L.map(v=>`<div class="tvv"><a class="tvth" href="#v-${esc(v.id)}"${v.thumb?` data-thumb="${esc(thumbPath(v))}"`:''} aria-label="Öppna ${esc(v.title)}"><span class="vbig" aria-hidden="true">▶</span></a><div><a class="tvt" href="#v-${esc(v.id)}">${esc(v.title)}</a><div class="vmeta">${esc(vMeta(v))}</div>${v.at&&v.at.length?`<div class="tvat">${v.at.map(a=>`<a class="vts" href="#v-${esc(v.id)}@${Math.floor(a)}">${fmtDur(a)}</a>`).join('')}</div>`:''}</div></div>`).join('')}</div>`;
   vThumbs()}
@@ -2904,7 +2922,9 @@ async function trSessionPage(id){
 async function trExPage(id){
   if(!trReady()){trLoading('Laddar övningen…');try{await trLoad()}catch(e){const p=$('#trp');if(p)p.textContent='Kunde inte läsa övningen. '+errMsg(e);return}}
   if(location.hash!=='#to-'+id)return;
-  const e=TR.ex.get(id);if(!e){NOTE='Övningen finns inte längre.';location.hash='#traning';return}
+  let e=TR.ex.get(id);
+  if(!e&&ME){try{e=await rpc('tr_ex_get',{p_team:CUR.id,p_id:id});e.anim=xNorm(e.anim);e.data=e.data||{};TR.ex.set(e.id,e)}catch(er){e=null}if(location.hash!=='#to-'+id)return}
+  if(!e){NOTE='Övningen finns inte längre.';location.hash='#traning';return}
   XBACK=['#traning','← Träning'];try{xView(e)}finally{XBACK=null}
 }
 /* knapp i övningsvyn: lägg till/ta bort i Lagets övningar */

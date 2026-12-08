@@ -456,6 +456,7 @@ input[type=date]{border:1.5px solid var(--line);background:var(--bg);color:var(-
 .vdcols{display:flex;gap:10px}
 .vdc{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid rgba(0,0,0,.35);cursor:pointer;padding:0}
 .vdc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.vm.x{background:#1fa971;border-radius:3px}.vlk2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);flex:0 0 auto}.vl.x .vlk2{color:#1fa971}
 .vm.d{background:#fff;border-radius:3px;border-color:var(--ink)}
 .vdp{margin:0}
 .vdp[hidden]{display:none}

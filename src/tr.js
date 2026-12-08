@@ -116,7 +116,9 @@ async function trSessionPage(id){
 async function trExPage(id){
   if(!trReady()){trLoading('Laddar övningen…');try{await trLoad()}catch(e){const p=$('#trp');if(p)p.textContent='Kunde inte läsa övningen. '+errMsg(e);return}}
   if(location.hash!=='#to-'+id)return;
-  const e=TR.ex.get(id);if(!e){NOTE='Övningen finns inte längre.';location.hash='#traning';return}
+  let e=TR.ex.get(id);
+  if(!e&&ME){try{e=await rpc('tr_ex_get',{p_team:CUR.id,p_id:id});e.anim=xNorm(e.anim);e.data=e.data||{};TR.ex.set(e.id,e)}catch(er){e=null}if(location.hash!=='#to-'+id)return}
+  if(!e){NOTE='Övningen finns inte längre.';location.hash='#traning';return}
   XBACK=['#traning','← Träning'];try{xView(e)}finally{XBACK=null}
 }
 /* knapp i övningsvyn: lägg till/ta bort i Lagets övningar */

@@ -46,3 +46,18 @@ Senare (inte nu): gemensam e-Playbook-bank (plattformsadmin fyller, alla klubbar
 
 ## Meny
 Kombinationer · Träning · Videor · Laget · Övningsbank · Klubbens kombinationer · Klubben. Spelare ser Kombinationer, Träning, Videor.
+
+## Status (2026-12-08)
+Alla fyra stegen är byggda och live på app.e-playbook.org:
+1. Övningseditor + Övningsbank – `src/ex.js`, `supabase/sql/11_exercises.sql`.
+2. Playbook AI för övningar – edge function `exercise-ai` (`supabase/functions/exercise-ai/`, kunskap i `knowledge.ts`), knappen "Skapa med AI" i editorn (bara tränare).
+3. Träning – `src/tr.js`, `supabase/sql/12_training.sql`.
+4. Övningar i videor – `src/video.js` (panelen + `xVideos`), `supabase/sql/13_video_exercises.sql`.
+
+## Teknik
+- **Övningens animation** (`exercises.anim`) bygger på rörelser i steg, inte på kombinationernas tidslinje med klipp: `{v:1, court:'half'|'full', pcs:[{id,k:'p'|'gk'|'cone'|'ball',c,lab,x,y,h}], steps:[{note,d,mv:[{id,t:'run'|'dribble'|'screen'|'pass'|'shot',p,to,via}]}]}`. Halvplan x 0–20, y 0–20 (mål överst). Helplan x 0–40, y 0–20.
+- **AI** skriver ett enkelt textformat (se SYSTEM i `exercise-ai/index.ts`) som servern tolkar, kontrollerar och låter modellen rätta en gång. Samma kvot (`ai_begin`/`ai_refund`) som kombinationer.
+- **Träningspass** (`sessions`): block `[{k:'ex'|'tac'|'txt', ref, name, min, note, par}]`. `par` = körs samtidigt som blocket ovan (station). Mallar = `template=true`, utan lag och datum.
+- **Lagets övningar** (`team_exercises`). Badgen = publicerade pass från idag och framåt som användaren inte öppnat (`session_views`, tyst). Lagkod får `training` i `code_playbook`.
+- **Spelare** öppnar övningar via `#to-<id>`. Servern (`tr_ex_get`) släpper bara igenom övningar som laget använder: Lagets övningar, publicerade pass eller lagets videor.
+- **Videokopplingar** (`video_exercises`) har egen grön markering. Panelen heter "Kombinationer och övningar i videon".
