@@ -41,12 +41,12 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return[];const it=[];
-  if(ROLE)it.push(['home','#','Kombinationer']);
+  if(ROLE)it.push(['home','#','Kombinationer'],['videor','#videor','Videor']);
   if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0]);
   if(libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
   if(isAdminAny())it.push(['klubben','#klubben','Klubben']);
   return it}
-function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h||h.startsWith('t-')?'home':h}
+function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h}
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const RN=t=>ROLEN[t.role]||'';
@@ -258,7 +258,7 @@ async function clubPage(){
   bindHeader();const cs=$('#csel');if(cs)cs.onchange=()=>{CK=cs.value;clubPage()};
   await reloadClub();
 }
-async function reloadClub(msg){try{CA=await rpc('club_admin_info',{p_club:CK});if(location.hash!=='#klubben'||!$('#cp'))return;renderClub();if(msg)$('#cst').textContent=msg}catch(e){const c=$('#cp');if(c)c.textContent='Kunde inte läsa klubben. '+errMsg(e)}}
+async function reloadClub(msg){try{CA=await rpc('club_admin_info',{p_club:CK});CA.vu=await clubVideoUsage();if(location.hash!=='#klubben'||!$('#cp'))return;renderClub();if(msg)$('#cst').textContent=msg}catch(e){const c=$('#cp');if(c)c.textContent='Kunde inte läsa klubben. '+errMsg(e)}}
 async function refreshMe(){ME=await rpc('me');
   if(CUR&&!ME.teams.some(t=>t.id===CUR.id)){CUR=null;ROLE=null;DATA.tactics=[];applyTeam(null);const n=ME.teams.find(t=>t.status==='active');if(n){try{const d=await rpc('team_playbook',{p_team:n.id});CUR={...n};ls.set('kv-cur',n.id);load(d)}catch(e){}}}
   else if(CUR){const t=ME.teams.find(x=>x.id===CUR.id);if(t){CUR={...CUR,name:t.name};applyTeam(CUR)}}
@@ -267,7 +267,7 @@ function renderClub(){
   const A=CA,me=ME.profile.id,RL={player:'Spelare',coach:'Tränare'};
   const alink=A.admin_token?HERE()+'?join='+A.admin_token:'';
   const cnt=t=>[t.players+(t.players===1?' spelare':' spelare'),t.coaches+(t.coaches===1?' tränare':' tränare'),t.pending?t.pending+' väntar':'',t.tactics+(t.tactics===1?' kombination':' kombinationer')].filter(Boolean).join(' · ');
-  const teamRow=t=>`<div class="mrow" data-t="${esc(t.id)}"><div class="mt"><b class="tn">${esc(t.name)}</b>${t.youth?' <span class="rb">U13</span>':''}<div class="fine">${esc(cnt(t))}</div></div>
+  const teamRow=t=>`<div class="mrow" data-t="${esc(t.id)}"><div class="mt"><b class="tn">${esc(t.name)}</b>${t.youth?' <span class="rb">U13</span>':''}<div class="fine">${esc(cnt(t))}</div>${A.vu&&A.vu[t.id]?`<div class="fine vqr">Videor: ${A.vu[t.id].videos} st · ${fmtBytes(A.vu[t.id].used_bytes)} av ${A.vu[t.id].quota_gb} GB <button class="lnk" data-act="vq">Ändra kvot</button></div>`:''}</div>
     <button class="btn sm" data-act="open">Öppna</button><button class="btn sm" data-act="ren">Byt namn</button><button class="btn sm danger" data-act="del">Ta bort</button></div>`;
   const opts=(sel)=>A.teams.map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join('');
   const person=p=>`<div class="mrow pr" data-u="${esc(p.user_id)}">${avHTML(p,'sm')}<div class="mt"><b>${esc(fullName(p))}</b>${p.user_id===me?' <span class="muted">(du)</span>':''}
@@ -290,10 +290,13 @@ function renderClub(){
       if(b.id==='newal'){await rpc('club_link_admin',{p_club:CK});return reloadClub('Länken är skapad – kopiera den och skicka till personen.')}
       if(a==='open'&&!ur){if(!ME.teams.some(x=>x.id===t))await refreshMe();await switchTeam(t);return}
       if(a==='ren'){const row=b.closest('.mrow'),tn=row.querySelector('.tn');row.querySelector('.mt').innerHTML=`<div class="lrow"><input type="text" class="rn" value="${esc(T.name)}" maxlength="60" aria-label="Nytt namn för ${esc(T.name)}"><button class="btn sm pri" data-act="rensave">Spara</button><button class="btn sm" data-act="rencancel">Avbryt</button></div>`;const i=row.querySelector('.rn');i.focus();i.select();i.onkeydown=ev=>{if(ev.key==='Enter')row.querySelector('[data-act=rensave]').click();if(ev.key==='Escape')renderClub()};return}
+      if(a==='vq'){const q=b.closest('.vqr');q.innerHTML=`<span class="lrow"><label class="fine" for="vqn">Videokvot (GB)</label><input type="number" id="vqn" class="num" min="0" max="2000" value="${A.vu[t].quota_gb}"><button class="btn sm pri" data-act="vqsave">Spara</button><button class="btn sm" data-act="rencancel">Avbryt</button></span>`;$('#vqn').focus();return}
+      if(a==='vqsave'){const g=parseInt($('#vqn').value,10);st.textContent='Sparar…';await rpc('team_video_quota_set',{p_team:t,p_gb:g});return reloadClub(`Videokvoten för ${T.name} är nu ${g} GB.`)}
       if(a==='rencancel')return renderClub();
       if(a==='rensave'){const n=b.closest('.mrow').querySelector('.rn').value.trim();if(!n)return;st.textContent='Sparar…';await rpc('team_rename',{p_team:t,p_name:n});await refreshMe();return reloadClub(`Laget heter nu ${n}.`)}
       if(a==='del'){if(!b.dataset.c){b.dataset.c=1;b.textContent=T.tactics?`Säker? ${T.tactics} kombinationer raderas också`:'Säker? Laget raderas';return}
-        st.textContent='Tar bort…';await rpc('team_delete',{p_team:t});await refreshMe();return reloadClub(`Laget ${T.name} är borttaget.`)}
+        st.textContent='Tar bort…';try{const d=await rpc('videos_list',{p_team:t});const ps=d.videos.flatMap(v=>[v.path,thumbPath(v)]);if(ps.length)await SB.storage.from('videos').remove(ps)}catch(x){}
+        await rpc('team_delete',{p_team:t});await refreshMe();return reloadClub(`Laget ${T.name} är borttaget.`)}
       if(a==='arm'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('club_admin_remove',{p_club:CK,p_user:u});await refreshMe();
         if(u===me&&!isAdminAny()){location.hash='';return}return reloadClub(u===me?'Du är inte längre klubbadmin.':'Borttagen som klubbadmin.')}
       if(a==='ok'){await rpc('member_set',{p_team:t,p_user:u,p_status:'active'});return reloadClub('Godkänd.')}

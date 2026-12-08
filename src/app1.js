@@ -576,7 +576,7 @@ function fromText(src,base){
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let VW=null,ED=null;
-function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='bad_team'||c==='no_tactic')return'Det gick inte – ladda om sidan och försök igen.';if(c==='last_admin')return'Klubben måste ha minst en klubbadmin.';if(c==='not_in_club')return'Personen är inte med i klubben.';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
+function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='bad_team'||c==='no_tactic')return'Det gick inte – ladda om sidan och försök igen.';if(c==='over_quota')return'Lagets videolagring är full – ta bort gamla videor eller be klubbadmin höja kvoten.';if(c==='too_long')return'Videon är för lång – max 2 timmar.';if(c==='too_large')return'Filen är för stor – max 2 GB.';if(c==='terms')return'Bocka i texten om samtycke först.';if(c==='not_uploaded')return'Filen kom inte fram – försök igen.';if(c==='bad_quota')return'Ange ett antal GB mellan 0 och 2000.';if(c==='last_admin')return'Klubben måste ha minst en klubbadmin.';if(c==='not_in_club')return'Personen är inte med i klubben.';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
 function backup(){ls.set('kv-backup',JSON.stringify({at:Date.now(),data:DATA}))}
 async function saveTactic(t){
   try{t=norm(t);await rpc('tactic_save',{p_team:CUR.id,p_tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
@@ -591,12 +591,15 @@ addEventListener('resize',()=>{const m=isMob();if(m===MOB)return;MOB=m;document.
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
 function route(){
-  stopView();
+  stopView();vLeave();
   const h=decodeURIComponent(location.hash.slice(1));
   if(h==='klubben'&&ME&&isAdminAny()&&!ED)return clubPage();
   if(h==='klubbkomb'&&ME&&libClubs().length&&!ED)return libPage();
   if(!ROLE){if(ME)return h==='profil'?profilePage():noTeam();return gate()}
   if(ED)return renderEditor();
+  if(ME&&h==='videor')return videoPage();
+  if(ME&&h==='videor-ny')return uploadPage();
+  if(ME&&h.startsWith('v-'))return videoPlay(h.slice(2));
   if(h==='profil'&&ME)return profilePage();
   if(h==='laget'&&canManage())return teamPage();
   if(h.startsWith('t-')){const t=DATA.tactics.find(x=>x.id===h.slice(2));if(t)return openView(t)}
