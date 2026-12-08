@@ -54,7 +54,7 @@ async function vThumbs(){const els=[...document.querySelectorAll('[data-thumb]')
 async function vRemove(v){try{await SB.storage.from('videos').remove([v.path,thumbPath(v)])}catch(e){}await rpc('video_delete',{p_id:v.id})}
 
 /* ---------- spelare ---------- */
-function vLeave(){if(VP){vSendPos(true);VP=null}}
+function vLeave(){if(VP){vSendPos(true);if(VP.raf)cancelAnimationFrame(VP.raf);if(VP.ro)VP.ro.disconnect();VP=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 async function videoPlay(arg){
   const[id,atS]=String(arg).split('@'),at0=atS!=null&&isFinite(+atS)?+atS:null;
   if(!VD||VD.team!==CUR.id||!VD.videos.some(v=>v.id===id)){try{await vLoad()}catch(e){NOTE='Kunde inte öppna videon. '+errMsg(e);location.hash='#videor';return}}
@@ -63,13 +63,15 @@ async function videoPlay(arg){
     if(tm&&tm!==CUR.id&&ME.teams.some(t=>t.id===tm&&t.status==='active')){videoPlay.hop=1;try{await openTeam(tm)}finally{videoPlay.hop=0}return}}
   if(!v){NOTE='Videon finns inte (längre) i '+CUR.name+'.';location.hash='#videor';return}
   const mgr=isMgr(),own=v.team_id===CUR.id,canLink=v.can_manage&&own;
-  VP={v,view:null,max:0,lastMax:0,sent:0,A:null,B:null,ended:false,fps:30,com:[],cat:null};
+  VP={v,view:null,max:0,lastMax:0,sent:0,A:null,B:null,ended:false,fps:30,com:[],cat:null,dr:[],drawing:null,shown:null,lastT:0,raf:0,H:562.5};
   root.innerHTML=header()+`<main class="g"><div class="wrap"><a class="back" href="#videor">← Videor</a>
-  <div class="vplayer"><video id="vv" controls playsinline preload="metadata"></video></div>
+  <div class="vplayer"><video id="vv" controls playsinline preload="metadata"></video><svg class="vdraw" id="vdraw" aria-hidden="true"></svg><div class="vdnote" id="vdnote" hidden></div></div>
+  <div class="vdbar" id="vdbar" hidden></div>
   <div class="vmk" id="vmk" aria-label="Markeringar i videon"></div>
   <div class="vtools" role="toolbar" aria-label="Analysverktyg">
     <div class="chips" id="vspd">${[0.25,0.5,1].map(s=>`<button class="chip" data-spd="${s}" aria-pressed="${s===1}">${String(s).replace('.',',')}×</button>`).join('')}</div>
     <div class="vbtns"><button class="btn sm" data-t="-5" aria-label="Bakåt 5 sekunder">−5 s</button><button class="btn sm" data-f="-1" aria-label="En bild bakåt">‹ bild</button><button class="btn sm" data-f="1" aria-label="En bild framåt">bild ›</button><button class="btn sm" data-t="5" aria-label="Framåt 5 sekunder">+5 s</button></div>
+    ${mgr?'<div class="vbtns"><button class="btn sm pri" id="vdrawb" aria-label="Rita på bilden">✎ Rita</button></div>':''}<label class="chk vdp" id="vdpw" hidden><input type="checkbox" id="vdpause"${ls.get('kv-drpause')==='0'?'':' checked'}> Pausa vid ritningar</label>${document.fullscreenEnabled?'<button class="btn sm" id="vfs" aria-label="Helskärm med ritningar">⛶ Helskärm</button>':''}
     <div class="vbtns vab"><button class="btn sm" id="vA">A</button><button class="btn sm" id="vB">B</button><button class="btn sm" id="vAB" hidden>Stoppa loop</button><span class="fine" id="vABt">Loopa ett avsnitt: sätt A och B</span></div>
   </div>
   <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${esc(v.description)}</p>`:''}<p class="fine">${v.by?'Uppladdad av '+esc(v.by)+' · ':''}${fmtDay(v.created_at)} · ${fmtDur(v.duration_s)}</p></div>
@@ -85,7 +87,7 @@ async function videoPlay(arg){
   </div></main>`;
   bindHeader();VNOTE='';
   const el=$('#vv');
-  vLinksUI();vComments();
+  vLinksUI();vComments();vDrawings();
   const u=await signed([v.path].concat(v.thumb?[thumbPath(v)]:[]));
   if(!VP||VP.v!==v)return;
   if(v.thumb&&u[thumbPath(v)])el.poster=u[thumbPath(v)];
@@ -94,9 +96,14 @@ async function videoPlay(arg){
   if(at0!=null){el.addEventListener('loadedmetadata',()=>{el.currentTime=Math.min(at0,(el.duration||at0+1)-0.1)},{once:true});history.replaceState(null,'','#v-'+v.id)}
   el.addEventListener('play',()=>{if(el.currentTime<0.5||VP.ended){VP.ended=false;vStartView()}});
   el.addEventListener('ended',()=>{VP.ended=true;vSendPos(true)});
-  el.addEventListener('pause',()=>vSendPos(true));
+  el.addEventListener('pause',()=>{vSendPos(true);vdCheck()});
+  el.addEventListener('seeked',()=>{if(!VP)return;VP.lastT=el.currentTime;vdCheck()});
+  el.addEventListener('loadedmetadata',vdRect);
+  if(window.ResizeObserver){VP.ro=new ResizeObserver(()=>vdRect());VP.ro.observe($('.vplayer'))}
+  VP.raf=requestAnimationFrame(vdTick);
   el.addEventListener('timeupdate',()=>{if(!VP)return;VP.max=Math.max(VP.max,el.currentTime);
     if(VP.A!=null&&VP.B!=null&&el.currentTime>=VP.B){el.currentTime=VP.A}
+    vdCross();
     if(VP.cat==null){const c=$('#vcat');if(c)c.textContent=fmtDur(el.currentTime)}
     const lc=$('#vlcat');if(lc)lc.textContent=fmtDur(el.currentTime);
     if(Date.now()-VP.sent>10000)vSendPos()});
@@ -108,7 +115,11 @@ async function videoPlay(arg){
   $('#vAB').onclick=()=>{VP.A=VP.B=null;vABshow()};
   $('#vlike').onclick=async()=>{const b=$('#vlike'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
     try{const n=await rpc('video_like',{p_video:v.id,p_team:CUR.id,p_on:on});v.liked=on;v.likes=n;b.querySelector('span').textContent=n;if(mgr)vStats()}catch(e){b.setAttribute('aria-pressed',!on)}};
-  $('#vmk').onclick=e=>{const b=e.target.closest('[data-at]');if(b)vJump(+b.dataset.at)};
+  $('#vmk').onclick=e=>{const b=e.target.closest('[data-at]');if(!b)return;if(b.classList.contains('d'))el.pause();vJump(+b.dataset.at)};
+  const db=$('#vdrawb');if(db)db.onclick=()=>VP.drawing?vdStop():vdStart(null);
+  $('#vdpause').onchange=e=>ls.set('kv-drpause',e.target.checked?'1':'0');
+  const fs=$('#vfs');if(fs)fs.onclick=()=>{const p=$('.vplayer');document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})};
+  vdBind();
   if(mgr)vStats();
   const ed=$('#vedit');if(ed)ed.onclick=()=>vEditForm(v);
   const sh=$('#vshare');if(sh)sh.onclick=()=>vShareUI(v);
@@ -122,7 +133,7 @@ async function videoPlay(arg){
 function vJump(t){const el=$('#vv');if(!el)return;el.currentTime=Math.max(0,Math.min((el.duration||1e9)-0.05,t));el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* markeringar under videon: kommentarer (prick) och kombinationer (romb) */
 function vMarks(){const box=$('#vmk');if(!box||!VP)return;const D=VP.v.duration_s||1,pos=t=>Math.max(0,Math.min(100,100*t/D)).toFixed(2);
-  const m=[...VP.com.map(c=>({at:c.at,k:'c',t:fmtDur(c.at)+' · '+fullName(c)+': '+c.body.slice(0,60)})),...VP.v.links.filter(l=>l.at!=null).map(l=>({at:l.at,k:'t',t:fmtDur(l.at)+' · '+l.name}))];
+  const m=[...VP.com.map(c=>({at:c.at,k:'c',t:fmtDur(c.at)+' · '+fullName(c)+': '+c.body.slice(0,60)})),...VP.v.links.filter(l=>l.at!=null).map(l=>({at:l.at,k:'t',t:fmtDur(l.at)+' · '+l.name})),...VP.dr.map(d=>({at:d.at,k:'d',t:fmtDur(d.at)+' · Ritning'+(d.note?': '+d.note.slice(0,60):'')}))];
   box.hidden=!m.length;
   box.innerHTML=m.map(x=>`<button type="button" class="vm ${x.k}" data-at="${x.at}" style="left:${pos(x.at)}%" title="${esc(x.t)}" aria-label="${esc(x.t)}"></button>`).join('')}
 /* kopplade kombinationer */
@@ -186,6 +197,7 @@ function vSendPos(force){const P=VP;if(!P||!P.view)return;if(!force&&P.max-P.las
   P.lastMax=P.max;P.sent=Date.now();rpc('video_view_pos',{p_view:P.view,p_pos:P.max}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vSendPos(true)});
 document.addEventListener('keydown',e=>{if(!VP||!$('#vv')||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(VP.drawing){if(e.key==='Escape')vdStop();else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();vdUndo()}return}
   if(e.key==='ArrowLeft'){e.preventDefault();vSeek(-5)}else if(e.key==='ArrowRight'){e.preventDefault();vSeek(5)}
   else if(e.key===','){vFrame(-1)}else if(e.key==='.'){vFrame(1)}
   else if(e.key===' '&&e.target.tagName!=='VIDEO'&&e.target.tagName!=='BUTTON'){e.preventDefault();const el=$('#vv');el.paused?el.play():el.pause()}});
@@ -383,4 +395,86 @@ async function tVideos(t0){if(!ME||!ROLE||ROLE==='view'||!CUR||t0.from_lib)retur
   box.hidden=false;
   box.innerHTML=`<h3>Videor där vi kör den här</h3><div class="tvl">${L.map(v=>`<div class="tvv"><a class="tvth" href="#v-${esc(v.id)}"${v.thumb?` data-thumb="${esc(thumbPath(v))}"`:''} aria-label="Öppna ${esc(v.title)}"><span class="vbig" aria-hidden="true">▶</span></a><div><a class="tvt" href="#v-${esc(v.id)}">${esc(v.title)}</a><div class="vmeta">${esc(vMeta(v))}</div>${v.at&&v.at.length?`<div class="tvat">${v.at.map(a=>`<a class="vts" href="#v-${esc(v.id)}@${Math.floor(a)}">${fmtDur(a)}</a>`).join('')}</div>`:''}</div></div>`).join('')}</div>`;
   vThumbs()}
+
+/* ---------- ritningar (steg 3): tränare ritar på en tidpunkt, videon pausar där ---------- */
+const DCOL={r:'#ff3b30',y:'#ffd60a',w:'#ffffff'},DCOLN={r:'Röd',y:'Gul',w:'Vit'};
+const DTOOL=[['a','Pil','↗'],['l','Linje','／'],['c','Cirkel','◯'],['f','Frihand','〰'],['r','Spelarring','⬭']];
+const r4=x=>Math.round(Math.max(0,Math.min(1,x))*1e4)/1e4;
+async function vDrawings(){const P=VP;try{P.dr=await rpc('video_drawings',{p_video:P.v.id,p_team:CUR.id})}catch(e){P.dr=[]}
+  if(VP!==P)return;const w=$('#vdpw');if(w)w.hidden=!P.dr.length;vMarks();vdCheck()}
+/* lägg SVG:n exakt över videobilden (svarta kanter räknas bort) */
+function vdRect(){const el=$('#vv'),svg=$('#vdraw');if(!el||!svg||!VP)return;const vw=el.videoWidth,vh=el.videoHeight;if(!vw||!vh){svg.style.display='none';return}
+  const cw=el.clientWidth,ch=el.clientHeight,s=Math.min(cw/vw,ch/vh),w=vw*s,h=vh*s,l=el.offsetLeft+(cw-w)/2,t=el.offsetTop+(ch-h)/2;
+  VP.H=1000*h/w;Object.assign(svg.style,{display:'block',left:l+'px',top:t+'px',width:w+'px',height:h+'px'});svg.setAttribute('viewBox',`0 0 1000 ${VP.H.toFixed(1)}`);
+  const n=$('#vdnote');if(n){n.style.left=(l+10)+'px';n.style.top=(t+10)+'px';n.style.maxWidth=Math.max(200,w-20)+'px'}
+  vdRender()}
+function vdShape(s,H){const P=[];for(let i=0;i<s.p.length;i+=2)P.push([s.p[i]*1000,s.p[i+1]*H]);if(!P.length)return'';
+  const col=DCOL[s.c]||DCOL.r,sw=7,f=n=>n.toFixed(1);let d='',extra='';
+  const [a,b]=[P[0],P[P.length-1]];
+  if(s.k==='l'||s.k==='a'){let e=b;if(s.k==='a'){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),L=Math.hypot(b[0]-a[0],b[1]-a[1]),hl=Math.min(36,L*.6),hw=hl*.75;
+      e=[b[0]-Math.cos(ang)*hl*.7,b[1]-Math.sin(ang)*hl*.7];
+      const p1=[b[0]-Math.cos(ang)*hl+Math.sin(ang)*hw/2,b[1]-Math.sin(ang)*hl-Math.cos(ang)*hw/2],p2=[b[0]-Math.cos(ang)*hl-Math.sin(ang)*hw/2,b[1]-Math.sin(ang)*hl+Math.cos(ang)*hw/2];
+      extra=`<polygon points="${f(b[0])},${f(b[1])} ${f(p1[0])},${f(p1[1])} ${f(p2[0])},${f(p2[1])}" fill="${col}" stroke="rgba(0,0,0,.55)" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>`}
+    d=`M${f(a[0])} ${f(a[1])}L${f(e[0])} ${f(e[1])}`}
+  else if(s.k==='f')d='M'+P.map(q=>f(q[0])+' '+f(q[1])).join('L');
+  else if(s.k==='c'){const r=Math.max(8,Math.hypot(b[0]-a[0],b[1]-a[1]));return `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(r)}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="${sw+5}"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="${f(r)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`}
+  else if(s.k==='r'){const rx=Math.max(14,Math.hypot(b[0]-a[0],b[1]-a[1])),ry=rx*.38;return `<ellipse cx="${f(a[0])}" cy="${f(a[1])}" rx="${f(rx)}" ry="${f(ry)}" fill="${col}" fill-opacity=".18" stroke="rgba(0,0,0,.55)" stroke-width="${sw+5}"/><ellipse cx="${f(a[0])}" cy="${f(a[1])}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`}
+  return `<path d="${d}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="${sw+5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>${extra}`}
+function vdRender(){const svg=$('#vdraw');if(!svg||!VP)return;const D=VP.drawing||VP.shown;svg.innerHTML=D?D.shapes.map(s=>vdShape(s,VP.H)).join(''):''}
+function vdShow(d){if(!VP||VP.shown===d)return;VP.shown=d;vdRender();const n=$('#vdnote');if(!n)return;
+  if(!d||VP.drawing){n.hidden=true;n.innerHTML='';return}
+  n.hidden=false;n.innerHTML=`${d.note?`<p>${esc(d.note)}</p>`:''}<div class="vdn"><span>✎ ${esc(d.by||'Tränare')} · ${fmtDur(d.at)}</span><button type="button" class="btn sm pri" data-dn="go">Fortsätt ▶</button>${d.can_edit?'<button type="button" class="btn sm" data-dn="edit">Ändra</button><button type="button" class="btn sm" data-dn="del">Ta bort</button>':''}</div>`;
+  n.onclick=async e=>{const b=e.target.closest('[data-dn]');if(!b)return;const el=$('#vv');
+    if(b.dataset.dn==='go'){el.play();return}
+    if(b.dataset.dn==='edit'){vdStart(d);return}
+    if(b.dataset.dn==='del'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Säker?';return}
+      try{await rpc('video_drawing_delete',{p_id:d.id});VP.dr=VP.dr.filter(x=>x.id!==d.id);VP.shown=null;vdShow(null);vDrawings()}catch(er){b.textContent=errMsg(er)}}}}
+/* vilken ritning syns nu? (pausad på dess tidpunkt) */
+function vdCheck(){if(!VP||VP.drawing)return;const el=$('#vv');if(!el)return;
+  if(!el.paused){vdShow(null);return}const t=el.currentTime;vdShow(VP.dr.find(d=>Math.abs(d.at-t)<0.12)||null)}
+function vdCross(){if(!VP)return;const el=$('#vv');if(!el||el.paused||VP.drawing)return;const t=el.currentTime,pz=$('#vdpause');
+  if((!pz||pz.checked)&&VP.dr.length&&t>VP.lastT&&t-VP.lastT<1.5){const d=VP.dr.find(x=>x.at>VP.lastT+0.001&&x.at<=t+0.001);
+    if(d){el.pause();el.currentTime=d.at;VP.lastT=d.at;vdShow(d);return}}
+  VP.lastT=t;if(VP.shown)vdShow(null)}
+/* rAF ger exakt stopp; timeupdate tar över om fliken ligger i bakgrunden */
+function vdTick(){if(!VP)return;vdCross();VP.raf=requestAnimationFrame(vdTick)}
+/* ritläge */
+function vdStart(d){const el=$('#vv');if(!el||!VP)return;el.pause();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(d)el.currentTime=d.at;
+  VP.drawing={id:d?d.id:null,at:d?d.at:el.currentTime,shapes:d?JSON.parse(JSON.stringify(d.shapes)):[],note:d?d.note:'',tool:ls.get('kv-dtool')||'a',color:ls.get('kv-dcol')||'r'};
+  VP.shown=null;$('#vdnote').hidden=true;el.controls=false;$('#vdraw').classList.add('on');
+  const b=$('#vdrawb');if(b){b.textContent='Avsluta ritläge';b.setAttribute('aria-pressed','true')}
+  vdBar();vdRender();$('#vdbar').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function vdStop(){if(!VP)return;VP.drawing=null;const el=$('#vv');if(el)el.controls=true;$('#vdraw').classList.remove('on');const bar=$('#vdbar');bar.hidden=true;bar.innerHTML='';
+  const b=$('#vdrawb');if(b){b.textContent='✎ Rita';b.setAttribute('aria-pressed','false')}VP.shown=null;vdRender();vdCheck()}
+function vdUndo(){if(VP&&VP.drawing){VP.drawing.shapes.pop();vdRender();vdBarState()}}
+function vdBar(){const D=VP.drawing,bar=$('#vdbar');bar.hidden=false;
+  bar.innerHTML=`<div class="vdrow"><div class="chips" role="group" aria-label="Verktyg">${DTOOL.map(([k,l,i])=>`<button type="button" class="chip" data-tool="${k}" aria-pressed="${D.tool===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join('')}</div>
+  <div class="vdcols" role="group" aria-label="Färg">${Object.keys(DCOL).map(c=>`<button type="button" class="vdc" data-col="${c}" style="--c:${DCOL[c]}" aria-pressed="${D.color===c}" aria-label="${DCOLN[c]}" title="${DCOLN[c]}"></button>`).join('')}</div>
+  <div class="vbtns"><button type="button" class="btn sm" id="vdundo">↶ Ångra</button><button type="button" class="btn sm" id="vdclr">Rensa</button></div></div>
+  <div class="vdrow"><input type="text" id="vdtxt" maxlength="500" placeholder="Text till ritningen (valfri), t.ex. Här ska V2 kliva ut" value="${esc(D.note)}" aria-label="Text till ritningen"><button type="button" class="btn sm pri" id="vdsave">Spara ritning</button><button type="button" class="btn sm" id="vdcancel">Avbryt</button></div>
+  <p class="fine" id="vdinfo">Rita direkt på bilden. Ritningen sparas vid <b>${fmtDur(D.at)}</b> – videon pausar där när laget spelar upp den.</p><div class="status" id="vdst" role="status"></div>`;
+  bar.onclick=e=>{const t=e.target.closest('[data-tool]');if(t){D.tool=t.dataset.tool;ls.set('kv-dtool',D.tool);bar.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===t));return}
+    const c=e.target.closest('[data-col]');if(c){D.color=c.dataset.col;ls.set('kv-dcol',D.color);bar.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',x===c));return}};
+  $('#vdundo').onclick=vdUndo;$('#vdclr').onclick=()=>{D.shapes=[];vdRender();vdBarState()};
+  $('#vdtxt').oninput=e=>{D.note=e.target.value};
+  $('#vdcancel').onclick=vdStop;
+  $('#vdsave').onclick=async()=>{if(!D.shapes.length){$('#vdst').textContent='Rita något först.';return}$('#vdst').textContent='Sparar…';
+    try{await rpc('video_drawing_save',{p_video:VP.v.id,p_team:CUR.id,p_id:D.id,p_at:D.at,p_shapes:D.shapes,p_note:D.note.trim()});
+      const at=D.at;vdStop();await vDrawings();const el=$('#vv');if(el){el.pause();el.currentTime=at}}catch(er){$('#vdst').textContent=errMsg(er)}};
+  vdBarState()}
+function vdBarState(){const D=VP&&VP.drawing;if(!D)return;const u=$('#vdundo'),c=$('#vdclr');if(u)u.disabled=!D.shapes.length;if(c)c.disabled=!D.shapes.length}
+function vdBind(){const svg=$('#vdraw');if(!svg)return;let cur=null;
+  const pt=e=>{const r=svg.getBoundingClientRect();return[r4((e.clientX-r.left)/r.width),r4((e.clientY-r.top)/r.height)]};
+  svg.onpointerdown=e=>{const D=VP&&VP.drawing;if(!D||e.button>0)return;e.preventDefault();svg.setPointerCapture(e.pointerId);
+    const [x,y]=pt(e);cur={k:D.tool,c:D.color,p:D.tool==='f'?[x,y]:[x,y,x,y]};D.shapes.push(cur);vdRender()};
+  svg.onpointermove=e=>{if(!cur)return;const [x,y]=pt(e),p=cur.p;
+    if(cur.k==='f'){const lx=p[p.length-2],ly=p[p.length-1];if(Math.hypot(x-lx,(y-ly)*VP.H/1000)>0.004){p.push(x,y)}}else{p[2]=x;p[3]=y}vdRender()};
+  const end=()=>{if(!cur)return;const D=VP.drawing,p=cur.p,len=p.length>=4?Math.hypot(p[p.length-2]-p[0],(p[p.length-1]-p[1])*VP.H/1000):0;
+    if(cur.k==='r'&&len<0.01){p[2]=r4(p[0]+0.035);p[3]=p[1]}
+    else if(cur.k==='f'){if(p.length<4)D.shapes.pop();else if(p.length>800){const q=[],st=Math.ceil(p.length/2/400);for(let i=0;i<p.length;i+=2*st)q.push(p[i],p[i+1]);q.push(p[p.length-2],p[p.length-1]);cur.p=q}}
+    else if(len<0.012)D.shapes.pop();
+    if(D.shapes.length>80)D.shapes.length=80;
+    cur=null;vdRender();vdBarState()};
+  svg.onpointerup=end;svg.onpointercancel=end}
 

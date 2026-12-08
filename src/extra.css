@@ -435,4 +435,30 @@ input[type=date]{border:1.5px solid var(--line);background:var(--bg);color:var(-
 .tvt:hover{text-decoration:underline}
 .tvat{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mob .tvth{width:110px}
+
+/* videor steg 3: ritningar */
+.vplayer{position:relative}
+.vplayer:fullscreen{display:flex;align-items:center;justify-content:center;border-radius:0;margin:0}
+.vplayer:fullscreen video{max-height:100vh;height:100vh}
+.vdraw{position:absolute;pointer-events:none;display:none;overflow:visible;z-index:1}
+.vdraw.on{pointer-events:auto;cursor:crosshair;touch-action:none;outline:2px dashed rgba(255,255,255,.6);outline-offset:-2px}
+.vdnote{position:absolute;z-index:2;background:rgba(12,12,12,.88);color:#fff;border-radius:10px;padding:10px 12px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.vdnote[hidden]{display:none}
+.vdnote p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+.vdn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#ccc}
+.vdn span{margin-right:auto}
+.vdnote .btn:not(.pri){background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.vdbar{border:1.5px solid var(--red);border-radius:12px;padding:12px;margin:-2px 0 14px;display:grid;gap:10px}
+.vdbar[hidden]{display:none}
+.vdbar .fine{margin:0}
+.vdrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vdrow input{flex:1 1 220px;width:auto}
+.vdcols{display:flex;gap:10px}
+.vdc{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid rgba(0,0,0,.35);cursor:pointer;padding:0}
+.vdc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.vm.d{background:#fff;border-radius:3px;border-color:var(--ink)}
+.vdp{margin:0}
+.vdp[hidden]{display:none}
+#vdrawb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:700px){.vdnote{position:static;max-width:none!important;border-radius:0;box-shadow:none;padding:10px 12px 12px}.vdnote p{font-size:15px}}
 </style>

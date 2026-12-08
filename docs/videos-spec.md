@@ -1,6 +1,6 @@
 # Videor – spec (grillad med Johan 2026-12-08)
 
-**Status:** steg 1 och 2 byggda 2026-12-08. Kvar: steg 3 (ritfunktion).
+**Status:** alla tre stegen byggda 2026-12-08.
 
 ## Teknik steg 1
 - `sql/08_videos.sql`: videos, video_views, video_likes, teams.video_quota_gb, profiles.video_terms_at, privat bucket `videos` (2 GB/fil; projektets globala gräns höjd till 2 GB i dashboarden).
@@ -15,6 +15,12 @@
 - Kopplade kombinationer lagras mot ursprungskombinationen (lag + id) och visas i ett mottagande lag bara om kombinationen finns där (egen eller publicerad), med samma id-schema som team_tactics.
 - Edge Function `video-notify` (verify_jwt av): video_notify_begin med användarens JWT, mottagare via video_notify_data (bara service role), Resend batch från noreply@e-playbook.org, ett mejl per mottagare. Kräver secret **RESEND_API_KEY** (Johan lägger in själv); utan den svarar funktionen no_mail_key och appen visar "Mejl är inte inställt än".
 - En visning räknas fortfarande bara vid start från början; öppnar man via en tidsstämpel (#v-<id>@<sek>) räknas den inte förrän man startar om.
+
+## Teknik steg 3 (ritningar)
+- `sql/10_video_drawings.sql`: video_drawings (per lag, som kommentarer; avpublicering tar bort lagets ritningar). RPC video_drawings, video_drawing_save (ny eller ändra), video_drawing_delete. Bara tränare/klubbadmin i laget ritar, ändrar och tar bort; alla aktiva i laget ser.
+- Formen sparas som vektorer: `[{k:'a'|'l'|'c'|'f'|'r', c:'r'|'y'|'w', p:[x,y,…]}]` med koordinater 0–1 i videobilden, så ritningen hamnar rätt oavsett skärmstorlek. Max 80 former och 60 kB per ritning.
+- SVG läggs exakt över videobilden (svarta kanter räknas bort). Autopaus kontrolleras både per bildruta (requestAnimationFrame) och via timeupdate, eftersom webbläsare stoppar bildruteloopen i bakgrundsflikar.
+- "Pausa vid ritningar" sparas per enhet. Egen helskärmsknapp (hela spelaren med ritningar) där webbläsaren stöder det; iPhone har bara videons egen helskärm, och där syns inte ritningarna.
 
 ## Lagring
 - Videor ligger i Supabase Storage (Pro-plan). De komprimeras i webbläsaren till 720p innan de laddas upp.
