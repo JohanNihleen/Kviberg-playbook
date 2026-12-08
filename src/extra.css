@@ -539,4 +539,17 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
  .trpst{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;border:1.5px dashed #666;padding:4px 8px;margin:6px 0;break-inside:avoid}.trpsth{grid-column:1/-1;font-weight:800;font-size:10pt;text-transform:uppercase}
  .trpst .trpimg{width:100%}
  .trpc{display:flex;gap:10px;padding:4px 0;border-top:1px solid #bbb}.trpc b{flex:0 0 52px}.trpst.c .trpc{border-top:0}}
+/* flera videor i kö */
+.vitem .vih{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.vitem .vih .mt{flex:1;min-width:180px}
+.vitem .vih b{overflow-wrap:anywhere}
+.vitem .err{color:var(--redt)}
+.vql{list-style:none;padding:0;margin:8px 0 12px}
+.vql li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vql li:first-child{border-top:0}
+.vql li>b{flex:1;min-width:160px;overflow-wrap:anywhere}
+.vql li.run{display:block}
+.vql li.run .vprog{margin:6px 0 8px}
+.vql li.ok span{color:#1f7a3a;font-weight:600}
+.vql li.err span{color:var(--redt)}
 </style>
