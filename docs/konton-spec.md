@@ -57,3 +57,16 @@ Klubbadmin (och superadmin) når **Klubben** i kontomenyn:
 - **Klubbadmins:** lista, ta bort (klubben måste ha minst en), bjud in via länk som gäller 7 dagar – den som öppnar den blir klubbadmin direkt.
 - **Personer i klubben:** alla i klubbens lag; ändra roll per lag (spelare/tränare), godkänn väntande, ta bort ur lag, lägg till i fler lag.
 - Superadmin (johan.nihleen@gmail.com) räknas som klubbadmin i alla klubbar men är inte tränare – kan alltså inte ändra kombinationer.
+
+## Klubbens kombinationer (byggd 2026-12-08)
+- Sida `#klubbkomb` i kontomenyn för tränare och klubbadmin. Den visar alla lags kombinationer i klubben, märkta "Skapad av <lag>" och "Även i <lag>". Man kan filtrera per lag, välja Anfall/Försvar och söka.
+- **Publicera i fler lag** gör en delning, inte en kopia: ursprungslaget äger kombinationen och ändringar syns i alla lag.
+  - Tränare kan publicera sitt lags kombinationer i lag där de också är tränare.
+  - Klubbadmin kan publicera allt i alla lag.
+  - Att ta bort en delning får ursprungslagets tränare, mottagande lagets tränare eller klubbadmin göra.
+- I mottagande lag syns kombinationen med taggen "Från <lag>". Den går bara att läsa (ingen Redigera). En tränare kan trycka **Gör egen kopia** och får då en fristående kopia i sitt lag.
+- Spelare ser som förut bara sitt eget lag (egna och delade kombinationer). Lagkoden fungerar på samma sätt.
+- Teknik (sql/07_club_tactics.sql):
+  - Tabellen `tactic_shares(src_team, tactic_id, team_id)` har FK till tactics med cascade.
+  - `team_tactics(team)` slår ihop egna och delade kombinationer. Delade får id `s<8 hex>-<id>` plus `src_team`/`src_team_name`/`src_id`.
+  - RPC:er: `club_tactics(p_club)` och `tactic_publish(p_src_team, p_id, p_team, p_on)`.
