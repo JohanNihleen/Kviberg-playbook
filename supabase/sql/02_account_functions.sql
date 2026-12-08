@@ -97,7 +97,7 @@ begin
     'teams', coalesce((select jsonb_agg(public.team_json(i.team_id) || jsonb_build_object(
         'role', coalesce(public.team_role(i.team_id), m.role),
         'status', case when public.team_role(i.team_id) is not null then 'active' else coalesce(m.status,'pending') end,
-        'number', m.number, 'position', m.position)
+        'number', m.number, 'position', m.position, 'member', m.user_id is not null)
         order by c.name, t.name)
       from ids i join public.teams t on t.id=i.team_id join public.clubs c on c.id=t.club_id
       left join public.memberships m on m.team_id=i.team_id and m.user_id=u),'[]'))
@@ -150,6 +150,7 @@ begin
   if r is null then raise exception 'no_access'; end if;
   return jsonb_build_object('role',r,'team',public.team_json(p_team),
     'glossary', case when r in ('coach','clubadmin') then (select c.glossary from public.clubs c join public.teams t on t.club_id=c.id where t.id=p_team) else '' end,
+    'pending', case when r in ('coach','clubadmin') then (select count(*) from public.memberships where team_id=p_team and status='pending') else 0 end,
     'tactics', coalesce((select jsonb_agg(data order by updated_at) from public.tactics where team_id=p_team),'[]'));
 end $$;
 

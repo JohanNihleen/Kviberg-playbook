@@ -1,5 +1,6 @@
 // Kviberg Playbook – tolkar en fritextbeskrivning till kombinationens textformat.
-// Bara admin (PIN kontrolleras via pin_role). Nyckeln ligger i ANTHROPIC_API_KEY (Edge Function secret).
+// Bara inloggade tränare (kontrolleras med ai_begin, som också räknar föreningens månadskvot).
+// Nyckeln ligger i ANTHROPIC_API_KEY (Edge Function secret).
 // knowledge.ts = handbollskunskap (från research-rapporten), validate.ts = regelkontroll av svaret.
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { KNOWLEDGE } from "./knowledge.ts";
@@ -13,7 +14,7 @@ const CORS = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const SYSTEM = `Du hjälper tränaren i Kvibergs Handbollsklubb att skriva kombinationer (klubbens ord för taktiker/anfallsrörelser) för lagets playbook. Kalla dem alltid "kombination", aldrig "taktik".
+const SYSTEM = `Du hjälper en handbollstränare att skriva kombinationer (klubbens ord för taktiker/anfallsrörelser) för lagets playbook. Kalla dem alltid "kombination", aldrig "taktik".
 Du får en beskrivning på svenska (ofta slarvig, med klubbens egna ord) och svarar med kombinationen i ett strikt textformat som editorn läser och animerar. Kombinationen ska se ut som riktig handboll: rätt avstånd, rimligt tempo och ett försvar som reagerar som på riktigt (målvakten flyttas automatiskt av appen).
 
 PLANEN (halvplan, rutnät 1×1 m)
@@ -105,16 +106,18 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-async function pinRole(pin: string): Promise<string | null> {
+// Anropar en RPC som den inloggade tränaren (användarens JWT skickas vidare), så att auth.uid() gäller i databasen.
+async function asUser(req: Request, fn: string, args: unknown): Promise<any> {
   const url = Deno.env.get("SUPABASE_URL")!;
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const r = await fetch(`${url}/rest/v1/rpc/pin_role`, {
+  const apikey = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+  const r = await fetch(`${url}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ pin }),
+    headers: { apikey, Authorization: req.headers.get("authorization") || "", "Content-Type": "application/json" },
+    body: JSON.stringify(args),
   });
-  if (!r.ok) throw new Error("pin_check_failed " + r.status + " " + (await r.text()));
-  return await r.json();
+  const txt = await r.text();
+  if (!r.ok) throw new Error(fn + " " + r.status + " " + txt.slice(0, 200));
+  return txt ? JSON.parse(txt) : null;
 }
 
 class Fail extends Error {
@@ -127,18 +130,23 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
-  const { pin, prompt, current, templates, glossary } = body ?? {};
-  if (typeof pin !== "string" || typeof prompt !== "string" || !prompt.trim()) return json({ error: "bad_request" }, 400);
+  const { team_id, prompt, current, templates, glossary } = body ?? {};
+  if (typeof team_id !== "string" || typeof prompt !== "string" || !prompt.trim()) return json({ error: "bad_request" }, 400);
+  if (!/^Bearer\s+\S+\.\S+\.\S+$/.test(req.headers.get("authorization") || "")) return json({ error: "not_signed_in" }, 401);
   if (prompt.length > 4000 || JSON.stringify(body).length > 300_000) return json({ error: "too_large" }, 400);
 
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "no_key" }, 500);
   try {
-    if ((await pinRole(pin)) !== "admin") return json({ error: "not_admin" }, 403);
+    const g = await asUser(req, "ai_begin", { p_team: team_id });
+    if (g?.error === "quota") return json({ error: "quota", quota: g.quota }, 429);
+    if (!g?.ok) return json({ error: "not_coach" }, 403);
   } catch (e) {
     console.error(e);
-    return json({ error: "server", detail: "PIN-kontrollen misslyckades" }, 500);
+    const m = String((e as Error)?.message || e);
+    if (/ 401 /.test(m)) return json({ error: "not_signed_in" }, 401);
+    return json({ error: "server", detail: "Behörighetskontrollen misslyckades" }, 500);
   }
-
-  if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "no_key" }, 500);
+  const refund = () => asUser(req, "ai_refund", { p_team: team_id }).catch((e) => console.warn("refund failed:", e));
   const client = new Anthropic();
 
   const tpl = Array.isArray(templates)
@@ -210,6 +218,7 @@ Deno.serve(async (req) => {
     if (issues.length) out.summary = (out.summary || "") + ` Att se över: ${issues.slice(0, 3).join("; ")}${issues.length > 3 ? ` (+${issues.length - 3} till)` : ""}.`;
     return json({ ...out, issues, model: r.model });
   } catch (e: any) {
+    await refund();
     if (e instanceof Fail) return json({ error: e.code, ...(e.detail ? { detail: e.detail } : {}) }, e.http);
     console.error(e);
     const st = e?.status;

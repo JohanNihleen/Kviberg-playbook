@@ -52,12 +52,12 @@ function openView(t0,preview,side,keepTm){
   const B=t0.branch,ak=B?clamp(ALTSEL[t0.id]|0,0,B.alts.length-1):0,tA=B?altFlat(t0,ak):t0;
   const tm0=side===base?tA:mirrorT(tA),t=VIS.home?tm0:noHome(tm0);
   const sim=prep(t),steps=stepList(t,sim.T);
-  let role=ls.get('kv-me');if(role&&!ourIds(t).includes(role))role=null;
+  let role=[CUR&&CUR.position,ls.get('kv-me')].find(r=>r&&ourIds(t).includes(r))||null;
   fsDrop();
   VW={t,t0,side,alt:ak,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${ROLE==='admin'&&!preview?'<button class="btn" id="edit">Redigera</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div>${B?`<div class="roles alts"><h3>Avslut</h3><div class="chips" id="ach">${B.alts.map((a,i)=>`<button class="chip alt" data-alt="${i}" aria-pressed="${i===ak}">⑂ ${esc(altName(B,i))}</button>`).join('')}</div>${B.alts[ak].read?`<p class="aread"><b>När:</b> ${hl(B.alts[ak].read.replace(/^när\s+/i,''))}</p>`:''}</div>`:''}<div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div><div class="vctl">
+  <div class="tvhead"><div>${preview?'':'<a class="back" href="#">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${canEdit()&&!preview?'<button class="btn" id="edit">Redigera</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div>${B?`<div class="roles alts"><h3>Avslut</h3><div class="chips" id="ach">${B.alts.map((a,i)=>`<button class="chip alt" data-alt="${i}" aria-pressed="${i===ak}">⑂ ${esc(altName(B,i))}</button>`).join('')}</div>${B.alts[ak].read?`<p class="aread"><b>När:</b> ${hl(B.alts[ak].read.replace(/^när\s+/i,''))}</p>`:''}</div>`:''}<div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div><div class="vctl">
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående rörelse">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa rörelse">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
@@ -630,7 +630,7 @@ function onSideChange(e){
 
 /* AI */
 function setAi(m,err){const e=$('#aist');if(e){e.textContent=m;e.className='aist'+(err?' err':'')}}
-function aiErr(code,detail){return({not_admin:'Bara admin kan använda AI-tolkningen – logga in via knappen Admin uppe till höger.',no_key:'API-nyckeln saknas i Supabase (ANTHROPIC_API_KEY under Edge Functions → Secrets).',bad_key:'API-nyckeln i Supabase fungerar inte – kontrollera den.',busy:'Playbook AI är upptagen just nu – försök igen om en stund.',refusal:'Playbook AI ville inte svara på den beskrivningen – formulera om.',too_large:'Beskrivningen är för lång.',bad_output:'AI:ns svar gick inte att läsa – försök igen.'})[code]||('Något gick fel'+(detail?' ('+detail+')':'')+'. Försök igen.')}
+function aiErr(code,detail){return({not_coach:'Bara lagets tränare kan använda Playbook AI.',not_signed_in:'Du är utloggad – logga in igen.',quota:'Föreningens Playbook AI-kvot för den här månaden är slut. Kontakta e-Playbook för att höja den.',no_key:'API-nyckeln saknas i Supabase (ANTHROPIC_API_KEY under Edge Functions → Secrets).',bad_key:'API-nyckeln i Supabase fungerar inte – kontrollera den.',busy:'Playbook AI är upptagen just nu – försök igen om en stund.',refusal:'Playbook AI ville inte svara på den beskrivningen – formulera om.',too_large:'Beskrivningen är för lång.',bad_output:'AI:ns svar gick inte att läsa – försök igen.'})[code]||('Något gick fel'+(detail?' ('+detail+')':'')+'. Försök igen.')}
 async function interpret(){
   const q=$('#aiq').value.trim();if(!q){setAi('Skriv först vad som ska hända.',true);return}if(ED.aiBusy)return;
   if(ED.prop)discardProp();
@@ -638,7 +638,8 @@ async function interpret(){
   const t0=Date.now(),iv=setInterval(()=>setAi('Tolkar … '+Math.round((Date.now()-t0)/1000)+' s (brukar ta 20–60 s)'),500);
   const others=DATA.tactics.filter(x=>x.id!==me.t.id).map(x=>({name:x.name,source:toText(x)}));
   try{
-    const r=await fetch(FN_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({pin:PIN,prompt:q,current:me.isNew&&!me.t.clips.length?null:toText(me.t),templates:others,glossary:DATA.glossary||''})});
+    const tk=await token();
+    const r=await fetch(FN_URL,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(tk?{Authorization:'Bearer '+tk}:{})},body:JSON.stringify({team_id:CUR.id,prompt:q,current:me.isNew&&!me.t.clips.length?null:toText(me.t),templates:others,glossary:DATA.glossary||''})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.error)throw new Error(aiErr(j.error,j.detail));
     if(ED!==me)return;
@@ -810,15 +811,28 @@ root.addEventListener('click',async e=>{
     return;
   }
   if(id==='deltac'){const b=e.target;if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Klicka igen';return}
-    $('#svst').textContent='Raderar…';try{await rpc('delete_tactic',{pin:PIN,tactic_id:ED.orig});DATA.tactics=DATA.tactics.filter(x=>x.id!==ED.orig);backup();stopEd();ED=null;location.hash='';route()}catch(er){$('#svst').textContent=errMsg(er)}}
+    $('#svst').textContent='Raderar…';try{await rpc('tactic_delete',{p_team:CUR.id,p_id:ED.orig});DATA.tactics=DATA.tactics.filter(x=>x.id!==ED.orig);backup();stopEd();ED=null;location.hash='';route()}catch(er){$('#svst').textContent=errMsg(er)}}
 });
 root.addEventListener('keydown',e=>{if(ED&&e.target.id==='aiq'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();interpret()}});
 
 /* ---------- boot ---------- */
 async function boot(){
-  if(!PIN)return gate();
-  try{const d=await rpc('get_playbook',{pin:PIN});load(d);route()}
-  catch(e){ss.del('kv-pin');PIN=null;gate(e.code==='bad_pin'?'Koden har bytts – ange den nya.':'Kunde inte nå servern – kontrollera nätet.')}
+  const h0=location.hash,qs=new URLSearchParams(location.search);
+  const rec=/type=recovery/.test(h0),hErr=/[#&]error(_code)?=/.test(h0)?decodeURIComponent((/error_description=([^&]+)/.exec(h0)||[])[1]||'').replace(/\+/g,' '):null;
+  if(hErr!==null)history.replaceState(null,'',location.pathname+location.search);
+  const j=qs.get('join');if(j){ls.set('kv-join',j);history.replaceState(null,'',location.pathname+(rec?h0:''))}
+  ss.del('kv-pin');
+  try{const m=await import(SB_JS);SB=m.createClient(SB_BASE,SB_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'kv-auth'}})}
+  catch(e){return gate('Kunde inte ladda inloggningen – kontrollera nätet och ladda om sidan.')}
+  SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){GS.m='newpw';setTimeout(gate,0)}});
+  let session=null;try{const{data}=await SB.auth.getSession();session=data.session}catch(e){}
+  if(/access_token=|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  const J=ls.get('kv-join');if(J){try{const r=await rpc('join_info',{p_token:J});if(r&&!r.error){GS.join=r;GS.m='up'}else{ls.del('kv-join');GS.msg='Inbjudningslänken gäller inte längre – be tränaren om en ny.'}}catch(e){}}
+  if(hErr!==null){GS.m='in';GS.msg=/expired|invalid/i.test(hErr)||!hErr?'Länken har gått ut eller redan använts. Logga in, eller begär en ny länk via “Glömt lösenordet?”.':hErr}
+  if(rec&&session){GS.m='newpw';return gate()}
+  if(session){if(GS.join)GS.m='in';try{await afterLogin()}catch(e){gate('Kunde inte nå servern – kontrollera nätet.')}return}
+  if(CODE){try{const d=await rpc('code_playbook',{p_code:CODE});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagkoden gäller inte längre – be tränaren om den nya.')}return}
+  gate();
 }
 boot();
 }
