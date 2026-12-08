@@ -436,11 +436,11 @@ function xTools(){
   const el=$('#xtools'),a=XE.e.anim;
   if(XE.mode==='setup'){
     el.innerHTML=`<span class="xtg"><button data-xc="half" aria-pressed="${a.court==='half'}">Halvplan</button><button data-xc="full" aria-pressed="${a.court==='full'}">Helplan</button></span>
-    <span class="xtg"><button data-xt="sel" aria-pressed="${XE.tool==='sel'}" title="Dra för att flytta, klicka för att välja">✥ Flytta</button>${XCOL.map((c,i)=>`<button data-xt="p" data-col="${i}" aria-pressed="${XE.tool==='p'&&XE.col===i}" title="Klicka på planen för att ställa ut en ${c[2].toLowerCase()} spelare"><i class="xdot" style="background:${c[0]}"></i>+ Spelare</button>`).join('')}<button data-xt="gk" aria-pressed="${XE.tool==='gk'}"><i class="xdot sq" style="background:${XGK}"></i>+ Målvakt</button><button data-xt="ball" aria-pressed="${XE.tool==='ball'}"><i class="xdot" style="background:#ffd21f"></i>+ Boll</button><button data-xt="cone" aria-pressed="${XE.tool==='cone'}"><i class="xdot tri"></i>+ Kon</button><button data-xt="del" aria-pressed="${XE.tool==='del'}">✕ Ta bort</button></span>`;
+    <span class="xtg"><button data-xt="sel" aria-pressed="${XE.tool==='sel'}" title="Dra för att flytta, klicka för att välja">✥ Flytta</button>${XCOL.map((c,i)=>`<button data-xt="p" data-col="${i}" aria-pressed="${XE.tool==='p'&&XE.col===i}" title="Klicka på planen för att ställa ut en ${c[2].toLowerCase()} spelare"><i class="xdot" style="background:${c[0]}"></i>+ Spelare</button>`).join('')}<button data-xt="gk" aria-pressed="${XE.tool==='gk'}"><i class="xdot sq" style="background:${XGK}"></i>+ Målvakt</button><button data-xt="ball" aria-pressed="${XE.tool==='ball'}"><i class="xdot" style="background:#ffd21f"></i>+ Boll</button><button data-xt="cone" aria-pressed="${XE.tool==='cone'}"><i class="xdot tri"></i>+ Kon</button><button data-xt="del" aria-pressed="${XE.tool==='del'}">✕ Ta bort</button></span>${a.pcs.length?'<span class="xtg"><button id="xsetdone">✓ Klar</button></span>':''}`;
     return;
   }
   el.innerHTML=XE.arm?`<span class="xtg"><button id="xdisarm">✕ Avbryt</button></span><span class="muted xtsel">${esc(xName(a,XE.arm.p))}: ${XT[XE.arm.t]}</span>`
-    :'';
+    :`<span class="xtg"><button id="xgosetup" title="Flytta, lägg till eller ta bort spelare, bollar och koner">✥ Ändra uppställning</button></span>`;
 }
 function xHint(){
   const a=XE.e.anim;
@@ -468,16 +468,23 @@ function xDrawPop(){
   const pt=svg.createSVGPoint();pt.x=P[0];pt.y=P[1];
   const q=pt.matrixTransform(svg.getScreenCTM()),wr=el.parentElement.getBoundingClientRect(),ball=!!xHolds(XE.sim,id,XE.time);
   el.innerHTML=`<div class="aph"><b>${esc(xName(a,id))}</b><span>vid ${fmt(XE.time)} s</span><button data-ax="x" aria-label="Stäng">✕</button></div>`+
-    Object.entries(XT).map(([k,l])=>{const off=(k==='pass'||k==='shot')&&!ball;return `<button data-ax="${k}"${off?` disabled title="Har ingen boll vid ${fmt(XE.time)} s"`:''}>${l}</button>`}).join('');
+    Object.entries(XT).map(([k,l])=>{const off=(k==='pass'||k==='shot')&&!ball;return `<button data-ax="${k}"${off?` disabled title="Har ingen boll vid ${fmt(XE.time)} s"`:''}>${l}</button>`}).join('')+
+    `<button data-ax="mvstart" class="hm" title="Dra spelaren till en ny startruta">✥ Flytta startplats</button>`+
+    (XE.popDel===id?`<button data-ax="del" class="on">Säker? ${(()=>{const n=a.clips.filter(c=>c.p===id||c.to===id).length;return n?'Även '+n+' rörelse'+(n>1?'r':'')+' försvinner':'Ta bort'})()}</button>`:`<button data-ax="del" class="dz">✕ Ta bort ${p.k==='gk'?'målvakten':'spelaren'}</button>`);
   el.hidden=false;
   let x=q.x-wr.left+22,y=q.y-wr.top-18;const w=el.offsetWidth,hh=el.offsetHeight;
   if(x+w>wr.width-6)x=q.x-wr.left-22-w;
   y=clamp(y,6,Math.max(6,wr.height-hh-6));
   el.style.left=x+'px';el.style.top=y+'px';
 }
-function xOpenPop(id){XE.sel=id;XE.pop=id;XE.selC=null;XE.selM=null;XE.arm=null;XE.mode='move';XE.msg='';xRefresh()}
+function xGoSetup(id){xStopEd();XE.mode='setup';XE.tab='setup';XE.tool='sel';XE.sel=id&&xPc(XE.e.anim,id)?id:null;XE.pop=null;XE.popDel=null;XE.arm=null;XE.selC=null;XE.selM=null;XE.time=0;
+  XE.msg=XE.sel?'Dra '+xName(XE.e.anim,XE.sel)+' till den nya startrutan. Rörelserna följer med. Tryck “✓ Klar” när du är färdig.':'';XE.ok=false;xRefresh()}
+function xOpenPop(id){XE.popDel=null;XE.sel=id;XE.pop=id;XE.selC=null;XE.selM=null;XE.arm=null;XE.mode='move';XE.msg='';xRefresh()}
 function xPopPick(k){
-  const id=XE.pop;XE.pop=null;if(!id||k==='x'){xDrawEd();return}
+  const id=XE.pop;if(k!=='del')XE.popDel=null;
+  if(k==='del'&&id){const n=XE.e.anim.clips.filter(c=>c.p===id||c.to===id).length;if(n&&XE.popDel!==id){XE.popDel=id;xDrawPop();return}XE.popDel=null;XE.pop=null;xDelPiece(id);return}
+  XE.pop=null;if(!id||k==='x'){xDrawEd();return}
+  if(k==='mvstart'){xGoSetup(id);return}
   if(k==='shot')return xAddClip({t:'shot',p:id});
   XE.arm={t:k,p:id};XE.msg='';xRefresh();
 }
@@ -574,6 +581,8 @@ function xBindEditor(){
   $('#xptabs').onclick=ev=>{const b=ev.target.closest('[data-ptab]');if(!b)return;xStopEd();XE.tab=b.dataset.ptab;XE.mode=XE.tab==='setup'?'setup':'move';XE.pop=null;XE.arm=null;XE.msg='';if(XE.mode==='setup'){XE.selC=null;XE.selM=null}xRefresh()};
   $('#xtools').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.id==='xdisarm'){XE.arm=null;xRefresh();return}
+    if(b.id==='xgosetup'){xGoSetup(XE.sel);return}
+    if(b.id==='xsetdone'){XE.mode='move';XE.tab='clip';XE.tool='sel';XE.msg='';xRefresh();return}
     if(b.dataset.xc){const to=b.dataset.xc;if(to===e.anim.court)return;xMut(()=>xConvert(e.anim,to),to==='full'?'Helplan – övningen ligger på högra planhalvan.':'Halvplan.');return}
     const t=b.dataset.xt;if(!t)return;XE.msg='';XE.tool=t;if(b.dataset.col!=null)XE.col=+b.dataset.col;xRefresh()};
   $('#xpop').onclick=ev=>{const b=ev.target.closest('[data-ax]');if(b&&!b.disabled)xPopPick(b.dataset.ax)};

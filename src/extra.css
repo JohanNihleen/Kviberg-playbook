@@ -586,4 +586,8 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
 .act2 .trash{flex:0 0 36px;height:36px}
 .trto summary.btn,.mob .trto summary.btn{background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:9px;padding:6px 12px;min-height:36px;gap:5px}
 .trto summary.btn:hover{background:var(--panel)}
+/* övningseditorn: flytta/ta bort spelare i åtgärdsmenyn */
+#xpop>button.hm{margin-top:4px;border-top:1px solid #2c2c2c;border-radius:0 0 8px 8px;padding-top:9px}
+#xpop>button.dz{color:#ff7b8b}
+#xpop>button.dz:hover{color:#fff}
 </style>
