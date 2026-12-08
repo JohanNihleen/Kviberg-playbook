@@ -39,20 +39,38 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
   return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Bilden gick inte att spara.')),'image/jpeg',.85))}
 
 /* ---------- sidhuvud ---------- */
+function navItems(){
+  if(!ME)return[];const it=[];
+  if(ROLE)it.push(['home','#','Kombinationer']);
+  if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0]);
+  if(libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
+  if(isAdminAny())it.push(['klubben','#klubben','Klubben']);
+  return it}
+function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h||h.startsWith('t-')?'home':h}
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
-  const sw=act.length>1&&ROLE?`<select id="tsw" class="tsw" aria-label="Byt lag">${act.map(t=>`<option value="${esc(t.id)}"${CUR&&t.id===CUR.id?' selected':''}>${esc(t.club_name+' – '+t.name)}</option>`).join('')}</select>`:'';
-  const who=ME?`${sw}<details class="am"><summary aria-label="Kontomeny">${avHTML(ME.profile,'sm')}<span class="nm">${esc(ME.profile.first_name||'Konto')}</span></summary><div class="amenu">${CUR&&ROLE?`<div class="amh">${esc(ROLEN[ROLE]||'')} · ${esc(CUR.name)}</div>`:''}${ROLE?'<a href="#">Kombinationer</a>':''}${canManage()?'<a href="#laget">Laget</a>':''}${libClubs().length?'<a href="#klubbkomb">Klubbens kombinationer</a>':''}${isAdminAny()?'<a href="#klubben">Klubben</a>':''}<a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
+  const RN=t=>ROLEN[t.role]||'';
+  let tp='';
+  if(ME&&CUR&&ROLE){
+    if(act.length>1){const clubs=[...new Set(act.map(t=>t.club_name))];
+      tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
+    else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
+  const P=ME&&ME.profile,nm=P?fullName(P):'';
+  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span></summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
-  return `<header class="top g"><div class="wrap"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}${esc(TEAM.name)} <span>${esc(TEAM.team)}</span></a><div class="who">${who}</div></div></header>`;
+  const it=ED?[]:navItems(),cur=navCur();
+  const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} väntar på godkännande">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
+  return `<header class="top g${nav?' hasnav':''}"><div class="wrap"><div class="tl"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}<span class="bn">${esc(TEAM.name)}</span>${!ME&&TEAM.team?` <span>${esc(TEAM.team)}</span>`:''}</a>${tp}</div><div class="who">${who}</div></div>${nav}</header>`;
 }
 function bindHeader(){
   $('#lock').onclick=logout;
-  const s=$('#tsw');if(s)s.onchange=()=>switchTeam(s.value);
+  root.querySelectorAll('.tpm [data-team]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;if(b.dataset.team!==CUR.id)switchTeam(b.dataset.team)});
   root.querySelectorAll('.amenu a').forEach(a=>a.onclick=()=>{const d=a.closest('details');if(d)d.open=false});
+  const na=root.querySelector('.tnav a[aria-current]');if(na){const n=na.parentElement;n.scrollLeft=na.offsetLeft-(n.clientWidth-na.offsetWidth)/2}
   fillAv();
 }
-document.addEventListener('click',e=>{const d=document.querySelector('.am[open]');if(d&&!e.target.closest('.am'))d.open=false});
+document.addEventListener('click',e=>document.querySelectorAll('.am[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.am[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
 
 /* ---------- inloggning ---------- */
 function authErr(x){const m=String((x&&(x.code||x.message))||'');
@@ -183,7 +201,7 @@ function profilePage(){
 /* ---------- Laget (tränare + klubbadmin) ---------- */
 let TA=null;
 async function teamPage(){
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="#">← Kombinationer</a><h1>Laget – ${esc(CUR.name)}</h1><div id="tp"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><h1>Laget – ${esc(CUR.name)}</h1><div id="tp"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
   try{TA=await rpc('team_admin',{p_team:CUR.id})}catch(e){$('#tp').textContent='Kunde inte läsa laget. '+errMsg(e);return}
   if(location.hash==='#laget'&&$('#tp'))renderTeam();
 }
@@ -236,7 +254,7 @@ let CA=null,CK=null;
 function clubId(){const ids=ME.admin_clubs.map(c=>c.id);return ids.includes(CK)?CK:CUR&&ids.includes(CUR.club_id)?CUR.club_id:ids[0]}
 async function clubPage(){
   CK=clubId();const multi=ME.admin_clubs.length>1;
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow">${ROLE?'<a class="back" href="#">← Kombinationer</a>':''}<h1>Klubben${multi?'':' – '+esc((ME.admin_clubs.find(c=>c.id===CK)||{}).name||'')}</h1>${multi?`<select id="csel" class="tsw" aria-label="Välj klubb">${ME.admin_clubs.map(c=>`<option value="${esc(c.id)}"${c.id===CK?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}<div id="cp"><p class="muted">Laddar…</p></div></div></main>`;
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><h1>Klubben${multi?'':' – '+esc((ME.admin_clubs.find(c=>c.id===CK)||{}).name||'')}</h1>${multi?`<select id="csel" class="tsw" aria-label="Välj klubb">${ME.admin_clubs.map(c=>`<option value="${esc(c.id)}"${c.id===CK?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}<div id="cp"><p class="muted">Laddar…</p></div></div></main>`;
   bindHeader();const cs=$('#csel');if(cs)cs.onchange=()=>{CK=cs.value;clubPage()};
   await reloadClub();
 }
@@ -294,7 +312,7 @@ let LIB=null,LK=null,LS={tab:'off',team:'',q:'',open:''};
 async function libPage(){
   stopView();
   const cl=libClubs();LK=cl.some(c=>c.id===LK)?LK:CUR&&cl.some(c=>c.id===CUR.club_id)?CUR.club_id:cl[0].id;
-  root.innerHTML=header()+`<main class="g"><div class="wrap">${ROLE?'<a class="back" href="#">← Kombinationer</a>':''}<div class="homehead"><div><h1>Klubbens kombinationer</h1><p class="muted" style="margin:6px 0 0">Alla lags kombinationer i ${esc((cl.find(c=>c.id===LK)||{}).name||'klubben')}. Publicera en kombination i fler lag – den delas, så ändringar i ursprungslaget syns överallt.</p></div>${cl.length>1?`<select id="lsel" class="tsw" aria-label="Välj klubb">${cl.map(c=>`<option value="${esc(c.id)}"${c.id===LK?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div><div id="lp"><p class="muted">Laddar…</p></div></div></main>`;
+  root.innerHTML=header()+`<main class="g"><div class="wrap"><div class="homehead"><div><h1>Klubbens kombinationer</h1><p class="muted" style="margin:6px 0 0">Alla lags kombinationer i ${esc((cl.find(c=>c.id===LK)||{}).name||'klubben')}. Publicera en kombination i fler lag – den delas, så ändringar i ursprungslaget syns överallt.</p></div>${cl.length>1?`<select id="lsel" class="tsw" aria-label="Välj klubb">${cl.map(c=>`<option value="${esc(c.id)}"${c.id===LK?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div><div id="lp"><p class="muted">Laddar…</p></div></div></main>`;
   bindHeader();const s=$('#lsel');if(s)s.onchange=()=>{LK=s.value;LS.team='';libPage()};
   try{LIB=await rpc('club_tactics',{p_club:LK});LIB.tactics.forEach(x=>{x.t=norm(clone(x.data))})}catch(e){$('#lp').textContent='Kunde inte läsa klubbens kombinationer. '+errMsg(e);return}
   if(location.hash==='#klubbkomb')renderLib();
