@@ -41,8 +41,8 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return[];const it=[];
-  if(ROLE)it.push(['home','#','Kombinationer'],['videor','#videor','Videor']);
-  if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0]);
+  if(ROLE)it.push(['home','#','Kombinationer'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
+  if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0,'väntar på godkännande']);
   if(libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
   if(isAdminAny())it.push(['klubben','#klubben','Klubben']);
   return it}
@@ -59,7 +59,7 @@ function header(){
   const who=ME?`<details class="am acc"><summary aria-label="Kontomeny">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span></summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED?[]:navItems(),cur=navCur();
-  const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} väntar på godkännande">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
+  const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
   return `<header class="top g${nav?' hasnav':''}"><div class="wrap"><div class="tl"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}<span class="bn">${esc(TEAM.name)}</span>${!ME&&TEAM.team?` <span>${esc(TEAM.team)}</span>`:''}</a>${tp}</div><div class="who">${who}</div></div>${nav}</header>`;
 }
 function bindHeader(){
@@ -148,7 +148,7 @@ async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;applyTeam(null);
+  ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 

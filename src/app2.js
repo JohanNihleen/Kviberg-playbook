@@ -65,7 +65,7 @@ function openView(t0,preview,side,keepTm){
   <div class="tv"><div class="stage">
     <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${d3HTML()}${zoomCtl()}<button class="fsb" id="fsb" type="button" aria-label="Visa planen i helskärm" title="Helskärm">${FSICON}</button>${visTog(true)}</div>
   </div>
-  <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div></div></main>`;
+  <aside class="side" id="vside"><ol class="tl" id="tl"></ol><div id="task"></div></aside></div><div class="tlwrap vtl" id="vtl"></div>${preview?'':'<section class="panel tvid" id="tvid" hidden></section>'}</div></main>`;
   $('#vtl').innerHTML=vtlHTML();bindVtl();bindZoom($('#cv'),true);if(MOB){mobLayout();if(keepTm===undefined&&!preview&&!FS)scrollTo(0,0)}$('#fsb').onclick=()=>FS&&$('#fsov')?exitFs():enterFs();if(FS)enterFs();alignSide();if(document.fonts)document.fonts.ready.then(()=>{if(VW)alignSide()});
   bindHeader();
   if(preview)$('#bk').onclick=()=>{stopView();renderEditor()};
@@ -89,6 +89,7 @@ function openView(t0,preview,side,keepTm){
   $('#b3d').onclick=()=>{D3.on=!D3.on;ls.set('kv-3d',D3.on?'1':'0');d3Apply()};
   root.querySelectorAll('#cam3 [data-cam]').forEach(b=>b.onclick=()=>{D3.cam=b.dataset.cam;ls.set('kv-3dcam',D3.cam);if(D3.mod)D3.mod.setCam(D3.cam);d3Cams()});
   renderSide();drawView();d3Apply();
+  if(!preview)tVideos(t0);
 }
 /* 3D-uppspelning: three.js-modulen (3d/kv3d.js) laddas först när man slår på 3D */
 const CAM3=[['coach','Tränare'],['gk','Målvakt'],['stand','Läktare'],['me','Min vy']];

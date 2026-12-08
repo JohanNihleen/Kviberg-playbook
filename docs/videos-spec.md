@@ -1,6 +1,6 @@
 # Videor – spec (grillad med Johan 2026-12-08)
 
-**Status:** steg 1 byggt 2026-12-08 (uppladdning, lista, spelare med analysverktyg, visningar, likes, statistik, kvot). Kvar: steg 2 (kommentarer, koppling till kombinationer, delning i klubben, badge/mejl) och steg 3 (ritfunktion).
+**Status:** steg 1 och 2 byggda 2026-12-08. Kvar: steg 3 (ritfunktion).
 
 ## Teknik steg 1
 - `sql/08_videos.sql`: videos, video_views, video_likes, teams.video_quota_gb, profiles.video_terms_at, privat bucket `videos` (2 GB/fil; projektets globala gräns höjd till 2 GB i dashboarden).
@@ -8,6 +8,13 @@
 - RPC: videos_list, video_create (reserverar kvot), video_ready, video_update, video_delete, video_view_start/pos, video_like, video_stats, video_terms_accept, team_video_quota_set, club_video_usage. Avbrutna uppladdningar räknas mot kvoten i 24 h.
 - Frontend `src/video.js`: mediabunny 1.66.5 (CDN) komprimerar till H.264 720p 1,2 Mbit/s + AAC 96 kbit/s, 60 fps → 30. Skriver till OPFS (annars minnet). Egen TUS-klient (6 MB bitar, återupptar vid nätfel) mot `<ref>.storage.supabase.co`. Om komprimering inte går laddas originalet upp (≤ 2 GB).
 - Kända begränsningar: stängs sidan under uppladdning börjar man om; spelare kan tekniskt spara den strömmade filen.
+
+## Teknik steg 2
+- `sql/09_videos_step2.sql`: video_comments (per lag), video_tactics (kopplingar med valfri tid, FK till tactics), video_shares (delning; video_in_team räknar in delade), videos.notified_at.
+- RPC: video_comments/_add/_edit/_delete, video_links/_link_add/_link_delete, tactic_videos (kombinationsvyn), video_share_info, video_publish (av = lagets kommentarer raderas), video_home (mejllänk byter till rätt lag), videos_unseen (badge, via team_playbook.vnew).
+- Kopplade kombinationer lagras mot ursprungskombinationen (lag + id) och visas i ett mottagande lag bara om kombinationen finns där (egen eller publicerad), med samma id-schema som team_tactics.
+- Edge Function `video-notify` (verify_jwt av): video_notify_begin med användarens JWT, mottagare via video_notify_data (bara service role), Resend batch från noreply@e-playbook.org, ett mejl per mottagare. Kräver secret **RESEND_API_KEY** (Johan lägger in själv); utan den svarar funktionen no_mail_key och appen visar "Mejl är inte inställt än".
+- En visning räknas fortfarande bara vid start från början; öppnar man via en tidsstämpel (#v-<id>@<sek>) räknas den inte förrän man startar om.
 
 ## Lagring
 - Videor ligger i Supabase Storage (Pro-plan). De komprimeras i webbläsaren till 720p innan de laddas upp.
