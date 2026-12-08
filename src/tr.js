@@ -23,8 +23,14 @@ function trLoading(t){root.innerHTML=header()+`<main class="g"><div class="wrap"
 function trBlk(b){
   if(b.k==='ex'){const e=TR&&TR.ex.get(b.ref);return e?{e,name:e.name}:{name:'Borttagen övning',gone:1}}
   if(b.k==='tac'){const t=DATA.tactics.find(x=>x.id===b.ref);return t?{t,name:t.name}:{name:(b.name||'Kombination')+' (finns inte i lagets playbook)',gone:1}}
+  if(b.k==='vid')return{vid:1,name:b.name||'Video'};
   return{name:b.name||''}
 }
+/* videoblock: {k:'vid', ref:video-id, name, yt (youtube-id), th (har tumnagel), tm (videons lag), at (start i sekunder)} */
+const trVHref=b=>'#v-'+b.ref+(b.at?'@'+Math.floor(b.at):'');
+const trVThumb=b=>b.yt?` data-yt="${esc(b.yt)}"`:b.th&&b.tm?` data-thumb="${esc(b.tm+'/'+b.ref+'.jpg')}"`:'';
+const trVSub=b=>[b.at?'Från '+fmtDur(b.at):'',b.yt?'YouTube':''].filter(Boolean).join(' · ');
+function trAtParse(v){v=String(v||'').trim();if(!v)return null;const p=v.split(':').map(x=>+x);if(p.some(x=>!isFinite(x)||x<0))return NaN;return p.reduce((a,x)=>a*60+x,0)}
 
 /* ---------- översikt ---------- */
 async function trPage(){
@@ -77,8 +83,11 @@ function trBlockHTML(b){
   let img='',sub='';
   if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xStill(r.e.anim,-1)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
   else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${miniSVG(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
-  const kind=b.k==='ex'?'Övning':b.k==='tac'?'Kombination':'';
-  return `<article class="trb${r.gone?' gone':''}">${img}<div class="trbt"><div class="trbh">${min}${kind?`<span class="trk">${kind}</span>`:''}</div><h3>${r.e?`<a href="#to-${esc(r.e.id)}">${esc(r.name)}</a>`:r.t?`<a href="#t-${esc(r.t.id)}">${esc(r.name)}</a>`:esc(r.name)}</h3>${b.note?`<p class="trnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
+  const vOk=r.vid&&!!ME;
+  if(r.vid){img=vOk?`<a class="trimg trvid" href="${esc(trVHref(b))}"${trVThumb(b)} aria-label="Spela videon ${esc(r.name)}"><span class="vbig" aria-hidden="true">▶</span></a>`:'';
+    sub=(trVSub(b)?`<p class="fine">${esc(trVSub(b))}</p>`:'')+(ME?'':'<p class="fine">Videon kan bara ses av den som är inloggad i laget.</p>')}
+  const kind=b.k==='ex'?'Övning':b.k==='tac'?'Kombination':b.k==='vid'?'Video':'';
+  return `<article class="trb${r.gone?' gone':''}">${img}<div class="trbt"><div class="trbh">${min}${kind?`<span class="trk">${kind}</span>`:''}</div><h3>${r.e?`<a href="#to-${esc(r.e.id)}">${esc(r.name)}</a>`:r.t?`<a href="#t-${esc(r.t.id)}">${esc(r.name)}</a>`:vOk?`<a href="${esc(trVHref(b))}">${esc(r.name)}</a>`:esc(r.name)}</h3>${b.note?`<p class="trnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
 }
 function trBlocksHTML(s){return trGroups(s.blocks).map(g=>g.length>1?`<section class="trst"><div class="trsth">Stationer samtidigt · ${Math.max(...g.map(b=>+b.min||0))} min</div><div class="trstg">${g.map(trBlockHTML).join('')}</div></section>`:trBlockHTML(g[0])).join('')||'<div class="empty">Passet har inga block än.</div>'}
 async function trSessionPage(id){
@@ -97,7 +106,7 @@ async function trSessionPage(id){
   <button class="btn" id="trpr">Skriv ut</button><button class="btn" id="trprc">Skriv ut kompakt</button>${m?'<button class="btn danger" id="trdel">Ta bort</button>':''}</div></div>
   <div class="status" id="trst" role="status"></div>
   <div class="trblocks">${trBlocksHTML(s)}</div></div></main>`;
-  bindHeader();
+  bindHeader();if(ME&&(s.blocks||[]).some(b=>b.k==='vid'))vThumbs();
   const st=t=>{const e=$('#trst');if(e)e.textContent=t};
   const body=x=>({template:!!x.template,published:!!x.published,day:x.day||null,start:x.start||null,place:x.place||'',title:x.title||'',note:x.note||'',blocks:x.blocks||[]});
   const u=$('#truse');if(u)u.onclick=()=>peOpen({...clone(s),id:null,template:false,published:false,day:trToday()});
@@ -131,10 +140,11 @@ async function trExToggle(e){
 /* ---------- utskrift ---------- */
 function trPB(b,compact){
   const r=trBlk(b),min=b.min?b.min+' min':'';
-  if(compact)return `<div class="trpc"><b>${esc(min)}</b><span>${esc(r.name)}${b.note?' – '+esc(b.note):''}</span></div>`;
+  if(compact)return `<div class="trpc"><b>${esc(min)}</b><span>${r.vid?'Video: ':''}${esc(r.name)}${r.vid&&b.at?' (från '+fmtDur(b.at)+')':''}${b.note?' – '+esc(b.note):''}</span></div>`;
   let x='';
   if(r.e){const d=r.e.data;x=`<div class="trpimg">${xStill(r.e.anim,-1)}</div>${d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:''}${d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:''}`}
   else if(r.t)x=`<div class="trpimg">${miniSVG(r.t)}</div>${r.t.call?`<p>Call-sign: “${esc(r.t.call)}”</p>`:''}`;
+  else if(r.vid)x=`<p>Video i appen${trVSub(b)?' · '+esc(trVSub(b)):''}</p>`;
   return `<section class="trpb"><h3>${min?`<span>${esc(min)}</span> `:''}${esc(r.name)}</h3>${b.note?`<p class="trpn">${esc(b.note)}</p>`:''}${x}</section>`;
 }
 function trPrint(s,compact){
@@ -155,12 +165,12 @@ function peRender(){
   <label class="f" for="penote">Anteckning till laget (valfritt)</label><textarea id="penote" rows="2" maxlength="2000">${esc(s.note||'')}</textarea></div>
   <h2 class="trh">Block <span class="muted" id="petot">${n?'Totalt '+n+' min'+(s.start?' · '+s.start+'–'+trEnd(s):''):''}</span></h2>
   <ol class="peblocks">${s.blocks.map((b,i)=>{const r=trBlk(b);return `<li class="pe${b.par&&i?' par':''}" data-i="${i}">
-    <div class="pehd"><span class="trk">${b.k==='ex'?'Övning':b.k==='tac'?'Kombination':'Fritext'}</span>${b.k==='txt'?`<input type="text" data-f="name" maxlength="120" value="${esc(b.name||'')}" placeholder="Rubrik, t.ex. Uppvärmning – jogg och rörlighet" aria-label="Rubrik">`:`<b class="${r.gone?'gone':''}">${esc(r.name)}</b>`}
+    <div class="pehd"><span class="trk">${b.k==='ex'?'Övning':b.k==='tac'?'Kombination':b.k==='vid'?'Video':'Fritext'}</span>${b.k==='txt'?`<input type="text" data-f="name" maxlength="120" value="${esc(b.name||'')}" placeholder="Rubrik, t.ex. Uppvärmning – jogg och rörlighet" aria-label="Rubrik">`:`<b class="${r.gone?'gone':''}">${esc(r.name)}</b>`}
     <span class="pebt"><button class="ib" data-a="up" aria-label="Flytta upp"${i?'':' disabled'}>↑</button><button class="ib" data-a="dn" aria-label="Flytta ner"${i<s.blocks.length-1?'':' disabled'}>↓</button><button class="ib" data-a="rm" aria-label="Ta bort blocket">✕</button></span></div>
-    <div class="perow"><label>Minuter <input type="number" data-f="min" min="0" max="300" value="${esc(b.min||'')}"></label><input type="text" data-f="note" maxlength="1000" value="${esc(b.note||'')}" placeholder="Anteckning (valfritt)" aria-label="Anteckning">
+    <div class="perow"><label>Minuter <input type="number" data-f="min" min="0" max="300" value="${esc(b.min||'')}"></label>${b.k==='vid'?`<label>Start i videon <input type="text" class="peat" data-f="at" inputmode="numeric" maxlength="8" value="${b.at?fmtDur(b.at):''}" placeholder="t.ex. 12:30" aria-label="Starttid i videon, minuter och sekunder"></label>`:''}<input type="text" data-f="note" maxlength="1000" value="${esc(b.note||'')}" placeholder="Anteckning (valfritt)" aria-label="Anteckning">
     ${i?`<label class="pepar"><input type="checkbox" data-f="par"${b.par?' checked':''}> Samtidigt som blocket ovan (station)</label>`:''}</div></li>`}).join('')}</ol>
-  ${s.blocks.length?'':'<div class="empty">Lägg till övningar, kombinationer eller fritext.</div>'}
-  <div class="lrow peadd"><button class="btn" id="peaex">+ Övning</button><button class="btn" id="peatac">+ Kombination</button><button class="btn" id="peatxt">+ Fritext</button></div>
+  ${s.blocks.length?'':'<div class="empty">Lägg till övningar, kombinationer, videor eller fritext.</div>'}
+  <div class="lrow peadd"><button class="btn" id="peaex">+ Övning</button><button class="btn" id="peatac">+ Kombination</button>${ME?'<button class="btn" id="peavid">+ Video</button>':''}<button class="btn" id="peatxt">+ Fritext</button></div>
   <div id="pepick"></div></div></main>`;
   bindHeader();
   const st=t=>{const e=$('#pest');if(e)e.textContent=t};
@@ -170,7 +180,7 @@ function peRender(){
   $('#pestart').onchange=e=>{s.start=e.target.value;tot()};
   $('#peplace').oninput=e=>{s.place=e.target.value};$('#penote').oninput=e=>{s.note=e.target.value};
   root.querySelectorAll('li.pe').forEach(li=>{const i=+li.dataset.i,b=s.blocks[i];
-    li.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;inp.oninput=inp.onchange=()=>{if(f==='par'){b.par=inp.checked;li.classList.toggle('par',inp.checked)}else if(f==='min')b.min=Math.max(0,Math.min(300,parseInt(inp.value)||0));else b[f]=inp.value;tot()}});
+    li.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;inp.oninput=inp.onchange=()=>{if(f==='par'){b.par=inp.checked;li.classList.toggle('par',inp.checked)}else if(f==='at'){const a=trAtParse(inp.value);b.at=a;inp.setCustomValidity(Number.isNaN(a)?'Skriv minuter:sekunder, t.ex. 12:30':'')}else if(f==='min')b.min=Math.max(0,Math.min(300,parseInt(inp.value)||0));else b[f]=inp.value;tot()}});
     li.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>{const a=bt.dataset.a;if(a==='rm')s.blocks.splice(i,1);else{const j=a==='up'?i-1:i+1;[s.blocks[i],s.blocks[j]]=[s.blocks[j],s.blocks[i]]}if(s.blocks[0])s.blocks[0].par=false;peRender()})});
   const add=b=>{s.blocks.push(b);peRender();const l=root.querySelectorAll('li.pe');const x=l[l.length-1];if(x)x.scrollIntoView({block:'center'})};
   $('#peatxt').onclick=()=>{add({k:'txt',name:'',min:10,note:''});const l=root.querySelectorAll('li.pe [data-f=name]');if(l.length)l[l.length-1].focus()};
@@ -179,12 +189,21 @@ function peRender(){
     el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">Välj kombination ur lagets playbook</b><button class="btn sm" type="button" data-close>Stäng</button></div><div class="trpl">${L.map(t=>`<button type="button" class="trpi" data-t="${esc(t.id)}"><span class="trpimg">${miniSVG(t)}</span><span class="trpt"><b>${esc(t.name)}</b><small>${esc([t.type==='def'?'Försvar':'Anfall',t.call?'“'+t.call+'”':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Laget har inga kombinationer än.</p>'}</div></div>`;
     el.querySelector('[data-close]').onclick=()=>{el.innerHTML=''};
     el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=L.find(x=>x.id===b.dataset.t);add({k:'tac',ref:t.id,name:t.name,min:10,note:''})})};
+  const pv=$('#peavid');if(pv)pv.onclick=async()=>{const el=$('#pepick');el.innerHTML='<div class="panel trpick"><p class="muted">Laddar lagets videor…</p></div>';
+    try{if(!VD||VD.team!==CUR.id)await vLoad()}catch(e){el.innerHTML='';st('Kunde inte läsa videorna. '+errMsg(e));return}
+    const L=VD.videos.filter(v=>v.status==='ready');
+    const draw=q=>{q=(q||'').toLowerCase();const M=L.filter(v=>!q||(v.title+' '+(v.opponent||'')).toLowerCase().includes(q));
+      el.querySelector('.trpl').innerHTML=M.map(v=>`<button type="button" class="trpi" data-v="${esc(v.id)}"><span class="trpimg trpv"${thAttr(v)}><span class="vbig" aria-hidden="true">▶</span></span><span class="trpt"><b>${esc(v.title)}</b><small>${esc([vMeta(v),fmtDur(v.duration_s),v.yt?'YouTube':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||`<p class="muted">${L.length?'Inga videor matchar.':'Laget har inga videor än – lägg till under Videor.'}</p>`;
+      el.querySelectorAll('[data-v]').forEach(bt=>bt.onclick=()=>{const v=L.find(x=>x.id===bt.dataset.v);const o={k:'vid',ref:v.id,name:v.title,tm:v.team_id,min:10,note:''};if(v.yt)o.yt=v.yt;if(v.thumb)o.th=1;add(o)});vThumbs()};
+    el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">Välj video</b><button class="btn sm" type="button" data-close>Stäng</button></div>${L.length>6?'<input type="text" class="trpq" id="pevq" placeholder="Sök på titel eller motståndare" aria-label="Sök video">':''}<div class="trpl"></div></div>`;
+    el.querySelector('[data-close]').onclick=()=>{el.innerHTML=''};const q=$('#pevq');if(q)q.oninput=()=>draw(q.value);draw('')};
   $('#pecancel').onclick=()=>{const id=s.id;PE=null;location.hash=id?'#p-'+id:'#traning'};
   const save=async pub=>{
     if(!s.template&&!s.day){st('Välj ett datum för passet.');return}
     if(s.blocks.some(b=>b.k==='txt'&&!(b.name||'').trim())){st('Fritextblocken behöver en rubrik.');return}
+    if(s.blocks.some(b=>b.k==='vid'&&Number.isNaN(b.at))){st('Starttiden i videon skrivs som minuter:sekunder, t.ex. 12:30.');return}
     root.querySelectorAll('.act2 button').forEach(b=>b.disabled=true);st('Sparar…');
-    const blocks=s.blocks.map((b,i)=>{const o={k:b.k,name:String(b.name||'').slice(0,120),min:Math.max(0,Math.min(300,+b.min||0)),note:String(b.note||'').slice(0,1000),par:!!(b.par&&i)};if(b.ref)o.ref=b.ref;return o});
+    const blocks=s.blocks.map((b,i)=>{const o={k:b.k,name:String(b.name||'').slice(0,120),min:Math.max(0,Math.min(300,+b.min||0)),note:String(b.note||'').slice(0,1000),par:!!(b.par&&i)};if(b.ref)o.ref=b.ref;if(b.k==='vid'){if(b.yt)o.yt=b.yt;if(b.th)o.th=1;if(b.tm)o.tm=b.tm;if(b.at>0)o.at=Math.min(43200,Math.floor(b.at))}return o});
     try{const id=await rpc('tr_save',{p_team:CUR.id,p_id:s.id||null,p_body:{template:!!s.template,published:!!pub,day:s.day||null,start:s.start||null,place:s.place||'',title:s.title||'',note:s.note||'',blocks}});
       PE=null;TR=null;NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
     catch(e){root.querySelectorAll('.act2 button').forEach(b=>b.disabled=false);st(errMsg(e))}};
