@@ -50,3 +50,10 @@ Lagväljaren med 15 klubbar ersätts av föreningens egen färg och logga.
 
 ## Fas 2
 Registrera förening + godkännande, klubbadmin-gränssnitt (lag, tränare, färg, logga), klubbibliotek.
+
+## Klubben-sidan (byggd 2026-12-08)
+Klubbadmin (och superadmin) når **Klubben** i kontomenyn:
+- **Lag:** skapa, byt namn, ta bort (raderar lagets kombinationer och medlemskap), öppna.
+- **Klubbadmins:** lista, ta bort (klubben måste ha minst en), bjud in via länk som gäller 7 dagar – den som öppnar den blir klubbadmin direkt.
+- **Personer i klubben:** alla i klubbens lag; ändra roll per lag (spelare/tränare), godkänn väntande, ta bort ur lag, lägg till i fler lag.
+- Superadmin (johan.nihleen@gmail.com) räknas som klubbadmin i alla klubbar men är inte tränare – kan alltså inte ändra kombinationer.

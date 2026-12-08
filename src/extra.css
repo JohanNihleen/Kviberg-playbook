@@ -277,4 +277,11 @@
 .mob .brand .crest{height:32px}
 .mob .am .nm{display:none}.mob .am summary{padding:3px}
 @media(max-width:520px){.login .af .r2{grid-template-columns:1fr}.mrow .num{width:60px}}
+/* Klubben */
+.pteams{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pt .ptn{min-width:90px;font-weight:600}
+.pt select,.padd select{width:auto;min-width:110px}
+.padd{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mrow.pr{align-items:flex-start}
 </style>
