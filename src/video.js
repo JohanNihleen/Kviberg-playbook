@@ -549,6 +549,7 @@ async function vDrawings(){const P=VP;try{P.dr=await rpc('video_drawings',{p_vid
 /* lägg SVG:n exakt över videobilden (svarta kanter räknas bort) */
 function vdRect(){const el=$('#vv'),svg=$('#vdraw');if(!el||!svg||!VP)return;const vw=el.videoWidth,vh=el.videoHeight;if(!vw||!vh){svg.style.display='none';return}
   const cw=el.clientWidth,ch=el.clientHeight,s=Math.min(cw/vw,ch/vh),w=vw*s,h=vh*s,l=el.offsetLeft+(cw-w)/2,t=el.offsetTop+(ch-h)/2;
+  if(!w||!h){svg.style.display='none';return}
   VP.H=1000*h/w;Object.assign(svg.style,{display:'block',left:l+'px',top:t+'px',width:w+'px',height:h+'px'});svg.setAttribute('viewBox',`0 0 1000 ${VP.H.toFixed(1)}`);
   const n=$('#vdnote');if(n){n.style.left=(l+10)+'px';n.style.top=(t+10)+'px';n.style.maxWidth=Math.max(200,w-20)+'px'}
   vdRender()}
