@@ -733,4 +733,18 @@ html.touring{overflow:hidden}
 html.mob #tour:not(.free) .tcard{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-radius:16px 16px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){#tour,#tour .tspot,#tour .tcard{transition:none}}
 @media print{#tour{display:none}}
+/* videolistan: mindre kort så fler får plats (två i bredd på mobil) */
+#vp .cards{grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 6px),220px),1fr));gap:12px}
+#vp .vcard .cbody{padding:9px 11px 11px}
+#vp .vcard h3{font-size:17px;line-height:1.2;margin:0 0 3px;overflow-wrap:anywhere}
+#vp .vcard .vmeta{font-size:13px;margin:0 0 4px}
+#vp .vcard p{font-size:13px;-webkit-line-clamp:2;margin-top:2px}
+#vp .vcard .cmeta{font-size:12px;padding-top:6px}
+#vp .vcard .vbig{width:40px;height:40px;font-size:16px}
+#vp .vcard .vdur{font-size:12px;padding:1px 6px;right:6px;bottom:6px}
+#vp .vcard .vtags{left:6px;top:6px;right:6px;gap:4px}
+#vp .vcard .vtags .tag{font-size:11px;padding:1px 6px}
+/* öppen video: kommentarerna direkt under videon */
+.vcomtop{margin:0 0 16px}
+.vcomtop .vcl{max-height:min(420px,50vh);overflow-y:auto}
 </style>
