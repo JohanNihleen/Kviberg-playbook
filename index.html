@@ -1188,7 +1188,7 @@ function cardPlay(a){
     if(!CP||CP.a!==a)return;
     if(!a.isConnected){CP=null;return}
     if(CP.t0==null)CP.t0=ts;
-    const tm=Math.min(sim.T,((ts-CP.t0)/1000)%(sim.T+HOLD));
+    const tm=Math.min(sim.T,((ts-CP.t0)/1000*PSPD)%(sim.T+HOLD*PSPD));
     g.innerHTML=cardFrame(sim,tm);
     steps.forEach((s,i)=>{if(bars[i])bars[i].style.width=(clamp((tm-s.t0)/Math.max(.001,s.t1-s.t0),0,1)*100).toFixed(1)+'%'});
     CP.raf=requestAnimationFrame(fr);
@@ -1198,6 +1198,8 @@ function cardPlay(a){
 /* mobil: alla synliga kort animerar i loop */
 let MA=null;
 function mobAnimStop(){if(!MA)return;cancelAnimationFrame(MA.raf);MA.io.disconnect();MA.on.forEach(c=>{c.a.classList.remove('playing');c.g.innerHTML=''});MA=null}
+/* förhandsvisningar (kort och miniatyrer) spelas i halv fart; paus i slutet är i riktiga sekunder */
+const PSPD=.5;
 function mobAnimAll(){
   mobAnimStop();
   if(!thTouch()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1213,7 +1215,7 @@ function mobAnimAll(){
   const fr=ts=>{
     if(!MA||MA.on!==on)return;
     if(!cards[0].isConnected){mobAnimStop();return}
-    on.forEach(c=>{if(c.t0==null)c.t0=ts;const tm=Math.min(c.sim.T,((ts-c.t0)/1000)%(c.sim.T+HOLD));
+    on.forEach(c=>{if(c.t0==null)c.t0=ts;const tm=Math.min(c.sim.T,((ts-c.t0)/1000*PSPD)%(c.sim.T+HOLD*PSPD));
       c.g.innerHTML=cardFrame(c.sim,tm);
       c.steps.forEach((s,i)=>{if(c.bars[i])c.bars[i].style.width=(clamp((tm-s.t0)/Math.max(.001,s.t1-s.t0),0,1)*100).toFixed(1)+'%'})});
     MA.raf=requestAnimationFrame(fr);
@@ -1249,7 +1251,7 @@ function thTick(ts){
   THA.on.forEach((c,svg)=>{
     if(!svg.isConnected){THA.on.delete(svg);return}
     if(c.t0==null)c.t0=ts;
-    try{c.g.innerHTML=c.f.fr(Math.min(c.f.T,((ts-c.t0)/1000)%(c.f.T+1.2)))}catch(e){THA.on.delete(svg)}
+    try{c.g.innerHTML=c.f.fr(Math.min(c.f.T,((ts-c.t0)/1000*PSPD)%(c.f.T+1.2*PSPD)))}catch(e){THA.on.delete(svg)}
   });
   if(THA.on.size)THA.raf=requestAnimationFrame(thTick);
 }
