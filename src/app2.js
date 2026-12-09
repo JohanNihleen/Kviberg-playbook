@@ -837,5 +837,6 @@ async function boot(){
   if(CODE){try{const d=await rpc('code_playbook',{p_name:CODE.n,p_pin:CODE.p});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagnamnet eller PIN gäller inte längre – be tränaren om de nya.')}return}
   gate();
 }
+thInit();
 boot();
 }

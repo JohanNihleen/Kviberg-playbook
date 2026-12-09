@@ -1194,7 +1194,7 @@ let MA=null;
 function mobAnimStop(){if(!MA)return;cancelAnimationFrame(MA.raf);MA.io.disconnect();MA.on.forEach(c=>{c.a.classList.remove('playing');c.g.innerHTML=''});MA=null}
 function mobAnimAll(){
   mobAnimStop();
-  if(!MOB||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!thTouch()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cards=[...root.querySelectorAll('.card[data-tid]')];if(!cards.length)return;
   const HOLD=1.2,on=new Map();
   const io=new IntersectionObserver(es=>es.forEach(e=>{const a=e.target;
@@ -1217,6 +1217,50 @@ function mobAnimAll(){
 function cardStop(a){
   if(!CP||(a&&CP.a!==a))return;
   cancelAnimationFrame(CP.raf);CP.a.classList.remove('playing');CP.g.innerHTML='';CP=null;
+}
+/* förhandsbilder utanför kombinationslistan (träningspass, övningsbank, väljare, klubbens bibliotek):
+   rör sig vid hovring på dator, och av sig själva när de syns på mobil/surfplatta */
+const TH=new Map();let THN=0;
+function thReg(f){
+  if(TH.size>600){const live=new Set([...document.querySelectorAll('svg[data-th]')].map(s=>+s.dataset.th));for(const k of TH.keys())if(!live.has(k))TH.delete(k)}
+  TH.set(++THN,f);return THN;
+}
+function tacThumb(t){
+  const sim=prep(t),k=thReg({T:sim.T,fr:tm=>cardFrame(sim,tm)});
+  return `<svg viewBox="-.3 -1.1 20.6 16.4" data-th="${k}" aria-hidden="true">${MINICOURT}<g class="thf">${cardFrame(sim,0)}</g></svg>`;
+}
+const THA={on:new Map(),raf:0,hov:null,io:null};
+const thTouch=()=>MOB||matchMedia('(hover:none)').matches;
+const thRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function thStart(svg){
+  if(THA.on.has(svg)||thRM())return;
+  const f=TH.get(+svg.dataset.th),g=svg.querySelector('.thf');if(!f||!g||!(f.T>0))return;
+  THA.on.set(svg,{g,f,t0:null});if(!THA.raf)THA.raf=requestAnimationFrame(thTick);
+}
+function thStop(svg){const c=THA.on.get(svg);if(!c)return;THA.on.delete(svg);try{c.g.innerHTML=c.f.fr(0)}catch(e){}}
+function thTick(ts){
+  THA.raf=0;
+  THA.on.forEach((c,svg)=>{
+    if(!svg.isConnected){THA.on.delete(svg);return}
+    if(c.t0==null)c.t0=ts;
+    try{c.g.innerHTML=c.f.fr(Math.min(c.f.T,((ts-c.t0)/1000)%(c.f.T+1.2)))}catch(e){THA.on.delete(svg)}
+  });
+  if(THA.on.size)THA.raf=requestAnimationFrame(thTick);
+}
+function thInit(){
+  if(!('IntersectionObserver' in window))return;
+  THA.io=new IntersectionObserver(es=>es.forEach(e=>{if(!thTouch())return;if(e.isIntersecting)thStart(e.target);else thStop(e.target)}),{rootMargin:'60px 0px'});
+  let q=0;
+  const scan=()=>{q=0;document.querySelectorAll('svg[data-th]:not([data-tho])').forEach(s=>{s.dataset.tho='1';THA.io.observe(s)})};
+  new MutationObserver(()=>{if(!q)q=setTimeout(scan,30)}).observe(document.body,{childList:true,subtree:true});
+  scan();
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse'||thTouch())return;
+    const c=e.target.closest&&e.target.closest('a,button,label,.trpimg,.card,figure'),svg=c?c.querySelector('svg[data-th]'):null;
+    if(svg===THA.hov)return;
+    if(THA.hov)thStop(THA.hov);
+    THA.hov=svg;if(svg)thStart(svg);
+  });
 }
 const nMoves=t=>{const n=Math.max(1,t.markers.length);return n+(n===1?' rörelse':' rörelser')};
 
@@ -1796,7 +1840,7 @@ function renderLib(msg){
   const list=L.tactics.filter(x=>x.t.type===LS.tab&&(!LS.team||x.team_id===LS.team||x.shared_to.includes(LS.team))&&(!q||(x.t.name+' '+(x.t.call||'')+' '+(x.t.desc||'')+' '+x.team_name).toLowerCase().includes(q)));
   const key=x=>x.team_id+'/'+x.t.id;
   const card=x=>{const t=x.t,k=key(x),others=L.teams.filter(tm=>tm.id!==x.team_id),canAny=others.some(tm=>x.shared_to.includes(tm.id)?(L.is_admin||x.can_share||tm.coach):(L.is_admin||(x.can_share&&tm.coach)));
-    return `<div class="card lib" data-k="${esc(k)}"><div class="cimg">${miniSVG(t)}</div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}
+    return `<div class="card lib" data-k="${esc(k)}"><div class="cimg">${tacThumb(t)}</div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}
     <div><span class="tag own">Skapad av ${esc(x.team_name)}</span>${x.shared_to.map(id=>`<span class="tag src">Även i ${esc(TN[id]||'?')}</span>`).join('')}${t.draft?'<span class="tag draft">UTKAST</span>':''}</div><p>${esc(t.desc||'')}</p>
     <div class="cmeta">${nMoves(t)} · ${fmt(tLen(t))} s</div>
     <div class="lact"><button class="btn sm" data-act="view">Visa</button>${others.length&&canAny?`<button class="btn sm" data-act="pub" aria-expanded="${LS.open===k}">Publicera i lag</button>`:''}</div>
@@ -2633,6 +2677,11 @@ function xStill(a,k,cls){
   const sim=xSim(a),tm=k<0||!sim.st.length?0:sim.st[Math.min(k,sim.st.length-1)].t0;
   return `<svg viewBox="${xVB(a)}"${cls?` class="${cls}"`:''} aria-hidden="true">${xCourt(a,true)}${xFrame(sim,tm,{noArrows:k<0})}</svg>`;
 }
+/* förhandsbild som rör sig (se thInit) */
+function xThumb(a){
+  const sim=xSim(a),k=thReg({T:sim.T,fr:tm=>xFrame(sim,tm,{noArrows:true})});
+  return `<svg viewBox="${xVB(a)}" data-th="${k}" aria-hidden="true">${xCourt(a,true)}<g class="thf">${xFrame(sim,0,{noArrows:true})}</g></svg>`;
+}
 function xEquip(a){
   const n=k=>a.pcs.filter(p=>p.k===k).length,cols=new Set(a.pcs.filter(p=>p.k==='p').map(p=>p.c|0)).size,o=[];
   const b=n('ball'),c=n('cone'),g=n('gk');
@@ -2665,7 +2714,7 @@ async function xBankPage(){
 function xMeta(e){const d=e.data||{},o=[];if(d.pmin||d.pmax)o.push((d.pmin&&d.pmax&&d.pmin!==d.pmax?d.pmin+'–'+d.pmax:d.pmax||d.pmin)+' spelare');if(d.min)o.push(d.min+' min');return o.join(' · ')}
 function xCard(e){
   const d=e.data;
-  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xStill(e.anim,-1)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
+  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
 }
 function xRenderBank(msg){
   const L=XB.exercises,q=XS.q.toLowerCase(),n=+XS.n||0;
@@ -3299,7 +3348,7 @@ function trCard(s){
   <div>${!s.template&&!s.published?'<span class="tag draft">Utkast – syns bara för tränare</span>':''}${ME&&s.published&&!s.seen?'<span class="tag vnew">Ny</span>':''}${s.template&&s.src_team_name?`<span class="tag">Från ${esc(s.src_team_name)}</span>`:''}</div>
   <div class="cmeta">${esc([s.place,trTotal(s)?trTotal(s)+' min':'',trGroups(s.blocks).length+(trGroups(s.blocks).length===1?' del':' delar')].filter(Boolean).join(' · '))}</div></div></a>`;
 }
-function trExCard(e){const d=e.data;return `<a class="card xcard" href="#to-${esc(e.id)}"><div class="cimg xcimg">${xStill(e.anim,-1)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc(xMeta(e))}</div></div></a>`}
+function trExCard(e){const d=e.data;return `<a class="card xcard" href="#to-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc(xMeta(e))}</div></div></a>`}
 function trRender(){
   const m=trMgr(),today=trToday(),nt=NOTE;NOTE='';
   if(!m&&TS.tab==='mall')TS.tab='pass';
@@ -3327,7 +3376,7 @@ async function trPicker(el,o){
   el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">${esc(o.title)}</b><button class="btn sm" type="button" data-close>Klar</button></div><input type="text" class="trpq" placeholder="Sök på namn, kategori eller tagg" aria-label="Sök övning"><div class="trpl"></div></div>`;
   const draw=()=>{const L=XB.exercises.filter(e=>!q||(e.name+' '+(e.data.tags||[]).join(' ')+' '+(e.data.cats||[]).join(' ')).toLowerCase().includes(q))
       .sort((a,b)=>(TR.team_ex.includes(b.id)-TR.team_ex.includes(a.id))||a.name.localeCompare(b.name,'sv'));
-    el.querySelector('.trpl').innerHTML=L.map(e=>`<button type="button" class="trpi" data-x="${esc(e.id)}" aria-pressed="${!!o.picked(e.id)}"><span class="trpimg">${xStill(e.anim,-1)}</span><span class="trpt"><b>${esc(e.name)}</b><small>${esc([TR.team_ex.includes(e.id)?'Lagets övning':'',(e.data.cats||[]).join(', '),xMeta(e)].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Inga övningar hittades.</p>';
+    el.querySelector('.trpl').innerHTML=L.map(e=>`<button type="button" class="trpi" data-x="${esc(e.id)}" aria-pressed="${!!o.picked(e.id)}"><span class="trpimg">${xThumb(e.anim)}</span><span class="trpt"><b>${esc(e.name)}</b><small>${esc([TR.team_ex.includes(e.id)?'Lagets övning':'',(e.data.cats||[]).join(', '),xMeta(e)].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Inga övningar hittades.</p>';
     el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>o.onPick(XB.exercises.find(e=>e.id===b.dataset.x),b))};
   el.querySelector('[data-close]').onclick=()=>{el.innerHTML='';if(o.onClose)o.onClose()};
   const qi=el.querySelector('.trpq');qi.oninput=()=>{q=qi.value.toLowerCase();draw()};draw();qi.focus();
@@ -3337,8 +3386,8 @@ async function trPicker(el,o){
 function trBlockHTML(b,lab,nomin){
   const r=trBlk(b),min=b.min&&!nomin?`<span class="trmin">${esc(b.min)} min</span>`:'';
   let img='',sub='';
-  if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xStill(r.e.anim,-1)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
-  else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${miniSVG(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
+  if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xThumb(r.e.anim)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
+  else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${tacThumb(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
   const vOk=r.vid&&!!ME;
   if(r.vid){img=vOk?`<a class="trimg trvid" href="${esc(trVHref(b))}"${trVThumb(b)} aria-label="Spela videon ${esc(r.name)}"><span class="vbig" aria-hidden="true">▶</span></a>`:'';
     sub=(trVSub(b)?`<p class="fine">${esc(trVSub(b))}</p>`:'')+(ME?'':'<p class="fine">Videon kan bara ses av den som är inloggad i laget.</p>')}
@@ -3474,7 +3523,7 @@ function peMode(si,m){const sl=PE.slots[si];if(sl.mode===m)return;PE.pick=null;
   else if(sl.items.length<2)sl.items.push({k:''});
   sl.mode=m;peRender()}
 function peTacPick(el,onPick,onClose){const L=DATA.tactics;
-  el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">Välj kombination ur lagets playbook</b><button class="btn sm" type="button" data-close>Stäng</button></div><div class="trpl">${L.map(t=>`<button type="button" class="trpi" data-t="${esc(t.id)}"><span class="trpimg">${miniSVG(t)}</span><span class="trpt"><b>${esc(t.name)}</b><small>${esc([t.type==='def'?'Försvar':'Anfall',t.call?'“'+t.call+'”':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Laget har inga kombinationer än.</p>'}</div></div>`;
+  el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">Välj kombination ur lagets playbook</b><button class="btn sm" type="button" data-close>Stäng</button></div><div class="trpl">${L.map(t=>`<button type="button" class="trpi" data-t="${esc(t.id)}"><span class="trpimg">${tacThumb(t)}</span><span class="trpt"><b>${esc(t.name)}</b><small>${esc([t.type==='def'?'Försvar':'Anfall',t.call?'“'+t.call+'”':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Laget har inga kombinationer än.</p>'}</div></div>`;
   el.querySelector('[data-close]').onclick=onClose;
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>onPick(L.find(x=>x.id===b.dataset.t)))}
 async function peVidPick(el,onPick,onClose,st){el.innerHTML='<div class="panel trpick"><p class="muted">Laddar lagets videor…</p></div>';
@@ -4385,6 +4434,7 @@ async function boot(){
   if(CODE){try{const d=await rpc('code_playbook',{p_name:CODE.n,p_pin:CODE.p});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagnamnet eller PIN gäller inte längre – be tränaren om de nya.')}return}
   gate();
 }
+thInit();
 boot();
 }
 </script>

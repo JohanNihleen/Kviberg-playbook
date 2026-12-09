@@ -326,7 +326,7 @@ function renderLib(msg){
   const list=L.tactics.filter(x=>x.t.type===LS.tab&&(!LS.team||x.team_id===LS.team||x.shared_to.includes(LS.team))&&(!q||(x.t.name+' '+(x.t.call||'')+' '+(x.t.desc||'')+' '+x.team_name).toLowerCase().includes(q)));
   const key=x=>x.team_id+'/'+x.t.id;
   const card=x=>{const t=x.t,k=key(x),others=L.teams.filter(tm=>tm.id!==x.team_id),canAny=others.some(tm=>x.shared_to.includes(tm.id)?(L.is_admin||x.can_share||tm.coach):(L.is_admin||(x.can_share&&tm.coach)));
-    return `<div class="card lib" data-k="${esc(k)}"><div class="cimg">${miniSVG(t)}</div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}
+    return `<div class="card lib" data-k="${esc(k)}"><div class="cimg">${tacThumb(t)}</div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}
     <div><span class="tag own">Skapad av ${esc(x.team_name)}</span>${x.shared_to.map(id=>`<span class="tag src">Även i ${esc(TN[id]||'?')}</span>`).join('')}${t.draft?'<span class="tag draft">UTKAST</span>':''}</div><p>${esc(t.desc||'')}</p>
     <div class="cmeta">${nMoves(t)} · ${fmt(tLen(t))} s</div>
     <div class="lact"><button class="btn sm" data-act="view">Visa</button>${others.length&&canAny?`<button class="btn sm" data-act="pub" aria-expanded="${LS.open===k}">Publicera i lag</button>`:''}</div>

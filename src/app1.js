@@ -399,7 +399,7 @@ let MA=null;
 function mobAnimStop(){if(!MA)return;cancelAnimationFrame(MA.raf);MA.io.disconnect();MA.on.forEach(c=>{c.a.classList.remove('playing');c.g.innerHTML=''});MA=null}
 function mobAnimAll(){
   mobAnimStop();
-  if(!MOB||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!thTouch()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const cards=[...root.querySelectorAll('.card[data-tid]')];if(!cards.length)return;
   const HOLD=1.2,on=new Map();
   const io=new IntersectionObserver(es=>es.forEach(e=>{const a=e.target;
@@ -422,6 +422,50 @@ function mobAnimAll(){
 function cardStop(a){
   if(!CP||(a&&CP.a!==a))return;
   cancelAnimationFrame(CP.raf);CP.a.classList.remove('playing');CP.g.innerHTML='';CP=null;
+}
+/* förhandsbilder utanför kombinationslistan (träningspass, övningsbank, väljare, klubbens bibliotek):
+   rör sig vid hovring på dator, och av sig själva när de syns på mobil/surfplatta */
+const TH=new Map();let THN=0;
+function thReg(f){
+  if(TH.size>600){const live=new Set([...document.querySelectorAll('svg[data-th]')].map(s=>+s.dataset.th));for(const k of TH.keys())if(!live.has(k))TH.delete(k)}
+  TH.set(++THN,f);return THN;
+}
+function tacThumb(t){
+  const sim=prep(t),k=thReg({T:sim.T,fr:tm=>cardFrame(sim,tm)});
+  return `<svg viewBox="-.3 -1.1 20.6 16.4" data-th="${k}" aria-hidden="true">${MINICOURT}<g class="thf">${cardFrame(sim,0)}</g></svg>`;
+}
+const THA={on:new Map(),raf:0,hov:null,io:null};
+const thTouch=()=>MOB||matchMedia('(hover:none)').matches;
+const thRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function thStart(svg){
+  if(THA.on.has(svg)||thRM())return;
+  const f=TH.get(+svg.dataset.th),g=svg.querySelector('.thf');if(!f||!g||!(f.T>0))return;
+  THA.on.set(svg,{g,f,t0:null});if(!THA.raf)THA.raf=requestAnimationFrame(thTick);
+}
+function thStop(svg){const c=THA.on.get(svg);if(!c)return;THA.on.delete(svg);try{c.g.innerHTML=c.f.fr(0)}catch(e){}}
+function thTick(ts){
+  THA.raf=0;
+  THA.on.forEach((c,svg)=>{
+    if(!svg.isConnected){THA.on.delete(svg);return}
+    if(c.t0==null)c.t0=ts;
+    try{c.g.innerHTML=c.f.fr(Math.min(c.f.T,((ts-c.t0)/1000)%(c.f.T+1.2)))}catch(e){THA.on.delete(svg)}
+  });
+  if(THA.on.size)THA.raf=requestAnimationFrame(thTick);
+}
+function thInit(){
+  if(!('IntersectionObserver' in window))return;
+  THA.io=new IntersectionObserver(es=>es.forEach(e=>{if(!thTouch())return;if(e.isIntersecting)thStart(e.target);else thStop(e.target)}),{rootMargin:'60px 0px'});
+  let q=0;
+  const scan=()=>{q=0;document.querySelectorAll('svg[data-th]:not([data-tho])').forEach(s=>{s.dataset.tho='1';THA.io.observe(s)})};
+  new MutationObserver(()=>{if(!q)q=setTimeout(scan,30)}).observe(document.body,{childList:true,subtree:true});
+  scan();
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse'||thTouch())return;
+    const c=e.target.closest&&e.target.closest('a,button,label,.trpimg,.card,figure'),svg=c?c.querySelector('svg[data-th]'):null;
+    if(svg===THA.hov)return;
+    if(THA.hov)thStop(THA.hov);
+    THA.hov=svg;if(svg)thStart(svg);
+  });
 }
 const nMoves=t=>{const n=Math.max(1,t.markers.length);return n+(n===1?' rörelse':' rörelser')};
 

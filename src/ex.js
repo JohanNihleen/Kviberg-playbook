@@ -183,6 +183,11 @@ function xStill(a,k,cls){
   const sim=xSim(a),tm=k<0||!sim.st.length?0:sim.st[Math.min(k,sim.st.length-1)].t0;
   return `<svg viewBox="${xVB(a)}"${cls?` class="${cls}"`:''} aria-hidden="true">${xCourt(a,true)}${xFrame(sim,tm,{noArrows:k<0})}</svg>`;
 }
+/* förhandsbild som rör sig (se thInit) */
+function xThumb(a){
+  const sim=xSim(a),k=thReg({T:sim.T,fr:tm=>xFrame(sim,tm,{noArrows:true})});
+  return `<svg viewBox="${xVB(a)}" data-th="${k}" aria-hidden="true">${xCourt(a,true)}<g class="thf">${xFrame(sim,0,{noArrows:true})}</g></svg>`;
+}
 function xEquip(a){
   const n=k=>a.pcs.filter(p=>p.k===k).length,cols=new Set(a.pcs.filter(p=>p.k==='p').map(p=>p.c|0)).size,o=[];
   const b=n('ball'),c=n('cone'),g=n('gk');
@@ -215,7 +220,7 @@ async function xBankPage(){
 function xMeta(e){const d=e.data||{},o=[];if(d.pmin||d.pmax)o.push((d.pmin&&d.pmax&&d.pmin!==d.pmax?d.pmin+'–'+d.pmax:d.pmax||d.pmin)+' spelare');if(d.min)o.push(d.min+' min');return o.join(' · ')}
 function xCard(e){
   const d=e.data;
-  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xStill(e.anim,-1)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
+  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
 }
 function xRenderBank(msg){
   const L=XB.exercises,q=XS.q.toLowerCase(),n=+XS.n||0;

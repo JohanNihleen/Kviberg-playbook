@@ -55,7 +55,7 @@ function trCard(s){
   <div>${!s.template&&!s.published?'<span class="tag draft">Utkast – syns bara för tränare</span>':''}${ME&&s.published&&!s.seen?'<span class="tag vnew">Ny</span>':''}${s.template&&s.src_team_name?`<span class="tag">Från ${esc(s.src_team_name)}</span>`:''}</div>
   <div class="cmeta">${esc([s.place,trTotal(s)?trTotal(s)+' min':'',trGroups(s.blocks).length+(trGroups(s.blocks).length===1?' del':' delar')].filter(Boolean).join(' · '))}</div></div></a>`;
 }
-function trExCard(e){const d=e.data;return `<a class="card xcard" href="#to-${esc(e.id)}"><div class="cimg xcimg">${xStill(e.anim,-1)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc(xMeta(e))}</div></div></a>`}
+function trExCard(e){const d=e.data;return `<a class="card xcard" href="#to-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc(xMeta(e))}</div></div></a>`}
 function trRender(){
   const m=trMgr(),today=trToday(),nt=NOTE;NOTE='';
   if(!m&&TS.tab==='mall')TS.tab='pass';
@@ -83,7 +83,7 @@ async function trPicker(el,o){
   el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">${esc(o.title)}</b><button class="btn sm" type="button" data-close>Klar</button></div><input type="text" class="trpq" placeholder="Sök på namn, kategori eller tagg" aria-label="Sök övning"><div class="trpl"></div></div>`;
   const draw=()=>{const L=XB.exercises.filter(e=>!q||(e.name+' '+(e.data.tags||[]).join(' ')+' '+(e.data.cats||[]).join(' ')).toLowerCase().includes(q))
       .sort((a,b)=>(TR.team_ex.includes(b.id)-TR.team_ex.includes(a.id))||a.name.localeCompare(b.name,'sv'));
-    el.querySelector('.trpl').innerHTML=L.map(e=>`<button type="button" class="trpi" data-x="${esc(e.id)}" aria-pressed="${!!o.picked(e.id)}"><span class="trpimg">${xStill(e.anim,-1)}</span><span class="trpt"><b>${esc(e.name)}</b><small>${esc([TR.team_ex.includes(e.id)?'Lagets övning':'',(e.data.cats||[]).join(', '),xMeta(e)].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Inga övningar hittades.</p>';
+    el.querySelector('.trpl').innerHTML=L.map(e=>`<button type="button" class="trpi" data-x="${esc(e.id)}" aria-pressed="${!!o.picked(e.id)}"><span class="trpimg">${xThumb(e.anim)}</span><span class="trpt"><b>${esc(e.name)}</b><small>${esc([TR.team_ex.includes(e.id)?'Lagets övning':'',(e.data.cats||[]).join(', '),xMeta(e)].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Inga övningar hittades.</p>';
     el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>o.onPick(XB.exercises.find(e=>e.id===b.dataset.x),b))};
   el.querySelector('[data-close]').onclick=()=>{el.innerHTML='';if(o.onClose)o.onClose()};
   const qi=el.querySelector('.trpq');qi.oninput=()=>{q=qi.value.toLowerCase();draw()};draw();qi.focus();
@@ -93,8 +93,8 @@ async function trPicker(el,o){
 function trBlockHTML(b,lab,nomin){
   const r=trBlk(b),min=b.min&&!nomin?`<span class="trmin">${esc(b.min)} min</span>`:'';
   let img='',sub='';
-  if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xStill(r.e.anim,-1)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
-  else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${miniSVG(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
+  if(r.e){img=`<a class="trimg" href="#to-${esc(r.e.id)}" aria-label="Öppna övningen ${esc(r.e.name)}">${xThumb(r.e.anim)}</a>`;const d=r.e.data;sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
+  else if(r.t){img=`<a class="trimg" href="#t-${esc(r.t.id)}" aria-label="Öppna kombinationen ${esc(r.t.name)}">${tacThumb(r.t)}</a>`;sub=r.t.call?`<p class="cs">“${esc(r.t.call)}”</p>`:''}
   const vOk=r.vid&&!!ME;
   if(r.vid){img=vOk?`<a class="trimg trvid" href="${esc(trVHref(b))}"${trVThumb(b)} aria-label="Spela videon ${esc(r.name)}"><span class="vbig" aria-hidden="true">▶</span></a>`:'';
     sub=(trVSub(b)?`<p class="fine">${esc(trVSub(b))}</p>`:'')+(ME?'':'<p class="fine">Videon kan bara ses av den som är inloggad i laget.</p>')}
@@ -230,7 +230,7 @@ function peMode(si,m){const sl=PE.slots[si];if(sl.mode===m)return;PE.pick=null;
   else if(sl.items.length<2)sl.items.push({k:''});
   sl.mode=m;peRender()}
 function peTacPick(el,onPick,onClose){const L=DATA.tactics;
-  el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">Välj kombination ur lagets playbook</b><button class="btn sm" type="button" data-close>Stäng</button></div><div class="trpl">${L.map(t=>`<button type="button" class="trpi" data-t="${esc(t.id)}"><span class="trpimg">${miniSVG(t)}</span><span class="trpt"><b>${esc(t.name)}</b><small>${esc([t.type==='def'?'Försvar':'Anfall',t.call?'“'+t.call+'”':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Laget har inga kombinationer än.</p>'}</div></div>`;
+  el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">Välj kombination ur lagets playbook</b><button class="btn sm" type="button" data-close>Stäng</button></div><div class="trpl">${L.map(t=>`<button type="button" class="trpi" data-t="${esc(t.id)}"><span class="trpimg">${tacThumb(t)}</span><span class="trpt"><b>${esc(t.name)}</b><small>${esc([t.type==='def'?'Försvar':'Anfall',t.call?'“'+t.call+'”':''].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Laget har inga kombinationer än.</p>'}</div></div>`;
   el.querySelector('[data-close]').onclick=onClose;
   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>onPick(L.find(x=>x.id===b.dataset.t)))}
 async function peVidPick(el,onPick,onClose,st){el.innerHTML='<div class="panel trpick"><p class="muted">Laddar lagets videor…</p></div>';
