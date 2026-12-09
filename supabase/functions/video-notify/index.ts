@@ -11,7 +11,7 @@ const CORS = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-const KIND: Record<string, string> = { match: "Match", training: "Träning", other: "Övrigt" };
+const KIND: Record<string, string> = { match: "Match", training: "Träning", exercise: "Övning", other: "Övrigt" };
 const MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const day = (d: string | null) => {
   if (!d) return "";
