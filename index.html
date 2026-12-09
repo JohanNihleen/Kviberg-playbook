@@ -905,6 +905,7 @@ html.mob #tour:not(.free) .tcard{left:0!important;right:0;bottom:0;top:auto!impo
 /* öppen video: kommentarerna direkt under videon */
 .vcomtop{margin:0 0 16px}
 .vcomtop .vcl{max-height:min(420px,50vh);overflow-y:auto}
+.tag.vseen{background:rgba(0,0,0,.72);color:#fff;margin:0;border-color:transparent;font-weight:600}
 </style>
 </head>
 <body>
@@ -2060,10 +2061,12 @@ async function videoPage(){
 async function vLoad(){VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id;DATA.vnew=VD.videos.filter(v=>v.status==='ready'&&!v.seen).length;vBadge()}
 function vBadge(){const a=document.querySelector('.tnav a[data-nav=videor]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.vnew||0;
   if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya videor')}
+function vSeenTxt(t){const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const d=Math.max(0,Math.round((n-a)/864e5));
+  return d===0?'Du tittade idag':d===1?'Du tittade igår':'Du tittade för '+d+' dagar sedan'}
 function vCard(v){
   if(v.status!=='ready'){const old=Date.now()-new Date(v.created_at).getTime()>3*3600e3;
     return `<div class="card vcard vfail" data-vid="${esc(v.id)}"><div class="vth"><span class="vbig">${old?'⚠︎':'⏳'}</span></div><div class="cbody"><h3>${esc(v.title)}</h3><p class="muted">${old?'Uppladdningen avbröts.':(UP&&UP.id===v.id?'Laddas upp just nu…':'Uppladdning pågår eller avbröts.')}</p>${v.can_manage&&!(UP&&UP.id===v.id)?'<button class="btn sm danger" data-act="vdel">Ta bort</button>':''}</div></div>`}
-  return `<a class="card vcard" href="#v-${esc(v.id)}" data-vid="${esc(v.id)}"><div class="vth"${thAttr(v)}><span class="vbig" aria-hidden="true">▶</span><span class="vtags">${!v.seen?'<span class="tag vnew">Ny</span>':''}${v.src_team_name?`<span class="tag vsrc">Från ${esc(v.src_team_name)}</span>`:''}${v.yt?'<span class="tag vyt">YouTube</span>':''}</span><span class="vdur">${fmtDur(v.duration_s)}</span></div>
+  return `<a class="card vcard" href="#v-${esc(v.id)}" data-vid="${esc(v.id)}"><div class="vth"${thAttr(v)}><span class="vbig" aria-hidden="true">▶</span><span class="vtags">${v.seen_at?`<span class="tag vseen">${vSeenTxt(v.seen_at)}</span>`:!v.seen?'<span class="tag vnew">Ny</span>':''}${v.src_team_name?`<span class="tag vsrc">Från ${esc(v.src_team_name)}</span>`:''}${v.yt?'<span class="tag vyt">YouTube</span>':''}</span><span class="vdur">${fmtDur(v.duration_s)}</span></div>
   <div class="cbody"><h3>${esc(v.title)}</h3><div class="vmeta">${esc(vMeta(v))}</div>${v.description?`<p>${esc(v.description)}</p>`:''}<div class="cmeta"><span aria-label="${v.views} visningar">👁 ${v.views}</span> · <span aria-label="${v.likes} gillar">♥ ${v.likes}</span>${v.comments?` · <span aria-label="${v.comments} kommentarer">💬 ${v.comments}</span>`:''}${v.links&&v.links.length?` · <span>${v.links.length} ${v.links.length===1?'kombination':'kombinationer'}</span>`:''}</div></div></a>`}
 function renderVideos(msg){
   const D=VD,q=VS.q.toLowerCase();
@@ -2240,7 +2243,7 @@ function vFrame(d){const el=$('#vv');if(!el)return;el.pause();el.currentTime=Mat
 function vABshow(){const t=$('#vABt'),x=$('#vAB');if(!t)return;
   t.textContent=VP.A!=null&&VP.B!=null?`Loopar ${fmtDur(VP.A)}–${fmtDur(VP.B)}`:VP.A!=null?`A = ${fmtDur(VP.A)} – sätt B`:'Loopa ett avsnitt: sätt A och B';x.hidden=VP.A==null}
 async function vStartView(){if(!VP)return;const P=VP;P.view=null;P.max=0;P.lastMax=0;
-  try{P.view=await rpc('video_view_start',{p_video:P.v.id,p_team:CUR.id});P.v.views++;if(!P.v.seen){P.v.seen=true;DATA.vnew=Math.max(0,(DATA.vnew||0)-1);vBadge()}const s=$('#vviews');if(s&&VP===P)s.textContent=`👁 ${P.v.views} ${P.v.views===1?'visning':'visningar'}`;if(isMgr())setTimeout(vStats,500)}catch(e){}}
+  try{P.view=await rpc('video_view_start',{p_video:P.v.id,p_team:CUR.id});P.v.views++;P.v.seen_at=new Date().toISOString();if(!P.v.seen){P.v.seen=true;DATA.vnew=Math.max(0,(DATA.vnew||0)-1);vBadge()}const s=$('#vviews');if(s&&VP===P)s.textContent=`👁 ${P.v.views} ${P.v.views===1?'visning':'visningar'}`;if(isMgr())setTimeout(vStats,500)}catch(e){}}
 function vSendPos(force){const P=VP;if(!P||!P.view)return;if(!force&&P.max-P.lastMax<1)return;if(P.max<=P.lastMax)return;
   P.lastMax=P.max;P.sent=Date.now();rpc('video_view_pos',{p_view:P.view,p_pos:P.max}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vSendPos(true)});
