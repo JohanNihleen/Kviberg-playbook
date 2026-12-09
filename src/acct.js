@@ -60,7 +60,7 @@ function header(){
       tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
     else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
   const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);
-  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}<button type="button" id="lock">Logga ut</button></div></details>`
+  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED||XE||PE?[]:navItems();
   const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
@@ -68,6 +68,7 @@ function header(){
 }
 function bindHeader(){
   $('#lock').onclick=logout;
+  const tb=$('#tourbtn');if(tb)tb.onclick=()=>{tb.closest('details').open=false;tourStart()};
   root.querySelectorAll('.tpm [data-team]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;if(b.dataset.team!==CUR.id)switchTeam(b.dataset.team)});
   root.querySelectorAll('.amenu a').forEach(a=>a.onclick=()=>{const d=a.closest('details');if(d)d.open=false});
   const na=root.querySelector('.tnav a[aria-current]');if(na){const n=na.parentElement;n.scrollLeft=na.offsetLeft-(n.clientWidth-na.offsetWidth)/2}
@@ -152,7 +153,7 @@ async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.training=null;TR=null;PE=null;applyTeam(null);
+  if(TOUR)tourEnd(false);TOURCHK=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.training=null;TR=null;PE=null;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 

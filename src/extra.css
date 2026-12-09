@@ -708,4 +708,29 @@ html.mob .st .sthd h2{font-size:22px}
 .amenu a .bdg{margin-left:auto}
 .acc summary{position:relative}
 .acc .acb{position:absolute;top:-4px;left:22px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;border:2px solid var(--red)}
+/* guidad visning */
+#tour{position:fixed;inset:0;z-index:9000;transition:opacity .25s}
+#tour.out{opacity:0}
+#tour .tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 3px var(--red),0 0 0 9999px rgba(8,8,8,.62);transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease,opacity .2s;pointer-events:none}
+#tour.free .tspot{box-shadow:0 0 0 9999px rgba(8,8,8,.62);left:50%!important;top:50%!important;width:0!important;height:0!important}
+#tour .tcard{position:fixed;width:min(400px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;padding:20px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.4);border-top:5px solid var(--red);transition:left .3s ease,top .3s ease}
+#tour.free .tcard{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));text-align:center}
+#tour .tlogo{display:block;height:84px;width:auto;margin:2px auto 12px}
+#tour .tprog{display:flex;gap:5px;margin-bottom:12px}
+#tour.free .tprog{justify-content:center}
+#tour .tprog i{width:18px;height:4px;border-radius:2px;background:var(--line)}
+#tour .tprog i.done{background:color-mix(in srgb,var(--red) 45%,var(--line))}
+#tour .tprog i.on{background:var(--red);width:28px}
+#tour h2{margin:0 0 8px;font:700 24px/1.15 var(--fh)}
+#tour .tbody p{margin:0 0 10px;font-size:16px;line-height:1.5}
+#tour .tbody .tmut{color:var(--muted);font-size:14px}
+#tour .tbody .tco{background:var(--panel);border-left:3px solid var(--red);padding:8px 10px;border-radius:6px;font-size:15px}
+#tour.free .tbody .tco{text-align:left}
+#tour .tbtn{display:flex;align-items:center;gap:8px;margin-top:14px}
+#tour .tbtn span{flex:1}
+#tour .tskip{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:8px 4px;text-decoration:underline}
+html.touring{overflow:hidden}
+html.mob #tour:not(.free) .tcard{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-radius:16px 16px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){#tour,#tour .tspot,#tour .tcard{transition:none}}
+@media print{#tour{display:none}}
 </style>

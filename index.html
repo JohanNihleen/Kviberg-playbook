@@ -866,6 +866,31 @@ html.mob .st .sthd h2{font-size:22px}
 .amenu a .bdg{margin-left:auto}
 .acc summary{position:relative}
 .acc .acb{position:absolute;top:-4px;left:22px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;border:2px solid var(--red)}
+/* guidad visning */
+#tour{position:fixed;inset:0;z-index:9000;transition:opacity .25s}
+#tour.out{opacity:0}
+#tour .tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 3px var(--red),0 0 0 9999px rgba(8,8,8,.62);transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease,opacity .2s;pointer-events:none}
+#tour.free .tspot{box-shadow:0 0 0 9999px rgba(8,8,8,.62);left:50%!important;top:50%!important;width:0!important;height:0!important}
+#tour .tcard{position:fixed;width:min(400px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;padding:20px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.4);border-top:5px solid var(--red);transition:left .3s ease,top .3s ease}
+#tour.free .tcard{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));text-align:center}
+#tour .tlogo{display:block;height:84px;width:auto;margin:2px auto 12px}
+#tour .tprog{display:flex;gap:5px;margin-bottom:12px}
+#tour.free .tprog{justify-content:center}
+#tour .tprog i{width:18px;height:4px;border-radius:2px;background:var(--line)}
+#tour .tprog i.done{background:color-mix(in srgb,var(--red) 45%,var(--line))}
+#tour .tprog i.on{background:var(--red);width:28px}
+#tour h2{margin:0 0 8px;font:700 24px/1.15 var(--fh)}
+#tour .tbody p{margin:0 0 10px;font-size:16px;line-height:1.5}
+#tour .tbody .tmut{color:var(--muted);font-size:14px}
+#tour .tbody .tco{background:var(--panel);border-left:3px solid var(--red);padding:8px 10px;border-radius:6px;font-size:15px}
+#tour.free .tbody .tco{text-align:left}
+#tour .tbtn{display:flex;align-items:center;gap:8px;margin-top:14px}
+#tour .tbtn span{flex:1}
+#tour .tskip{background:none;border:0;color:var(--muted);font-weight:600;cursor:pointer;padding:8px 4px;text-decoration:underline}
+html.touring{overflow:hidden}
+html.mob #tour:not(.free) .tcard{left:0!important;right:0;bottom:0;top:auto!important;width:auto;border-radius:16px 16px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){#tour,#tour .tspot,#tour .tcard{transition:none}}
+@media print{#tour{display:none}}
 </style>
 </head>
 <body>
@@ -1662,7 +1687,7 @@ function header(){
       tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
     else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
   const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);
-  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}<button type="button" id="lock">Logga ut</button></div></details>`
+  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED||XE||PE?[]:navItems();
   const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
@@ -1670,6 +1695,7 @@ function header(){
 }
 function bindHeader(){
   $('#lock').onclick=logout;
+  const tb=$('#tourbtn');if(tb)tb.onclick=()=>{tb.closest('details').open=false;tourStart()};
   root.querySelectorAll('.tpm [data-team]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;if(b.dataset.team!==CUR.id)switchTeam(b.dataset.team)});
   root.querySelectorAll('.amenu a').forEach(a=>a.onclick=()=>{const d=a.closest('details');if(d)d.open=false});
   const na=root.querySelector('.tnav a[aria-current]');if(na){const n=na.parentElement;n.scrollLeft=na.offsetLeft-(n.clientWidth-na.offsetWidth)/2}
@@ -1754,7 +1780,7 @@ async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.training=null;TR=null;PE=null;applyTeam(null);
+  if(TOUR)tourEnd(false);TOURCHK=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.training=null;TR=null;PE=null;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 
@@ -3753,6 +3779,7 @@ function stRender(){
   root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${trS}${vS}${kS}${xS}</div></main>`;
   bindHeader();bindTCards();
   if(ME&&VD)vThumbs();
+  if(TOUR)tourPos();else tourMaybe();
 }
 let ST_LOAD=0;
 async function startPage(){
@@ -3763,6 +3790,80 @@ async function startPage(){
   await Promise.all(jobs);
   if(n===ST_LOAD&&stOn())stRender();
   if(n===ST_LOAD)trAiFill();
+}
+/* ---------- guidad visning: första inloggningen (sparas på profilen), kan visas igen från kontomenyn ---------- */
+let TOUR=null,TOURCHK=false;
+const tourKey=()=>'kv-tour-'+(ME&&ME.profile&&ME.profile.id||'');
+function tourSteps(){
+  const m=canManage(),coach=canEdit(),lag=(CUR&&CUR.name)||'laget',act=ME?ME.teams.filter(t=>t.status==='active'):[];
+  const S=[];
+  S.push({t:'Välkommen till e-Playbook!',logo:1,b:`<p>e-Playbook är <b>${esc(lag)}</b>${/s$/i.test(lag)?'':/[A-ZÅÄÖ0-9]$/.test(lag)?':s':'s'} egen playbook. Här samlas allt ni behöver för att utvecklas tillsammans: kombinationer, träningar och videor på ett ställe.</p><p>Syftet är enkelt: att alla ska veta sitt jobb och komma till träning och match förberedda. För din utveckling och kärlek till sporten.</p><p class="tmut">Guiden tar under en minut.</p>`});
+  S.push({sel:'.tnav a[data-nav=start]',t:'Start – det senaste i laget',b:`<p>Här ser du kommande träningar, nya videor, nya kombinationer${m?' och nya övningar':''}. Röda siffror visar vad som är nytt sedan sist.</p>`});
+  S.push({sel:'.tnav a[data-nav=home]',t:'Kombinationer',b:`<p>Lagets anfall och försvar, animerade rörelse för rörelse. Välj din position under <b>Jag är</b>, så ser du exakt vad du ska göra och när.</p><p>Spela upp i lugn fart eller stega fram en rörelse i taget.</p>${coach?'<p class="tco"><b>Som tränare</b> skapar du nya kombinationer. Beskriv dem i text, så bygger Playbook AI animationen åt dig.</p>':''}`});
+  S.push({sel:'.tnav a[data-nav=traning]',t:'Träning',b:`<p>Lagets träningspass: när, var och vad ni ska göra. Öppna ett pass för att se upplägget och hur varje övning går till.</p>${m?'<p class="tco"><b>Som tränare</b> bygger du pass av övningar och kombinationer, delar in i stationer, sparar mallar och skriver ut.</p>':''}`});
+  S.push({sel:'.tnav a[data-nav=videor]',t:'Videor',b:`<p>Match- och träningsvideor. Kommentera vid en viss tidpunkt, gilla och se vilka kombinationer som hör till.</p>${m?'<p class="tco"><b>Som tränare</b> laddar du upp video eller länkar från YouTube, ritar i bilden och kopplar klipp till kombinationer.</p>':''}`});
+  if(m)S.push({sel:'.tnav a[data-nav=ovningar]',t:'Övningsbank',b:`<p>Klubbens gemensamma bank med träningsövningar – animerade, med organisation och coachningspunkter. Alla tränare i ${esc((CUR&&CUR.club_name)||'klubben')} delar och bygger på den.</p>`});
+  if(act.length>1)S.push({sel:'.top .tp',t:'Byt lag',b:'<p>Du är med i flera lag. Här byter du vilket lag du tittar på.</p>'});
+  S.push({sel:'.top .acc summary',t:'Ditt konto',b:`<p>Här ändrar du din profil och bild${m?', och hittar <b>Laget</b>, där du bjuder in spelare och godkänner nya':''}${isAdminAny()?'. Som klubbadmin hittar du också <b>Klubben</b>, med lag och behörigheter':''}.</p><p>Här kan du också visa den här guiden igen.</p>`});
+  S.push({t:'Klart – nu kör vi!',logo:1,b:`<p>Titta igenom kombinationerna inför träningen, se passet innan ni ses och följ videorna efter match. Ju fler som använder playbooken, desto bättre blir laget.</p>`,last:1});
+  return S.filter(s=>!s.sel||document.querySelector(s.sel));
+}
+async function tourMaybe(){
+  if(TOUR||TOURCHK||!ME||!ROLE||!ME.profile)return;
+  TOURCHK=true;
+  if(ls.get(tourKey()))return;
+  let seen=true;try{seen=await rpc('tour_get')}catch(e){return}
+  if(seen){ls.set(tourKey(),'1');return}
+  const go=()=>{if(document.getElementById('splash'))return setTimeout(go,250);if(stOn())tourStart()};
+  setTimeout(go,400);
+}
+function tourStart(){
+  if(TOUR)tourEnd(false);
+  if(!stOn()){location.hash='';setTimeout(tourStart,120);return}
+  const steps=tourSteps();if(!steps.length)return;
+  const el=document.createElement('div');el.id='tour';
+  el.innerHTML='<div class="tspot" aria-hidden="true"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tourh"></div>';
+  document.body.appendChild(el);
+  TOUR={el,steps,i:0,prev:document.activeElement,on:()=>tourPos(),key:e=>{if(e.key==='Escape'){e.preventDefault();tourEnd(true)}else if(e.key==='ArrowRight')tourGo(1);else if(e.key==='ArrowLeft')tourGo(-1)}};
+  addEventListener('resize',TOUR.on);addEventListener('scroll',TOUR.on,true);document.addEventListener('keydown',TOUR.key);
+  document.documentElement.classList.add('touring');
+  tourShow();
+}
+function tourGo(d){if(!TOUR)return;const n=TOUR.i+d;if(n<0)return;if(n>=TOUR.steps.length)return tourEnd(true);TOUR.i=n;tourShow()}
+function tourShow(){
+  const T=TOUR,s=T.steps[T.i],n=T.steps.length,c=T.el.querySelector('.tcard');
+  const tgt=s.sel&&document.querySelector(s.sel);
+  if(tgt)tgt.scrollIntoView({block:'nearest',inline:'center'});
+  c.innerHTML=`${s.logo?`<img class="tlogo" src="${esc(TEAM.logo||'logo.png')}" alt="">`:''}<div class="tprog" aria-label="Steg ${T.i+1} av ${n}">${T.steps.map((_,k)=>`<i${k===T.i?' class="on"':k<T.i?' class="done"':''}></i>`).join('')}</div>
+  <h2 id="tourh">${esc(s.t)}</h2><div class="tbody">${s.b}</div>
+  <div class="tbtn">${s.last?'':'<button type="button" class="tskip" data-tour="skip">Hoppa över</button>'}<span></span>${T.i?'<button type="button" class="btn" data-tour="back">Tillbaka</button>':''}<button type="button" class="btn pri" data-tour="next">${s.last?'Sätt igång':T.i?'Nästa':'Visa mig'}</button></div>`;
+  c.querySelectorAll('[data-tour]').forEach(b=>b.onclick=()=>{const a=b.dataset.tour;if(a==='skip')tourEnd(true);else tourGo(a==='back'?-1:1)});
+  T.el.classList.toggle('free',!tgt);
+  tourPos();
+  c.querySelector('[data-tour=next]').focus({preventScroll:true});
+}
+function tourPos(){
+  if(!TOUR)return;
+  const T=TOUR,s=T.steps[T.i],sp=T.el.querySelector('.tspot'),c=T.el.querySelector('.tcard');
+  const tgt=s.sel&&document.querySelector(s.sel);
+  c.style.left=c.style.top='';
+  if(!tgt){T.el.classList.add('free');return}
+  T.el.classList.remove('free');
+  const r=tgt.getBoundingClientRect(),p=6;
+  Object.assign(sp.style,{left:(r.left-p)+'px',top:(r.top-p)+'px',width:(r.width+2*p)+'px',height:(r.height+2*p)+'px'});
+  if(MOB)return; /* mobil: kortet ligger som ett ark nedtill (css) */
+  const cw=c.offsetWidth,ch=c.offsetHeight,W=innerWidth,H=innerHeight;
+  let top=r.bottom+p+14;if(top+ch>H-12)top=Math.max(12,r.top-p-14-ch);
+  const left=Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12);
+  c.style.left=left+'px';c.style.top=top+'px';
+}
+function tourEnd(save){
+  if(!TOUR)return;const T=TOUR;TOUR=null;
+  removeEventListener('resize',T.on);removeEventListener('scroll',T.on,true);document.removeEventListener('keydown',T.key);
+  document.documentElement.classList.remove('touring');
+  T.el.classList.add('out');setTimeout(()=>T.el.remove(),250);
+  if(save&&ME){ls.set(tourKey(),'1');rpc('tour_set',{p_done:true}).catch(()=>{})}
+  if(T.prev&&T.prev.focus&&T.prev.isConnected)T.prev.focus({preventScroll:true});
 }
 
 /* ---------- viewer ---------- */

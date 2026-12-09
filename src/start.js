@@ -44,6 +44,7 @@ function stRender(){
   root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${trS}${vS}${kS}${xS}</div></main>`;
   bindHeader();bindTCards();
   if(ME&&VD)vThumbs();
+  if(TOUR)tourPos();else tourMaybe();
 }
 let ST_LOAD=0;
 async function startPage(){
