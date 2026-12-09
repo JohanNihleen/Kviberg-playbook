@@ -120,7 +120,7 @@ function gate(msg){
       if(m==='in'){if(!pw){er.textContent='Ange ditt lösenord.';return}busy('Loggar in…');const{error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;await afterLogin();return}
       if(m==='up'){const fn=v('fn').trim(),ln=v('ln').trim();if(!fn||!ln){er.textContent='Fyll i för- och efternamn.';return}
         busy('Skapar konto…');const J2=ls.get('kv-join');
-        const{data,error}=await SB.auth.signUp({email,password:pw,options:{data:{first_name:fn,last_name:ln},emailRedirectTo:HERE()+(J2?'?join='+encodeURIComponent(J2):'')}});
+        const{data,error}=await SB.auth.signUp({email,password:pw,options:{data:Object.assign({first_name:fn,last_name:ln},J2?{join:J2}:{}),emailRedirectTo:HERE()+(J2?'?join='+encodeURIComponent(J2):'')}});
         if(error)throw error;if(data.session){await afterLogin();return}
         GS.ok=`Nästan klart! Vi har skickat ett mejl till ${email}. Klicka på länken i mejlet för att bekräfta kontot – kolla skräpposten om det dröjer.`;GS.m='sent';gate();return}
       if(m==='forgot'){busy('Skickar…');const{error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:HERE()});if(error)throw error;
@@ -131,7 +131,12 @@ function gate(msg){
 
 /* ---------- efter inloggning ---------- */
 async function afterLogin(){
-  const J=ls.get('kv-join');
+  /* inbjudan: från länken i den här webbläsaren, annars den som sparades på kontot vid registreringen
+     (bekräftelsemejlet öppnas ofta i mejlappens egen webbläsare där länken inte finns) */
+  let J=ls.get('kv-join'),UJ=null;
+  try{const{data}=await SB.auth.getUser();UJ=data&&data.user&&data.user.user_metadata&&data.user.user_metadata.join||null}catch(e){}
+  if(!J&&UJ)J=UJ;
+  if(UJ)SB.auth.updateUser({data:{join:null}}).catch(()=>{});
   if(J){ls.del('kv-join');GS.join=null;
     try{const r=await rpc('join_team',{p_token:J});
       if(r.error)NOTE='Inbjudningslänken gäller inte längre – be tränaren om en ny.';
