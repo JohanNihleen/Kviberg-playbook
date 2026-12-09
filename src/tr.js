@@ -50,8 +50,20 @@ async function trPage(){
   try{await trEnsure()}catch(e){const p=$('#trp');if(p)p.textContent='Kunde inte läsa träningen. '+errMsg(e);return}
   if(location.hash==='#traning')trRender();
 }
+/* kortbeskrivning: tränarens anteckning, annars kort AI-beskrivning (pass-ai) */
+function trDesc(s){return String(s.note||'').trim()||s.ai_desc||''}
+const TRAI=new Set();
+async function trAi(id){if(!ME||TRAI.has(id))return;TRAI.add(id);
+  try{const tk=await token();if(!tk)return;const r=await fetch(SB_BASE+'/functions/v1/pass-ai',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({id})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.desc)return;
+    const x=TR&&(TR.sessions.find(q=>q.id===id)||TR.templates.find(q=>q.id===id));
+    if(x&&x.ai_desc!==j.desc){x.ai_desc=j.desc;if(location.hash==='#traning'&&$('#trp'))trRender()}}catch(e){}}
+/* fyll i saknade beskrivningar (bara tränare som får redigera, några i taget) */
+async function trAiFill(){if(!ME||!trMgr()||!TR)return;
+  const L=[...TR.sessions,...TR.templates].filter(s=>s.can_edit&&!trDesc(s)&&(s.blocks||[]).length&&!TRAI.has(s.id)).slice(0,6);
+  for(const s of L)await trAi(s.id)}
 function trCard(s){
-  return `<a class="card trcard" href="#p-${esc(s.id)}"><div class="cbody"><div class="trd">${esc(s.template?'Mall':trDay(s.day))}${s.start?' · '+esc(s.start):''}</div><h3>${esc(s.title||(s.template?'Mall utan namn':'Träning'))}</h3>
+  return `<a class="card trcard" href="#p-${esc(s.id)}"><div class="cbody"><div class="trd">${esc(s.template?'Mall':trDay(s.day))}${s.start?' · '+esc(s.start):''}</div><h3>${esc(s.title||(s.template?'Mall utan namn':'Träning'))}</h3>${trDesc(s)?`<p class="trcd">${esc(trDesc(s))}</p>`:''}
   <div>${!s.template&&!s.published?'<span class="tag draft">Utkast – syns bara för tränare</span>':''}${ME&&s.published&&!s.seen?'<span class="tag vnew">Ny</span>':''}${s.template&&s.src_team_name?`<span class="tag">Från ${esc(s.src_team_name)}</span>`:''}</div>
   <div class="cmeta">${esc([s.place,trTotal(s)?trTotal(s)+' min':'',trGroups(s.blocks).length+(trGroups(s.blocks).length===1?' del':' delar')].filter(Boolean).join(' · '))}</div></div></a>`;
 }
@@ -69,6 +81,7 @@ function trRender(){
   root.querySelectorAll('[data-trt]').forEach(b=>b.onclick=()=>{TS.tab=b.dataset.trt;trRender()});
   const nw=$('#trnew');if(nw)nw.onclick=()=>peOpen({id:null,template:false,published:false,day:today,start:'',place:'',title:'',note:'',blocks:[]});
   root.querySelectorAll('[data-trw]').forEach(b=>b.onclick=()=>{TS.when=b.dataset.trw;trRender()});
+  trAiFill();
 }
 /* lista ur banken (tränare) */
 async function trPicker(el,o){
@@ -285,7 +298,7 @@ function peRender(){
     if(blocks.length>60){st('Ett pass kan ha högst 60 övningar och grupper sammanlagt.');return}
     root.querySelectorAll('.act2 button').forEach(b=>b.disabled=true);st('Sparar…');
     try{const id=await rpc('tr_save',{p_team:CUR.id,p_id:s.id||null,p_body:{template:!!s.template,published:!!pub,day:s.day||null,start:s.start||null,place:s.place||'',title:s.title||'',note:s.note||'',blocks}});
-      PE=null;TR=null;NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
+      PE=null;TR=null;if(!String(s.note||'').trim())TRAI.delete(id),trAi(id);NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
     catch(e){root.querySelectorAll('.act2 button').forEach(b=>b.disabled=false);st(errMsg(e))}};
   const sv=$('#pesave');if(sv)sv.onclick=()=>save(false);
   const dr=$('#pedraft');if(dr)dr.onclick=()=>save(false);
