@@ -183,10 +183,29 @@ function trPB(b,compact,lab){
   else if(r.vid)x=`<p>Video i appen${trVSub(b)?' · '+esc(trVSub(b)):''}</p>`;
   return `<section class="trpb"><h3>${min?`<span>${esc(min)}</span> `:''}${esc(r.name)}</h3>${b.note?`<p class="trpn">${esc(b.note)}</p>`:''}${x}</section>`;
 }
+/* vanlig utskrift: samma upplägg som passvyn (Passet i korthet, numrerade delar med klockslag, stationstabell, block med bild) */
+function trPQ(b,lab,nomin){
+  const r=trBlk(b),kind=b.k==='ex'?'Övning':b.k==='tac'?'Kombination':b.k==='vid'?'Video':'';
+  let img='',sub='';
+  if(r.e){const d=r.e.data;img=xStill(r.e.anim,0);sub=(d.org?`<h4>Organisation</h4><p>${esc(d.org)}</p>`:'')+(d.coach?`<h4>Coachningspunkter</h4><p>${esc(d.coach)}</p>`:'')}
+  else if(r.t){img=miniSVG(r.t);sub=r.t.call?`<p class="tqcs">Call-sign: “${esc(r.t.call)}”</p>`:''}
+  else if(r.vid)sub=`<p class="tqf">Video i appen${trVSub(b)?' · '+esc(trVSub(b)):''}</p>`;
+  const tags=[lab?`<span class="tqst">${esc(lab)}</span>`:'',b.min&&!nomin?`<span class="tqmin">${esc(b.min)} min</span>`:'',kind?`<span class="tqk">${kind}</span>`:''].join('');
+  return `<article class="tqb${img?'':' noimg'}">${img?`<div class="tqi">${img}</div>`:''}<div class="tqt">${tags.trim()?`<div class="tqbh">${tags}</div>`:''}<h3>${esc(r.name)}</h3>${b.note?`<p class="tqnote">${esc(b.note)}</p>`:''}${sub}</div></article>`;
+}
 function trPrint(s,compact){
-  const head=`<header class="trph"><h1>${esc(s.title||'Träning')}</h1><p>${esc([CUR.name,trWhen(s)].filter(Boolean).join(' · '))}</p>${s.note?`<p>${esc(s.note)}</p>`:''}</header>`;
-  const T=trT0s(s),body=trGroups(s.blocks).map((g,gi)=>g.length>1?`<div class="trpst${compact?' c':''}"><div class="trpsth">${trStHead(g)}</div>${trRot(g)?`<div class="trprot">${trRotTable(g,T[gi])}</div>`:''}${g.map((b,k)=>trPB(b,compact,trLab(g,k))).join('')}</div>`:trPB(g[0],compact)).join('');
-  xPrint([`<div class="trpr${compact?' compact':''}">${head}${body}</div>`]);
+  const head=`<header class="trph tqh"><h1>${esc(s.title||'Träning')}</h1><p>${esc([CUR.name,trWhen(s)].filter(Boolean).join(' · '))}</p>${s.note?`<p class="tqsn">${esc(s.note)}</p>`:''}</header>`;
+  const G=trGroups(s.blocks),T=trT0s(s);
+  if(compact){
+    const body=G.map((g,gi)=>g.length>1?`<div class="trpst c"><div class="trpsth">${trStHead(g)}</div>${trRot(g)?`<div class="trprot">${trRotTable(g,T[gi])}</div>`:''}${g.map((b,k)=>trPB(b,true,trLab(g,k))).join('')}</div>`:trPB(g[0],true)).join('');
+    xPrint([`<div class="trpr compact">${head}${body}</div>`]);return}
+  const tot=trTotal(s);
+  const sum=G.length>1?`<section class="tqsum"><h2>Passet i korthet <span>${G.length} delar${tot?' · '+tot+' min':''}</span></h2><table>${G.map((g,i)=>`<tr><td class="tqsn1"><span class="tqn s">${i+1}</span></td><td class="tqsw">${esc(trPartWhen(g,T[i]))}</td><td><b>${esc(trPartSum(g))}</b>${g.length>1?`<small>${esc(trPartWhat(g))}</small>`:''}</td></tr>`).join('')}</table></section>`:'';
+  const parts=G.map((g,i)=>{const multi=g.length>1;
+    return `<section class="tqp${multi?' multi':''}"><header class="tqph"><span class="tqn">${i+1}</span><span class="tqw">${esc(trPartWhen(g,T[i]))}</span><span class="tqpk">${esc(trPartWhat(g))}</span></header>
+      ${trRot(g)?`<div class="trprot">${trRotTable(g,T[i])}</div>`:''}
+      ${multi?`<div class="tqg">${g.map((b,k)=>trPQ(b,trLab(g,k),1)).join('')}</div>`:trPQ(g[0],'',1)}</section>`}).join('');
+  xPrint([`<div class="tq">${head}${sum}${parts||'<p>Passet har inget innehåll än.</p>'}</div>`]);
 }
 
 /* ---------- passeditor ----------
