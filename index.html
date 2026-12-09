@@ -769,13 +769,6 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
 html.mob .pemode{order:3;display:grid;grid-template-columns:repeat(3,1fr);width:100%}html.mob .pemode button{font-size:13px;padding:6px 4px;line-height:1.15}
 html.mob .peihd{flex-wrap:wrap}html.mob .peihd .pegn{flex:1 1 100%;width:auto}html.mob .peihd b,html.mob .peihd input[data-f=name]{flex:1 1 100%;order:5}html.mob .peihd .trk{margin-right:auto}
 /* passvyn: schema, delar med klockslag, min grupp */
-.trsch{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
-.trsch h2{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 6px;color:var(--muted)}
-.trsch ol{list-style:none;margin:0;padding:0}.trsch li+li{border-top:1px solid var(--line)}
-.trsch button{display:flex;gap:14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:inherit;padding:8px 6px;cursor:pointer}
-.trsch button:hover{background:var(--bg)}
-.trscht{flex:0 0 98px;font-weight:800;font-variant-numeric:tabular-nums}.trsch li.now .trscht{color:var(--redt)}
-.trschw{min-width:0}.trschw b{display:block;font-weight:700}.trschw small{color:var(--muted);font-size:13px}
 .trpart{scroll-margin-top:90px}.trpart.multi{border:2px dashed var(--line);border-radius:16px;padding:10px}
 .trparth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .trpn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:15px}
@@ -787,8 +780,19 @@ html.mob .peihd{flex-wrap:wrap}html.mob .peihd .pegn{flex:1 1 100%;width:auto}ht
 .trpath{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);line-height:1.8}.trpath>span{white-space:nowrap}.trpt0{font-weight:700;font-variant-numeric:tabular-nums}
 .trsn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px}
 .trrot tr.me th,.trrot tr.me td{background:color-mix(in srgb,var(--red) 22%,transparent)}
-html.mob .trsch button{flex-direction:column;gap:2px}html.mob .trscht{flex:none}html.mob .trpath>span{white-space:normal}
+html.mob .trsche{display:none}html.mob .trscht{flex-basis:44px}html.mob .trpath>span{white-space:normal}
 .trwhen{margin:18px 0 14px}
+.trsch{border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 8px;background:var(--panel);margin-bottom:22px}
+.trschh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 6px}.trschh span{color:var(--muted);font-size:13px;font-weight:600}
+.trsch h2{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 0;color:var(--muted)}
+.trschi{margin:4px 6px 6px;color:var(--muted);font-size:13px}
+.trsch ol{list-style:none;margin:0;padding:0}.trsch li+li{border-top:1px solid var(--line)}
+.trsch button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:inherit;font-size:14px;padding:6px;cursor:pointer}
+.trsch button:hover{background:var(--bg)}.trsch button:hover .trschg{color:var(--ink)}
+.trsi{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--ink);color:var(--bg);font-weight:800;font-size:12px}.trsch li.now .trsi{background:var(--red);color:#fff}
+.trscht{flex:0 0 88px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.trsch li.now .trscht{color:var(--redt)}
+.trschw{min-width:0;flex:1}.trschw b{display:block;font-weight:700;line-height:1.25}.trschw small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.trschg{flex:none;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -3397,7 +3401,8 @@ function trPartSum(g){const nm=b=>trBlk(b).name;return g.length<2?nm(g[0]):trRot
 function trNowPart(s){if(s.template||s.day!==trToday()||!s.start)return -1;const T=trT0s(s),d=new Date(),n=d.getHours()*60+d.getMinutes();return trGroups(s.blocks).findIndex((g,i)=>n>=T[i]&&n<T[i]+trGMin(g))}
 function trBlocksHTML(s){const G=trGroups(s.blocks),T=trT0s(s),now=trNowPart(s);
   if(!G.length)return '<div class="empty">Passet har inget innehåll än.</div>';
-  const sch=G.length>1?`<nav class="trsch" aria-label="Passets schema"><h2>Schema</h2><ol>${G.map((g,i)=>`<li${i===now?' class="now"':''}><button type="button" data-go="${i}"><span class="trscht">${esc(trPartWhen(g,T[i]))}</span><span class="trschw"><b>${esc(trPartSum(g))}</b><small>${esc(trPartWhat(g))}${i===now?' · pågår nu':''}</small></span></button></li>`).join('')}</ol></nav>`:'';
+  const tot=trTotal(s);
+  const sch=G.length>1?`<nav class="trsch" aria-label="Passet i korthet"><div class="trschh"><h2>Passet i korthet</h2><span>${G.length} delar${tot?' · '+tot+' min':''}</span></div><p class="trschi">Tryck på en del för att se hur den går till.</p><ol>${G.map((g,i)=>{const w=trPartWhen(g,T[i]).split('–'),k=trPartWhat(g);return `<li${i===now?' class="now"':''}><button type="button" data-go="${i}"><span class="trsi" aria-hidden="true">${i+1}</span><span class="trscht">${esc(w[0])}${w[1]?`<span class="trsche">–${esc(w[1])}</span>`:''}</span><span class="trschw"><b>${esc(trPartSum(g))}</b>${g.length>1||i===now?`<small>${esc([g.length>1?k:'',i===now?'pågår nu':''].filter(Boolean).join(' · '))}</small>`:''}</span><span class="trschg" aria-hidden="true">↓</span></button></li>`}).join('')}</ol></nav>`:'';
   return sch+G.map((g,i)=>{const multi=g.length>1,n=g.length;
     return `<section class="trpart${multi?' multi':''}${i===now?' now':''}" id="trdel${i}"><header class="trparth"><span class="trpn" aria-hidden="true">${i+1}</span><span class="trpw">${esc(trPartWhen(g,T[i]))}</span><span class="trpk">${esc(trPartWhat(g))}</span>${i===now?'<span class="tag vnew">Pågår nu</span>':''}</header>
     ${trRot(g)?`<div class="trme" role="group" aria-label="Vilken grupp är du i?"><span>Vilken grupp är du i?</span>${[...Array(n)].map((_,k)=>`<button type="button" class="btn sm" data-me="${i}:${k}" aria-pressed="false">${trGrpName(k)}</button>`).join('')}</div><p class="trpath" id="trpath${i}" hidden></p><div class="trrotw">${trRotTable(g,T[i])}</div>`:''}

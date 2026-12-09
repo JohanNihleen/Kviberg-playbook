@@ -616,13 +616,6 @@ html.mob .trb{grid-template-columns:minmax(0,1fr)}html.mob .trbtns{justify-conte
 html.mob .pemode{order:3;display:grid;grid-template-columns:repeat(3,1fr);width:100%}html.mob .pemode button{font-size:13px;padding:6px 4px;line-height:1.15}
 html.mob .peihd{flex-wrap:wrap}html.mob .peihd .pegn{flex:1 1 100%;width:auto}html.mob .peihd b,html.mob .peihd input[data-f=name]{flex:1 1 100%;order:5}html.mob .peihd .trk{margin-right:auto}
 /* passvyn: schema, delar med klockslag, min grupp */
-.trsch{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
-.trsch h2{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 6px;color:var(--muted)}
-.trsch ol{list-style:none;margin:0;padding:0}.trsch li+li{border-top:1px solid var(--line)}
-.trsch button{display:flex;gap:14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:inherit;padding:8px 6px;cursor:pointer}
-.trsch button:hover{background:var(--bg)}
-.trscht{flex:0 0 98px;font-weight:800;font-variant-numeric:tabular-nums}.trsch li.now .trscht{color:var(--redt)}
-.trschw{min-width:0}.trschw b{display:block;font-weight:700}.trschw small{color:var(--muted);font-size:13px}
 .trpart{scroll-margin-top:90px}.trpart.multi{border:2px dashed var(--line);border-radius:16px;padding:10px}
 .trparth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .trpn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:15px}
@@ -634,6 +627,17 @@ html.mob .peihd{flex-wrap:wrap}html.mob .peihd .pegn{flex:1 1 100%;width:auto}ht
 .trpath{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);line-height:1.8}.trpath>span{white-space:nowrap}.trpt0{font-weight:700;font-variant-numeric:tabular-nums}
 .trsn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px}
 .trrot tr.me th,.trrot tr.me td{background:color-mix(in srgb,var(--red) 22%,transparent)}
-html.mob .trsch button{flex-direction:column;gap:2px}html.mob .trscht{flex:none}html.mob .trpath>span{white-space:normal}
+html.mob .trsche{display:none}html.mob .trscht{flex-basis:44px}html.mob .trpath>span{white-space:normal}
 .trwhen{margin:18px 0 14px}
+.trsch{border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 8px;background:var(--panel);margin-bottom:22px}
+.trschh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 6px}.trschh span{color:var(--muted);font-size:13px;font-weight:600}
+.trsch h2{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 0;color:var(--muted)}
+.trschi{margin:4px 6px 6px;color:var(--muted);font-size:13px}
+.trsch ol{list-style:none;margin:0;padding:0}.trsch li+li{border-top:1px solid var(--line)}
+.trsch button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;color:var(--ink);font:inherit;font-size:14px;padding:6px;cursor:pointer}
+.trsch button:hover{background:var(--bg)}.trsch button:hover .trschg{color:var(--ink)}
+.trsi{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--ink);color:var(--bg);font-weight:800;font-size:12px}.trsch li.now .trsi{background:var(--red);color:#fff}
+.trscht{flex:0 0 88px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}.trsch li.now .trscht{color:var(--redt)}
+.trschw{min-width:0;flex:1}.trschw b{display:block;font-weight:700;line-height:1.25}.trschw small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.trschg{flex:none;color:var(--muted);font-size:13px}
 </style>
