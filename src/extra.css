@@ -635,4 +635,5 @@ html.mob .peihd{flex-wrap:wrap}html.mob .peihd .pegn{flex:1 1 100%;width:auto}ht
 .trsn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px}
 .trrot tr.me th,.trrot tr.me td{background:color-mix(in srgb,var(--red) 22%,transparent)}
 html.mob .trsch button{flex-direction:column;gap:2px}html.mob .trscht{flex:none}html.mob .trpath>span{white-space:normal}
+.trwhen{margin:18px 0 14px}
 </style>

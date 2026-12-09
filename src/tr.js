@@ -1,5 +1,5 @@
-/* ---------- träning: Lagets övningar + träningspass ---------- */
-let TR=null,TS={tab:'pass',old:false},PE=null,XBACK=null;
+/* ---------- träning: träningspass + mallar ---------- */
+let TR=null,TS={tab:'pass',when:'up'},PE=null,XBACK=null;
 const trMgr=()=>ROLE==='coach'||ROLE==='clubadmin';
 const WDN=['sön','mån','tis','ons','tors','fre','lör'];
 const trToday=()=>new Date().toLocaleDateString('sv-SE');
@@ -55,25 +55,20 @@ function trCard(s){
   <div>${!s.template&&!s.published?'<span class="tag draft">Utkast – syns bara för tränare</span>':''}${ME&&s.published&&!s.seen?'<span class="tag vnew">Ny</span>':''}${s.template&&s.src_team_name?`<span class="tag">Från ${esc(s.src_team_name)}</span>`:''}</div>
   <div class="cmeta">${esc([s.place,trTotal(s)?trTotal(s)+' min':'',trGroups(s.blocks).length+(trGroups(s.blocks).length===1?' del':' delar')].filter(Boolean).join(' · '))}</div></div></a>`;
 }
-function trExCard(e){const d=e.data;return `<a class="card xcard" href="#to-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc(xMeta(e))}</div></div></a>`}
 function trRender(){
   const m=trMgr(),today=trToday(),nt=NOTE;NOTE='';
-  if(!m&&TS.tab==='mall')TS.tab='pass';
-  const up=TR.sessions.filter(s=>s.day>=today).sort((a,b)=>(a.day+(a.start||'')).localeCompare(b.day+(b.start||''))),old=TR.sessions.filter(s=>!(s.day>=today));
-  const tex=TR.team_ex.map(id=>TR.ex.get(id)).filter(Boolean);
+  if(TS.tab!=='mall'||!m)TS.tab='pass';
+  const up=TR.sessions.filter(s=>s.day>=today).sort((a,b)=>(a.day+(a.start||'')).localeCompare(b.day+(b.start||''))),old=TR.sessions.filter(s=>!(s.day>=today)).sort((a,b)=>(b.day+(b.start||'')).localeCompare(a.day+(a.start||'')));
+  const past=TS.when==='old';
   let body='';
-  if(TS.tab==='pass')body=`<h2 class="trh">Kommande pass</h2><div class="cards trcards">${up.map(trCard).join('')||`<div class="empty">Inga kommande pass${m?' – skapa ett med “+ Nytt pass”.':'.'}</div>`}</div>
-    ${old.length?`<h2 class="trh">Tidigare pass</h2><div class="cards trcards">${(TS.old?old:old.slice(0,6)).map(trCard).join('')}</div>${old.length>6&&!TS.old?'<button class="btn" id="trold">Visa alla tidigare pass</button>':''}`:''}`;
-  else if(TS.tab==='ex')body=`${m?'<div class="lrow trtop"><button class="btn" id="trexadd">+ Lägg till ur Övningsbanken</button></div><div id="trexpick"></div>':''}<div class="cards">${tex.map(trExCard).join('')||`<div class="empty">Inga övningar utvalda än${m?' – lägg till ur Övningsbanken.':'.'}</div>`}</div>`;
+  if(TS.tab==='pass')body=`<div class="chips trwhen" role="group" aria-label="Visa pass"><button class="chip" data-trw="up" aria-pressed="${!past}">Kommande (${up.length})</button><button class="chip" data-trw="old" aria-pressed="${past}">Tidigare (${old.length})</button></div>
+    <div class="cards trcards">${(past?old:up).map(trCard).join('')||`<div class="empty">${past?'Inga tidigare pass.':`Inga kommande pass${m?' – skapa ett med “+ Nytt pass”.':'.'}`}</div>`}</div>`;
   else body=`<p class="muted">Mallar är pass utan datum som alla tränare i ${esc(CUR.club_name||'klubben')} kan använda. Spara ett pass som mall från passets sida.</p><div class="cards trcards">${TR.templates.map(trCard).join('')||'<div class="empty">Klubben har inga mallar än.</div>'}</div>`;
-  $('#trp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Träning</h1><p class="muted" style="margin:6px 0 0">Lagets träningspass och övningar.</p></div>${m?'<button class="btn pri" id="trnew">+ Nytt pass</button>':''}</div>
-  <div class="tabs" role="tablist"><button role="tab" aria-selected="${TS.tab==='pass'}" data-trt="pass">Pass</button><button role="tab" aria-selected="${TS.tab==='ex'}" data-trt="ex">Lagets övningar</button>${m?`<button role="tab" aria-selected="${TS.tab==='mall'}" data-trt="mall">Mallar</button>`:''}</div>${body}`;
+  $('#trp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Träning</h1><p class="muted" style="margin:6px 0 0">Lagets träningspass.</p></div>${m?'<button class="btn pri" id="trnew">+ Nytt pass</button>':''}</div>
+  ${m?`<div class="tabs" role="tablist"><button role="tab" aria-selected="${TS.tab==='pass'}" data-trt="pass">Pass</button><button role="tab" aria-selected="${TS.tab==='mall'}" data-trt="mall">Mallar</button></div>`:''}${body}`;
   root.querySelectorAll('[data-trt]').forEach(b=>b.onclick=()=>{TS.tab=b.dataset.trt;trRender()});
   const nw=$('#trnew');if(nw)nw.onclick=()=>peOpen({id:null,template:false,published:false,day:today,start:'',place:'',title:'',note:'',blocks:[]});
-  const ol=$('#trold');if(ol)ol.onclick=()=>{TS.old=true;trRender()};
-  const xa=$('#trexadd');if(xa)xa.onclick=()=>trPicker($('#trexpick'),{title:'Välj övningar till laget',picked:id=>TR.team_ex.includes(id),
-    onPick:async(e,b)=>{const on=!TR.team_ex.includes(e.id);b.disabled=true;try{await rpc('tr_team_ex',{p_team:CUR.id,p_ex:e.id,p_on:on});if(on){TR.team_ex.push(e.id);TR.ex.set(e.id,e)}else TR.team_ex=TR.team_ex.filter(x=>x!==e.id);b.setAttribute('aria-pressed',on)}catch(x){alert(errMsg(x))}b.disabled=false},
-    onClose:()=>trRender()});
+  root.querySelectorAll('[data-trw]').forEach(b=>b.onclick=()=>{TS.when=b.dataset.trw;trRender()});
 }
 /* lista ur banken (tränare) */
 async function trPicker(el,o){
@@ -82,8 +77,8 @@ async function trPicker(el,o){
   let q='';
   el.innerHTML=`<div class="panel trpick"><div class="lrow"><b style="flex:1">${esc(o.title)}</b><button class="btn sm" type="button" data-close>Klar</button></div><input type="text" class="trpq" placeholder="Sök på namn, kategori eller tagg" aria-label="Sök övning"><div class="trpl"></div></div>`;
   const draw=()=>{const L=XB.exercises.filter(e=>!q||(e.name+' '+(e.data.tags||[]).join(' ')+' '+(e.data.cats||[]).join(' ')).toLowerCase().includes(q))
-      .sort((a,b)=>(TR.team_ex.includes(b.id)-TR.team_ex.includes(a.id))||a.name.localeCompare(b.name,'sv'));
-    el.querySelector('.trpl').innerHTML=L.map(e=>`<button type="button" class="trpi" data-x="${esc(e.id)}" aria-pressed="${!!o.picked(e.id)}"><span class="trpimg">${xThumb(e.anim)}</span><span class="trpt"><b>${esc(e.name)}</b><small>${esc([TR.team_ex.includes(e.id)?'Lagets övning':'',(e.data.cats||[]).join(', '),xMeta(e)].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Inga övningar hittades.</p>';
+      .sort((a,b)=>a.name.localeCompare(b.name,'sv'));
+    el.querySelector('.trpl').innerHTML=L.map(e=>`<button type="button" class="trpi" data-x="${esc(e.id)}" aria-pressed="${!!o.picked(e.id)}"><span class="trpimg">${xThumb(e.anim)}</span><span class="trpt"><b>${esc(e.name)}</b><small>${esc([(e.data.cats||[]).join(', '),xMeta(e)].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<p class="muted">Inga övningar hittades.</p>';
     el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>o.onPick(XB.exercises.find(e=>e.id===b.dataset.x),b))};
   el.querySelector('[data-close]').onclick=()=>{el.innerHTML='';if(o.onClose)o.onClose()};
   const qi=el.querySelector('.trpq');qi.oninput=()=>{q=qi.value.toLowerCase();draw()};draw();qi.focus();
@@ -164,13 +159,6 @@ async function trExPage(id){
   if(!e){NOTE='Övningen finns inte längre.';location.hash='#traning';return}
   XBACK=['#traning','← Träning'];try{xView(e)}finally{XBACK=null}
 }
-/* knapp i övningsvyn: lägg till/ta bort i Lagets övningar */
-async function trExToggle(e){
-  const b=$('#xtm');if(!b)return;try{await trEnsure()}catch(x){return}if(!b.isConnected)return;
-  const set=()=>{const on=TR.team_ex.includes(e.id);b.textContent=on?'✓ I Lagets övningar':'+ Lagets övningar';b.setAttribute('aria-pressed',on);b.hidden=false};set();
-  b.onclick=async()=>{const on=!TR.team_ex.includes(e.id);b.disabled=true;try{await rpc('tr_team_ex',{p_team:CUR.id,p_ex:e.id,p_on:on});if(on){TR.team_ex.push(e.id);TR.ex.set(e.id,e)}else TR.team_ex=TR.team_ex.filter(x=>x!==e.id);set()}catch(x){alert(errMsg(x))}b.disabled=false};
-}
-
 /* ---------- utskrift ---------- */
 function trPB(b,compact,lab){
   const r=trBlk(b),min=(lab?lab+(b.min?' · ':''):'')+(b.min?b.min+' min':'');
@@ -278,7 +266,7 @@ function peRender(){
     const done=()=>{PE.pick=null;peRender()};
     const set=o=>{const old=sl.items[ii];sl.items[ii]={...o,note:old.note||'',...(old.gn?{gn:old.gn}:{})};PE.pick=null;peRender()};
     if(el){el.scrollIntoView({block:'nearest'});
-      if(kind==='ex')trEnsure().then(()=>trPicker(el,{title:'Välj övning – Lagets övningar visas först',picked:()=>false,onClose:done,
+      if(kind==='ex')trEnsure().then(()=>trPicker(el,{title:'Välj övning',picked:()=>false,onClose:done,
         onPick:e=>{TR.ex.set(e.id,e);if(!sl.items[ii].k&&sl.mode==='one'&&e.data.min)sl.min=e.data.min;set({k:'ex',ref:e.id,name:e.name})}})).catch(x=>st(errMsg(x)));
       else if(kind==='tac')peTacPick(el,t=>set({k:'tac',ref:t.id,name:t.name}),done);
       else if(kind==='vid')peVidPick(el,v=>{const o={k:'vid',ref:v.id,name:v.title,tm:v.team_id};if(v.yt)o.yt=v.yt;if(v.thumb)o.th=1;set(o)},done,st)}}

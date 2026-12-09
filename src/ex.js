@@ -283,7 +283,7 @@ function xView(e,preview){
   <div class="tvhead"><div>${preview?'':`<a class="back" href="${(XBACK||['#ovningar'])[0]}">${esc((XBACK||[0,'← Övningsbank'])[1])}</a>`}<h1>${esc(e.name)}</h1>
   <div style="margin-top:8px">${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}${(d.tags||[]).map(c=>`<span class="tag">#${esc(c)}</span>`).join('')}</div>
   ${d.desc?`<p>${esc(d.desc)}</p>`:''}<p class="muted xfacts">${esc([xMeta(e),eq?'Utrustning: '+eq:''].filter(Boolean).join(' · '))}${e.team_name?`<br>Skapad av ${esc(e.team_name)}${e.by?' ('+esc(e.by)+')':''}`:''}</p></div>
-  <div class="vpick"><div class="xbtns">${!preview&&e.can_edit?'<button class="btn" id="xed">Redigera</button>':''}${!preview&&xCanBank()?'<button class="btn" id="xcp">Gör egen kopia</button><button class="btn" id="xtm" hidden></button>':''}<button class="btn" id="xpr">Skriv ut</button>${!preview&&e.can_edit?'<button class="btn danger" id="xdel">Ta bort</button>':''}</div>
+  <div class="vpick"><div class="xbtns">${!preview&&e.can_edit?'<button class="btn" id="xed">Redigera</button>':''}${!preview&&xCanBank()?'<button class="btn" id="xcp">Gör egen kopia</button>':''}<button class="btn" id="xpr">Skriv ut</button>${!preview&&e.can_edit?'<button class="btn danger" id="xdel">Ta bort</button>':''}</div>
   <div class="roles"><h3>Sida</h3><div class="chips"><button class="chip" id="xmir" aria-pressed="${mir}">⇋ Spegla</button><button class="chip" data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button class="chip" data-vis="path" aria-pressed="${VIS.path}">↗ Banor</button></div></div>
   ${roles.length?`<div class="roles"><h3>Jag är</h3><div class="chips" id="xrch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${roles.map(p=>`<button class="chip me" data-r="${esc(p.id)}" aria-pressed="${role===p.id}">${xSw(p)}${esc(p.lab||(p.k==='gk'?'MV':'?'))}</button>`).join('')}</div></div>`:''}
   <div class="vctl"><div class="scrub" id="xscrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${sim.st.map((s,i)=>`<div style="flex:${s.d}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="xknob"></i></div>
@@ -321,7 +321,6 @@ function xView(e,preview){
   xBindVtl();
   xDraw(true);
   if(!preview&&typeof xVideos==='function')xVideos(e);
-  if(!preview&&xCanBank()&&ME)trExToggle(e);
 }
 function xPlay(){XV.playing=true;XV.last=null;if(XV.raf)cancelAnimationFrame(XV.raf);XV.raf=requestAnimationFrame(xTick);xCtrl()}
 function xTick(ts){
