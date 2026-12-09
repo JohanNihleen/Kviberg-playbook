@@ -40,13 +40,17 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 
 /* ---------- sidhuvud ---------- */
 function navItems(){
-  if(!ME)return ROLE?[['home','#','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE)it.push(['home','#','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
-  if(canManage())it.push(['laget','#laget','Laget',DATA.pending||0,'väntar på godkännande'],['ovningar','#ovningar','Övningsbank']);
-  if(libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
-  if(isAdminAny())it.push(['klubben','#klubben','Klubben']);
+  if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
+  if(ROLE)it.push(['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
+  if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
-function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h.startsWith('p-')||h.startsWith('to-')||h==='pass-edit'?'traning':h}
+/* administration ligger i kontomenyn */
+function acctItems(){const it=[];
+  if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',DATA.pending||0,'väntar på godkännande']);
+  if(ME&&libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
+  if(ME&&isAdminAny())it.push(['klubben','#klubben','Klubben']);
+  return it}
+function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h?'start':h==='kombinationer'||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h.startsWith('p-')||h.startsWith('to-')||h==='pass-edit'?'traning':h}
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const RN=t=>ROLEN[t.role]||'';
@@ -55,10 +59,10 @@ function header(){
     if(act.length>1){const clubs=[...new Set(act.map(t=>t.club_name))];
       tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
     else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
-  const P=ME&&ME.profile,nm=P?fullName(P):'';
-  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span></summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil">Min profil</a><button type="button" id="lock">Logga ut</button></div></details>`
+  const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);
+  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
-  const it=ED||XE||PE?[]:navItems(),cur=navCur();
+  const it=ED||XE||PE?[]:navItems();
   const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
   return `<header class="top g${nav?' hasnav':''}"><div class="wrap"><div class="tl"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}<span class="bn">${esc(TEAM.name)}</span>${!ME&&TEAM.team?` <span>${esc(TEAM.team)}</span>`:''}</a>${tp}</div><div class="who">${who}</div></div>${nav}</header>`;
 }

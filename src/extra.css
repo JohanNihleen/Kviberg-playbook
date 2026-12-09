@@ -675,4 +675,37 @@ html.mob .trsche{display:none}html.mob .trscht{flex-basis:44px}html.mob .trpath>
 @keyframes spBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 @media print{#splash{display:none}}
+/* startsida */
+.st .sthero{position:relative;overflow:hidden;margin:22px 0 8px;border-radius:14px;color:#fff;background:#141414;isolation:isolate}
+.st .sthero::before{content:"";position:absolute;inset:-10px;z-index:-2;background:url(login.jpg) 50% 28%/cover no-repeat;filter:blur(2px) grayscale(.3) brightness(.45)}
+.st .sthero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(10,10,10,.78),rgba(10,10,10,.4) 60%,rgba(140,8,28,.55))}
+.st .sthi{display:flex;align-items:center;gap:22px;padding:30px clamp(18px,4vw,40px)}
+.st .stcr{width:84px;height:84px;flex:none;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.st .stcr.ini{display:grid;place-items:center;border-radius:50%;background:var(--red);font:800 32px/1 "Barlow Condensed",sans-serif;color:#fff}
+.st .stk{margin:0;font:700 14px/1.2 Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.st .sthero h1{margin:4px 0 0;font:800 clamp(34px,6vw,52px)/1 "Barlow Condensed",sans-serif;color:#fff}
+.st .sts{margin:6px 0 0;font-size:17px;opacity:.9}
+.st .stchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.st .stchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-size:15px;font-weight:600}
+.st .stchip b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);font-size:13px}
+.st .stchip:hover{background:rgba(255,255,255,.24)}
+.st .stsec{margin:30px 0 0}
+.st .sthd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:14px}
+.st .sthd h2{margin:0;font:800 26px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.st .stall{color:var(--redt);font-weight:700;text-decoration:none;white-space:nowrap}
+.st .stall:hover{text-decoration:underline}
+.st .stempty,.st .stnote{margin:0;color:var(--muted)}
+.st .stnote{margin-bottom:10px}
+.st .stcards{margin-top:0}
+.st{padding-bottom:40px}
+html.mob .st .sthero{margin-top:14px}
+html.mob .st .sthi{gap:14px;padding:22px 18px}
+html.mob .st .stcr{width:58px;height:58px}
+html.mob .st .sthd h2{font-size:22px}
+/* adminlänkar i kontomenyn */
+.amenu a{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.amenu a[aria-current=page]{background:var(--panel);box-shadow:inset 3px 0 0 var(--red)}
+.amenu a .bdg{margin-left:auto}
+.acc summary{position:relative}
+.acc .acb{position:absolute;top:-4px;left:22px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;border:2px solid var(--red)}
 </style>

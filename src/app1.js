@@ -658,12 +658,22 @@ function route(){
   if(h==='profil'&&ME)return profilePage();
   if(h==='laget'&&canManage())return teamPage();
   if(h.startsWith('t-')){const t=DATA.tactics.find(x=>x.id===h.slice(2));if(t)return openView(t)}
-  home();
+  if(h==='kombinationer')return home();
+  startPage();
 }
 window.addEventListener('hashchange',()=>{if(!ED)route()});
 
 /* ---------- home ---------- */
 let HS={tab:'off',q:'',tag:null};
+function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
+function bindTCards(){
+  root.querySelectorAll('.card[data-tid]').forEach(a=>{
+    a.onpointerenter=e=>{if(e.pointerType==='mouse'&&!MOB)cardPlay(a)};
+    a.onpointerleave=()=>{if(document.activeElement!==a)cardStop(a)};
+    a.onfocus=()=>{if(!MOB&&a.matches(':focus-visible'))cardPlay(a)};a.onblur=()=>{if(!a.matches(':hover'))cardStop(a)};
+  });
+  mobAnimAll();
+}
 function home(){
   const list=DATA.tactics.filter(t=>t.type===HS.tab);
   const tags=[...new Set(list.flatMap(t=>t.tags||[]))];
@@ -676,16 +686,10 @@ function home(){
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
   <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
-  <div class="cards">${shown.map(t=>{const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}).join('')||`<div class="empty">Inga kombinationer här än${canEdit()?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
+  <div class="cards">${shown.map(tCard).join('')||`<div class="empty">Inga kombinationer här än${canEdit()?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
   ${canEdit()?settingsHTML():''}
   </div></main>`;
-  NOTE='';bindHeader();
-  root.querySelectorAll('.card[data-tid]').forEach(a=>{
-    a.onpointerenter=e=>{if(e.pointerType==='mouse'&&!MOB)cardPlay(a)};
-    a.onpointerleave=()=>{if(document.activeElement!==a)cardStop(a)};
-    a.onfocus=()=>{if(!MOB&&a.matches(':focus-visible'))cardPlay(a)};a.onblur=()=>{if(!a.matches(':hover'))cardStop(a)};
-  });
-  mobAnimAll();
+  NOTE='';bindHeader();bindTCards();
   root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{HS.tab=b.dataset.tab;HS.tag=null;home()});
   root.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{HS.tag=HS.tag===b.dataset.tag?null:b.dataset.tag;home()});
   const qi=$('#q');qi.oninput=()=>{HS.q=qi.value;const p=qi.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
