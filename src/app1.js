@@ -376,7 +376,7 @@ function cardFrame(sim,tm){
 }
 let CP=null;
 function cardPlay(a){
-  if(MOB)return;
+  if(MOB||thTouch())return;
   if(CP&&CP.a===a)return;
   cardStop();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -437,7 +437,8 @@ function tacThumb(t){
   return `<svg viewBox="-.3 -1.1 20.6 16.4" data-th="${k}" aria-hidden="true">${MINICOURT}<g class="thf">${cardFrame(sim,0)}</g></svg>`;
 }
 const THA={on:new Map(),raf:0,hov:null,io:null};
-const thTouch=()=>MOB||matchMedia('(hover:none)').matches;
+/* förhandsvisningar spelar alltid (i halv fart, PSPD) när de syns – även på dator */
+const thTouch=()=>true;
 const thRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function thStart(svg){
   if(THA.on.has(svg)||thRM())return;
