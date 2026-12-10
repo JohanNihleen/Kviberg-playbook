@@ -3559,6 +3559,8 @@ function trBlocksHTML(s){const G=trGroups(s.blocks),T=trT0s(s),now=trNowPart(s);
 function trMeShow(s,i,k){const sec=$('#trdel'+i),p=$('#trpath'+i);if(!sec||!p)return;
   sec.querySelectorAll('[data-me]').forEach(b=>b.setAttribute('aria-pressed',k!=null&&+b.dataset.me.split(':')[1]===k));
   sec.querySelectorAll('.trrot tbody tr').forEach(tr=>tr.classList.toggle('me',k!=null&&+tr.dataset.g===k));
+  const cs=[...sec.querySelectorAll('.trstg>*')],sq=k!=null?trRotSeq(cs.length,k):null;
+  cs.forEach((c,st)=>c.style.order=sq?sq.indexOf(st):'');
   if(k==null){p.hidden=true;p.innerHTML='';return}
   const g=trGroups(s.blocks)[i],t0=trT0s(s)[i],m=Math.max(0,...g.map(b=>+b.min||0));
   p.hidden=false;p.innerHTML=`<b>${trGrpName(k)} kör:</b> `+trRotSeq(g.length,k).map((st,r)=>`<span>${t0!=null&&m?`<span class="trpt0">${trClk(t0+r*m)}</span> `:''}<b class="trsn">${st+1}</b> ${esc(trBlk(g[st]).name)}</span>`).join(' <span aria-hidden="true">→</span> ')}
