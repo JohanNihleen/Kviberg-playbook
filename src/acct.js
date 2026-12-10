@@ -8,6 +8,9 @@ const isAdminAny=()=>!!(ME&&ME.admin_clubs&&ME.admin_clubs.length);
 const POS=['LW','LB','CB','RB','RW','LP','GK'];
 const ROLEN={coach:'Tränare',player:'Spelare',clubadmin:'Klubbadmin',view:'Läsläge'};
 const HERE=()=>location.origin+location.pathname;
+/* inbjudningskoden: sparad i webbläsaren, annars direkt ur adressen (?join=) */
+const joinTok=()=>ls.get('kv-join')||new URLSearchParams(location.search).get('join')||null;
+const joinDone=()=>{ls.del('kv-join');GS.join=null;if(/[?&]join=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)};
 const fullName=p=>((p.first_name||'')+' '+(p.last_name||'')).trim()||'Namnlös';
 const fmtDate=s=>{try{return new Date(s).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})}catch(e){return''}};
 async function token(){if(!SB)return null;try{const{data}=await SB.auth.getSession();return data.session?data.session.access_token:null}catch(e){return null}}
@@ -119,7 +122,7 @@ function gate(msg){
       if(!SB)throw new Error('network');
       if(m==='in'){if(!pw){er.textContent='Ange ditt lösenord.';return}busy('Loggar in…');const{error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;await afterLogin();return}
       if(m==='up'){const fn=v('fn').trim(),ln=v('ln').trim();if(!fn||!ln){er.textContent='Fyll i för- och efternamn.';return}
-        busy('Skapar konto…');const J2=ls.get('kv-join');
+        busy('Skapar konto…');const J2=joinTok();
         const{data,error}=await SB.auth.signUp({email,password:pw,options:{data:Object.assign({first_name:fn,last_name:ln},J2?{join:J2}:{}),emailRedirectTo:HERE()+(J2?'?join='+encodeURIComponent(J2):'')}});
         if(error)throw error;if(data.session){await afterLogin();return}
         GS.ok=`Nästan klart! Vi har skickat ett mejl till ${email}. Klicka på länken i mejlet för att bekräfta kontot – kolla skräpposten om det dröjer.`;GS.m='sent';gate();return}
@@ -133,12 +136,13 @@ function gate(msg){
 async function afterLogin(){
   /* inbjudan: från länken i den här webbläsaren, annars den som sparades på kontot vid registreringen
      (bekräftelsemejlet öppnas ofta i mejlappens egen webbläsare där länken inte finns) */
-  let J=ls.get('kv-join'),UJ=null;
+  let J=joinTok(),UJ=null;
   try{const{data}=await SB.auth.getUser();UJ=data&&data.user&&data.user.user_metadata&&data.user.user_metadata.join||null}catch(e){}
   if(!J&&UJ)J=UJ;
-  if(UJ)SB.auth.updateUser({data:{join:null}}).catch(()=>{});
-  if(J){ls.del('kv-join');GS.join=null;
+  if(J){
     try{const r=await rpc('join_team',{p_token:J});
+      /* rensa inbjudan först när servern svarat – vid nätfel finns den kvar till nästa försök */
+      joinDone();if(UJ)SB.auth.updateUser({data:{join:null}}).catch(()=>{});
       if(r.error)NOTE='Inbjudningslänken gäller inte längre – be tränaren om en ny.';
       else if(r.kind==='clubadmin')NOTE=`Välkommen som klubbadmin i ${r.club_name}! Under Klubben i kontomenyn hanterar du lag och behörigheter.`;
       else{ls.set('kv-cur',r.id);NOTE=r.status==='pending'?`Du har ansökt om att gå med i ${r.name} (${r.club_name}). Tränaren behöver godkänna dig.`:`Välkommen till ${r.name} som ${r.role==='coach'?'tränare':'spelare'}!`}}
@@ -167,8 +171,12 @@ function noTeam(){
   const pend=ME.teams.filter(t=>t.status==='pending');
   root.innerHTML=header()+`<main class="g"><div class="wrap narrow">${NOTE?`<div class="note">${esc(NOTE)}</div>`:''}${pend.length
     ?`<h1>Väntar på godkännande</h1><p>Du har ansökt om att gå med i ${pend.map(t=>`<b>${esc(t.name)}</b> (${esc(t.club_name)})`).join(', ')}. Din tränare godkänner dig i e-Playbook – sedan ser du lagets kombinationer här.</p><button class="btn pri" id="rf">Kolla igen</button>`
-    :isAdminAny()?`<h1>Klubben har inga lag ännu</h1><p>Du är klubbadmin. Skapa klubbens första lag under Klubben.</p><a class="btn pri" href="#klubben">Öppna Klubben</a>`:`<h1>Du är inte med i något lag ännu</h1><p>Be din tränare om lagets inbjudningslänk och öppna den – då hamnar du i rätt lag. Har du bara fått en lagkod: logga ut och välj Lagkod.</p>`}</div></main>`;
+    :isAdminAny()?`<h1>Klubben har inga lag ännu</h1><p>Du är klubbadmin. Skapa klubbens första lag under Klubben.</p><a class="btn pri" href="#klubben">Öppna Klubben</a>`:`<h1>Du är inte med i något lag ännu</h1><p>Be din tränare om lagets inbjudningslänk och öppna den – då hamnar du i rätt lag. Har du bara fått en lagkod: logga ut och välj Lagkod.</p><form id="jlf" class="panel"><label class="lbl" for="jl">Har du redan länken? Klistra in den här</label><div class="lrow"><input type="text" id="jl" placeholder="https://app.e-playbook.org/?join=…" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn pri">Gå med</button></div><p class="status" id="jlst" role="status"></p></form>`}</div></main>`;
   NOTE='';bindHeader();const b=$('#rf');if(b)b.onclick=async()=>{b.disabled=true;try{await afterLogin()}catch(e){b.disabled=false}};
+  const f=$('#jlf');if(f)f.onsubmit=async e=>{e.preventDefault();const v=$('#jl').value.trim(),m=/[?&]join=([^&#\s]+)/.exec(v),tok=m?decodeURIComponent(m[1]):/^[\w-]{8,}$/.test(v)?v:'',st=$('#jlst');
+    if(!tok){st.textContent='Det ser inte ut som en inbjudningslänk – kopiera hela länken från tränaren.';return}
+    const btn=f.querySelector('button');btn.disabled=true;st.textContent='Går med…';ls.set('kv-join',tok);
+    try{await afterLogin()}catch(x){btn.disabled=false;st.textContent=errMsg(x)}};
 }
 
 /* ---------- Min profil ---------- */

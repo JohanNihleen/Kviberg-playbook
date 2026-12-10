@@ -823,14 +823,16 @@ async function boot(){
   const h0=location.hash,qs=new URLSearchParams(location.search);
   const rec=/type=recovery/.test(h0),hErr=/[#&]error(_code)?=/.test(h0)?decodeURIComponent((/error_description=([^&]+)/.exec(h0)||[])[1]||'').replace(/\+/g,' '):null;
   if(hErr!==null)history.replaceState(null,'',location.pathname+location.search);
-  const j=qs.get('join');if(j){ls.set('kv-join',j);history.replaceState(null,'',location.pathname+(rec?h0:''))}
+  /* inbjudan: ?join= får ligga kvar i adressen tills man gått med – annars tappas den om sidan öppnas på nytt
+     (t.ex. “Öppna i Safari” från en apps inbyggda webbläsare, som har egen lagring) */
+  const j=qs.get('join');if(j)ls.set('kv-join',j);
   ss.del('kv-pin');
   try{const m=await import(SB_JS);SB=m.createClient(SB_BASE,SB_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'kv-auth'}})}
   catch(e){return gate('Kunde inte ladda inloggningen – kontrollera nätet och ladda om sidan.')}
   SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){GS.m='newpw';setTimeout(gate,0)}});
   let session=null;try{const{data}=await SB.auth.getSession();session=data.session}catch(e){}
   if(/access_token=|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
-  const J=ls.get('kv-join');if(J){try{const r=await rpc('join_info',{p_token:J});if(r&&!r.error){GS.join=r;GS.m='up'}else{ls.del('kv-join');GS.msg='Inbjudningslänken gäller inte längre – be tränaren om en ny.'}}catch(e){}}
+  const J=joinTok();if(J){try{const r=await rpc('join_info',{p_token:J});if(r&&!r.error){GS.join=r;GS.m='up'}else{joinDone();GS.msg='Inbjudningslänken gäller inte längre – be tränaren om en ny.'}}catch(e){}}
   if(hErr!==null){GS.m='in';GS.msg=/expired|invalid/i.test(hErr)||!hErr?'Länken har gått ut eller redan använts. Logga in, eller begär en ny länk via “Glömt lösenordet?”.':hErr}
   if(rec&&session){GS.m='newpw';return gate()}
   if(session){if(GS.join)GS.m='in';try{await afterLogin()}catch(e){gate('Kunde inte nå servern – kontrollera nätet.')}return}
