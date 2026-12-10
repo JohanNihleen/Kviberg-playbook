@@ -238,8 +238,8 @@
 .login .lh{font:800 30px/1.1 var(--fh);margin:0 0 6px;color:#141414}
 .fine{font-size:13px;color:var(--muted);margin:8px 0 0}
 .fine.warn{color:var(--redt);font-weight:600}
-.jb{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #d6d2ca;border-left:6px solid var(--red);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:15px;color:#222}
-.jb img{height:40px;width:auto}
+.jb{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #d6d2ca;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:15px;color:#222}
+.jb img{height:46px;width:auto;flex:none}
 .okbox{background:#e8f4ec;border:1.5px solid #9fd0b0;color:#14532d;border-radius:10px;padding:14px;font-weight:600;line-height:1.45}
 .note{display:block;background:var(--panel);border:1.5px solid var(--line);border-left:6px solid var(--red);border-radius:10px;padding:12px 14px;margin:16px 0 0;font-weight:600;color:var(--ink);text-decoration:none}
 .note.act:hover{background:color-mix(in srgb,var(--red) 8%,var(--panel))}
@@ -713,7 +713,7 @@ html.mob .st .sthd h2{font-size:22px}
 #tour.out{opacity:0}
 #tour .tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 3px var(--red),0 0 0 9999px rgba(8,8,8,.62);transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease,opacity .2s;pointer-events:none}
 #tour.free .tspot{box-shadow:0 0 0 9999px rgba(8,8,8,.62);left:50%!important;top:50%!important;width:0!important;height:0!important}
-#tour .tcard{position:fixed;width:min(400px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;padding:20px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.4);border-top:5px solid var(--red);transition:left .3s ease,top .3s ease}
+#tour .tcard{position:fixed;width:min(400px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:16px;padding:20px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.4);transition:left .3s ease,top .3s ease}
 #tour.free .tcard{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));text-align:center}
 #tour .tlogo{display:block;height:84px;width:auto;margin:2px auto 12px}
 #tour .tprog{display:flex;gap:5px;margin-bottom:12px}
