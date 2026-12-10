@@ -748,4 +748,5 @@ html.mob #tour:not(.free) .tcard{left:0!important;right:0;bottom:0;top:auto!impo
 .vcomtop{margin:0 0 16px}
 .vcomtop .vcl{max-height:min(420px,50vh);overflow-y:auto}
 .tag.vseen{background:rgba(0,0,0,.72);color:#fff;margin:0;border-color:transparent;font-weight:600}
+.st .stpend .panel{margin:0;padding:4px 16px 8px}.st .stpend .mrow .mt{flex:1 1 180px}.st .stpend .status:empty{display:none}
 </style>

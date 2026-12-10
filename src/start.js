@@ -5,6 +5,25 @@ function stSec(id,title,href,all,body,empty){
   return `<section class="stsec" id="${id}"><div class="sthd"><h2>${esc(title)}</h2>${href?`<a class="stall" href="${href}">${esc(all)} <span aria-hidden="true">→</span></a>`:''}</div>${body||`<p class="stempty">${esc(empty)}</p>`}</section>`;
 }
 const stWait=t=>`<p class="stempty">${esc(t)}</p>`;
+/* väntande spelare (tränare/klubbadmin): släpp in eller avvisa direkt från startsidan */
+let STP=null;
+const stPendOn=()=>!!(ME&&CUR&&canManage());
+async function stPendLoad(){if(!stPendOn()||!DATA.pending){STP=null;return}
+  try{const A=await rpc('team_admin',{p_team:CUR.id});STP={team:CUR.id,list:A.members.filter(m=>m.status==='pending')};DATA.pending=STP.list.length}catch(e){STP=null}}
+function stPendHTML(){
+  if(!stPendOn()||!DATA.pending)return '';
+  const L=STP&&STP.team===CUR.id?STP.list:null;
+  const body=L?L.map(m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">vill gå med som spelare · ${esc(fmtDate(m.created_at))}</span></div><button type="button" class="btn sm pri" data-pa="ok">Släpp in</button><button type="button" class="btn sm" data-pa="no">Avvisa</button></div>`).join(''):stWait('Laddar…');
+  return `<section class="stsec stpend" id="st-pend"><div class="sthd"><h2>Väntar på att bli insläppta (${DATA.pending})</h2><a class="stall" href="#laget">Laget <span aria-hidden="true">→</span></a></div><div class="panel hi">${body}<p class="status" id="stpst" role="status"></p></div></section>`;
+}
+function stPendBind(){const sec=$('#st-pend');if(!sec)return;
+  sec.onclick=async e=>{const b=e.target.closest('[data-pa]');if(!b||!STP)return;const u=b.closest('[data-u]').dataset.u,ok=b.dataset.pa==='ok',st=$('#stpst');
+    sec.querySelectorAll('[data-pa]').forEach(x=>x.disabled=true);if(st)st.textContent=ok?'Släpper in…':'Avvisar…';
+    try{if(ok)await rpc('member_set',{p_team:CUR.id,p_user:u,p_status:'active'});else await rpc('member_remove',{p_team:CUR.id,p_user:u});
+      const m=STP.list.find(x=>x.user_id===u);STP.list=STP.list.filter(x=>x.user_id!==u);DATA.pending=STP.list.length;
+      NOTE=ok?`${fullName(m)} är insläppt i laget och ser nu lagets kombinationer.`:`Ansökan från ${fullName(m)} är avvisad.`;stRender();
+    }catch(x){sec.querySelectorAll('[data-pa]').forEach(y=>y.disabled=false);if(st)st.textContent=errMsg(x)}};
+}
 function stRender(){
   if(!stOn())return;
   const P=ME&&ME.profile,first=P&&P.first_name;
@@ -41,8 +60,8 @@ function stRender(){
     xS=stSec('st-x','Nya övningar','#ovningar','Övningsbanken',xB,'Övningsbanken är tom än.')}
 
   const nt=NOTE;NOTE='';
-  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${trS}${vS}${kS}${xS}</div></main>`;
-  bindHeader();bindTCards();
+  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${trS}${vS}${kS}${xS}</div></main>`;
+  bindHeader();bindTCards();stPendBind();if(STP&&DATA.pending)fillAv();
   if(ME&&VD)vThumbs();
   if(TOUR)tourPos();else tourMaybe();
 }
@@ -52,6 +71,7 @@ async function startPage(){
   const n=++ST_LOAD,jobs=[trLoad().catch(()=>{})];
   if(ME)jobs.push(vLoad().catch(()=>{}));
   if(ME&&xCanBank())jobs.push(xLoad().catch(()=>{}));
+  if(stPendOn()&&DATA.pending)jobs.push(stPendLoad());
   await Promise.all(jobs);
   if(n===ST_LOAD&&stOn())stRender();
   if(n===ST_LOAD)trAiFill();
