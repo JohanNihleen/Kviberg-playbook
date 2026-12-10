@@ -463,7 +463,7 @@ function thInit(){
   scan();
   document.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse'||thTouch())return;
-    const c=e.target.closest&&e.target.closest('a,button,label,.trpimg,.card,figure'),svg=c?c.querySelector('svg[data-th]'):null;
+    const c=e.target.closest&&(e.target.closest('.trb')||e.target.closest('a,button,label,.trpimg,.card,figure')),svg=c?c.querySelector('svg[data-th]'):null;
     if(svg===THA.hov)return;
     if(THA.hov)thStop(THA.hov);
     THA.hov=svg;if(svg)thStart(svg);
