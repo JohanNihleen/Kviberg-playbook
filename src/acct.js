@@ -8,6 +8,12 @@ const isAdminAny=()=>!!(ME&&ME.admin_clubs&&ME.admin_clubs.length);
 const POS=['LW','LB','CB','RB','RW','LP','GK'];
 const ROLEN={coach:'Tränare',player:'Spelare',clubadmin:'Klubbadmin',view:'Läsläge'};
 const HERE=()=>location.origin+location.pathname;
+/* släpp in en väntande spelare och mejla hen om det (member-notify, en gång per medlemskap) */
+async function memberApprove(team,user){
+  await rpc('member_set',{p_team:team,p_user:user,p_status:'active'});
+  try{const r=await fetch(SB_BASE+'/functions/v1/member-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({team,user})});return r.ok}catch(e){return false}
+}
+const mailTxt=ok=>ok?' Ett mejl om det har skickats till spelaren.':'';
 /* inbjudningskoden: sparad i webbläsaren, annars direkt ur adressen (?join=) */
 const joinTok=()=>ls.get('kv-join')||new URLSearchParams(location.search).get('join')||null;
 const joinDone=()=>{ls.del('kv-join');GS.join=null;if(/[?&]join=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)};
@@ -145,7 +151,7 @@ async function afterLogin(){
       joinDone();if(UJ)SB.auth.updateUser({data:{join:null}}).catch(()=>{});
       if(r.error)NOTE='Inbjudningslänken gäller inte längre – be tränaren om en ny.';
       else if(r.kind==='clubadmin')NOTE=`Välkommen som klubbadmin i ${r.club_name}! Under Klubben i kontomenyn hanterar du lag och behörigheter.`;
-      else{ls.set('kv-cur',r.id);NOTE=r.status==='pending'?`Du har ansökt om att gå med i ${r.name} (${r.club_name}). Tränaren behöver godkänna dig.`:`Välkommen till ${r.name} som ${r.role==='coach'?'tränare':'spelare'}!`}}
+      else{ls.set('kv-cur',r.id);NOTE=r.status==='pending'?`Du har ansökt om att gå med i ${r.name} (${r.club_name}). Vi mejlar dig när en tränare har släppt in dig.`:`Välkommen till ${r.name} som ${r.role==='coach'?'tränare':'spelare'}!`}}
     catch(e){NOTE='Kunde inte gå med i laget – öppna länken igen.'}}
   ME=await rpc('me');CODE=null;ss.del('kv-code');
   const act=ME.teams.filter(t=>t.status==='active');
@@ -168,9 +174,9 @@ async function logout(){
 
 /* inloggad men inte (godkänd) i något lag */
 function noTeam(){
-  const pend=ME.teams.filter(t=>t.status==='pending');
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow">${NOTE?`<div class="note">${esc(NOTE)}</div>`:''}${pend.length
-    ?`<h1>Väntar på godkännande</h1><p>Du har ansökt om att gå med i ${pend.map(t=>`<b>${esc(t.name)}</b> (${esc(t.club_name)})`).join(', ')}. Din tränare godkänner dig i e-Playbook – sedan ser du lagets kombinationer här.</p><button class="btn pri" id="rf">Kolla igen</button>`
+  const pend=ME.teams.filter(t=>t.status==='pending'),nt=pend.length&&/^Du har ansökt/.test(NOTE||'')?'':NOTE;
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow">${nt?`<div class="note">${esc(nt)}</div>`:''}${pend.length
+    ?`<h1>Snart är du med!</h1><p>Du har ansökt om att gå med i ${pend.map(t=>`<b>${esc(t.name)}</b> (${esc(t.club_name)})`).join(', ')}. Nu väntar du på att en tränare släpper in dig i laget.</p><p><b>Du behöver inte göra något mer.</b> Vi skickar ett mejl till dig så fort du är insläppt – då ser du lagets kombinationer, träningar och videor här.</p><button class="btn" id="rf">Kolla igen</button>`
     :isAdminAny()?`<h1>Klubben har inga lag ännu</h1><p>Du är klubbadmin. Skapa klubbens första lag under Klubben.</p><a class="btn pri" href="#klubben">Öppna Klubben</a>`:`<h1>Du är inte med i något lag ännu</h1><p>Be din tränare om lagets inbjudningslänk och öppna den – då hamnar du i rätt lag. Har du bara fått en lagkod: logga ut och välj Lagkod.</p><form id="jlf" class="panel"><label class="lbl" for="jl">Har du redan länken? Klistra in den här</label><div class="lrow"><input type="text" id="jl" placeholder="https://app.e-playbook.org/?join=…" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn pri">Gå med</button></div><p class="status" id="jlst" role="status"></p></form>`}</div></main>`;
   NOTE='';bindHeader();const b=$('#rf');if(b)b.onclick=async()=>{b.disabled=true;try{await afterLogin()}catch(e){b.disabled=false}};
   const f=$('#jlf');if(f)f.onsubmit=async e=>{e.preventDefault();const v=$('#jl').value.trim(),m=/[?&]join=([^&#\s]+)/.exec(v),tok=m?decodeURIComponent(m[1]):/^[\w-]{8,}$/.test(v)?v:'',st=$('#jlst');
@@ -246,7 +252,7 @@ function renderTeam(){
     if(b.dataset.copy){const i=$('#'+b.dataset.copy);try{await navigator.clipboard.writeText(i.value)}catch(x){i.select();document.execCommand('copy')}b.textContent='Kopierad!';setTimeout(()=>{b.textContent='Kopiera'},1600);return}
     const r=b.closest('.mrow[data-u]'),u=r&&r.dataset.u,a=b.dataset.act;
     try{
-      if(a==='ok'){st.textContent='Godkänner…';await rpc('member_set',{p_team:CUR.id,p_user:u,p_status:'active'});return reloadTeam('Godkänd – personen ser nu lagets kombinationer.')}
+      if(a==='ok'){st.textContent='Godkänner…';const ml=await memberApprove(CUR.id,u);return reloadTeam('Godkänd – personen ser nu lagets kombinationer.'+mailTxt(ml))}
       if(a==='no'){st.textContent='Avvisar…';await rpc('member_remove',{p_team:CUR.id,p_user:u});return reloadTeam('Ansökan avvisad.')}
       if(a==='role'){const m=A.members.find(x=>x.user_id===u);await rpc('member_set',{p_team:CUR.id,p_user:u,p_role:m.role==='coach'?'player':'coach'});return reloadTeam('Rollen är ändrad.')}
       if(a==='rm'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('member_remove',{p_team:CUR.id,p_user:u});return reloadTeam('Borttagen ur laget.')}
@@ -317,7 +323,7 @@ function renderClub(){
         await rpc('team_delete',{p_team:t});await refreshMe();return reloadClub(`Laget ${T.name} är borttaget.`)}
       if(a==='arm'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('club_admin_remove',{p_club:CK,p_user:u});await refreshMe();
         if(u===me&&!isAdminAny()){location.hash='';return}return reloadClub(u===me?'Du är inte längre klubbadmin.':'Borttagen som klubbadmin.')}
-      if(a==='ok'){await rpc('member_set',{p_team:t,p_user:u,p_status:'active'});return reloadClub('Godkänd.')}
+      if(a==='ok'){const ml=await memberApprove(t,u);return reloadClub('Godkänd.'+mailTxt(ml))}
       if(a==='prm'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('member_remove',{p_team:t,p_user:u});if(u===me)await refreshMe();return reloadClub('Borttagen ur laget.')}
       if(a==='padd'){const row=b.closest('.padd'),tt=row.querySelector('.pat').value,r=row.querySelector('.par').value;if(!tt){st.textContent='Välj ett lag.';return}
         await rpc('club_member_add',{p_team:tt,p_user:u,p_role:r});if(u===me)await refreshMe();return reloadClub(`Tillagd som ${RL[r].toLowerCase()} i ${A.teams.find(x=>x.id===tt).name}.`)}

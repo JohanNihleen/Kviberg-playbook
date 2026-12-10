@@ -19,9 +19,9 @@ function stPendHTML(){
 function stPendBind(){const sec=$('#st-pend');if(!sec)return;
   sec.onclick=async e=>{const b=e.target.closest('[data-pa]');if(!b||!STP)return;const u=b.closest('[data-u]').dataset.u,ok=b.dataset.pa==='ok',st=$('#stpst');
     sec.querySelectorAll('[data-pa]').forEach(x=>x.disabled=true);if(st)st.textContent=ok?'Släpper in…':'Avvisar…';
-    try{if(ok)await rpc('member_set',{p_team:CUR.id,p_user:u,p_status:'active'});else await rpc('member_remove',{p_team:CUR.id,p_user:u});
+    try{let ml=false;if(ok)ml=await memberApprove(CUR.id,u);else await rpc('member_remove',{p_team:CUR.id,p_user:u});
       const m=STP.list.find(x=>x.user_id===u);STP.list=STP.list.filter(x=>x.user_id!==u);DATA.pending=STP.list.length;
-      NOTE=ok?`${fullName(m)} är insläppt i laget och ser nu lagets kombinationer.`:`Ansökan från ${fullName(m)} är avvisad.`;stRender();
+      NOTE=ok?`${fullName(m)} är insläppt i laget och ser nu lagets kombinationer.`+mailTxt(ml):`Ansökan från ${fullName(m)} är avvisad.`;stRender();
     }catch(x){sec.querySelectorAll('[data-pa]').forEach(y=>y.disabled=false);if(st)st.textContent=errMsg(x)}};
 }
 function stRender(){
