@@ -7,6 +7,7 @@
 let FV=null,VFROM=null,FD=null;
 const FSORT=[['new','Senaste'],['views','Mest visade'],['com','Senast kommenterade'],['likes','Flest gillar']];
 const FKIND={v:'Video',t:'Kombination',x:'Övning'};
+const fKind=it=>it.k==='v'&&isImg(it.o)?'Bild':FKIND[it.k];
 const fms=s=>s?new Date(s).getTime()||0:0;
 function vfList(){const q=VS.q.toLowerCase();
   return VD.videos.filter(v=>v.status==='ready'&&(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)))}
@@ -27,7 +28,7 @@ async function feedPage(startKey){
   const L=[...VD.videos.filter(v=>v.status==='ready').map(fiVideo),
     ...DATA.tactics.filter(t=>!t.draft&&FD.tactics[t.id]).map(t=>fiTactic(t,FD.tactics[t.id])),
     ...FD.exercises.map(fiEx)];
-  if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, kombinationer och övningar att synas.<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video</a></p></div></div></main>`;bindHeader();return}
+  if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, bilder, kombinationer och övningar att synas.<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video eller bild</a></p></div></div></main>`;bindHeader();return}
   const m=FSORT.some(s=>s[0]===ls.get('kv-fsort'))?ls.get('kv-fsort'):'new';
   /* olästa taggningar: kommentaren visas ovanpå inlägget; när man kommer in i appen ligger de taggade inläggen först */
   const U=MN&&MN.team===CUR.id?MN.list.filter(x=>!x.seen):[];
@@ -45,7 +46,7 @@ async function vFeedPage(startId){
     if(!/^#(vflode|vf-)/.test(location.hash))return}
   let list=vfList();if(startId&&!list.some(v=>v.id===startId))list=VD.videos.filter(v=>v.status==='ready');
   if(!list.length){NOTE='Det finns inga videor att spela.';location.hash='#videor';return}
-  vfOpen(list.map(fiVideo),startId?'v-'+startId:null,{mode:'video',close:'#videor',label:'Videoflöde – svep upp för nästa video'});
+  vfOpen(list.map(fiVideo),startId?'v-'+startId:null,{mode:'video',close:'#videor',label:'Media – svep upp för nästa'});
 }
 
 const FIC={heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.2 5.4 3.2 1.7-2 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>',
@@ -55,14 +56,14 @@ const FIC={heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8
 function fAv(it){if(it.by_p)return avHTML(it.by_p,'vfav');
   return TEAM&&TEAM.logo?`<span class="av vfav vflogo" aria-hidden="true"><img src="${esc(TEAM.logo)}" alt=""></span>`:avHTML({first_name:it.by||'?'},'vfav')}
 function fMedia(it){
-  if(it.k==='v')return `<div class="vfm"${thAttr(it.o)}></div>`;
+  if(it.k==='v')return `<div class="vfm${isImg(it.o)?' vfimg':''}"${thAttr(it.o)}></div>`;
   return `<div class="vfm vfan"><div class="vfanim">${it.k==='t'?`<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true">${MINICOURT}<g class="thf"></g></svg>`:`<svg viewBox="${xVB(it.o.anim)}" aria-hidden="true">${xCourt(it.o.anim,true)}<g class="thf"></g></svg>`}</div></div>`}
-function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${esc(FKIND[it.k]+': '+it.title)}">${fMedia(it)}<div class="vftap" aria-hidden="true"></div><div class="vfpp" aria-hidden="true">▶</div>
-    <div class="vfinfo"><p class="vfby">${esc(it.by||'')}${it.src?` <span>· från ${esc(it.src)}</span>`:''}</p>${FV&&FV.opt.mode==='feed'?`<span class="vfkind k${it.k}">${FKIND[it.k]}</span>`:''}<h2>${esc(it.title)}</h2>${it.desc?`<p class="vfdesc">${it.k==='v'?pBody(it.desc,it.o.people):esc(it.desc)}</p>`:''}<p class="vfmeta">${esc(it.meta)}</p><p class="vfwith">${fWith(it)}</p></div>
+function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${esc(fKind(it)+': '+it.title)}">${fMedia(it)}<div class="vftap" aria-hidden="true"></div><div class="vfpp" aria-hidden="true">▶</div>
+    <div class="vfinfo"><p class="vfby">${esc(it.by||'')}${it.src?` <span>· från ${esc(it.src)}</span>`:''}</p>${FV&&FV.opt.mode==='feed'?`<span class="vfkind k${it.k}">${fKind(it)}</span>`:''}<h2>${esc(it.title)}</h2>${it.desc?`<p class="vfdesc">${it.k==='v'?pBody(it.desc,it.o.people):esc(it.desc)}</p>`:''}<p class="vfmeta">${esc(it.meta)}</p><p class="vfwith">${fWith(it)}</p></div>
     <div class="vfact"><span class="vfwho" title="${esc(it.k==='t'?'Kombination i '+(it.by||''):(it.k==='x'?'Skapad av ':it.o.yt?'Länkad av ':'Uppladdad av ')+(it.by||''))}">${fAv(it)}</span>
       <button type="button" class="vfbtn vflike" data-like="${i}" aria-pressed="${it.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">${FIC.heart}</span><b>${it.likes}</b></button>
       <button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>
-      <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a></div>
+      <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${it.k==='v'&&isImg(it.o)?'bilden':{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a></div>
     ${it.mn?mnOver(it,i):''}<div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`}
 
 function vfOpen(list,startKey,opt){
@@ -72,7 +73,7 @@ function vfOpen(list,startKey,opt){
   root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
@@ -140,7 +141,7 @@ async function vfComOpen(i){const F=FV,v=F&&F.list[i];if(!v)return;F.cs={i,v,at:
 function vfComRender(msg){const F=FV;if(!F||!F.cs)return;const{v,com:C,i}=F.cs;v.comments=C.length;if(v.k!=='t')v.o.comments=C.length;
   $('#vfcsh').textContent=C.length===1?'1 kommentar':C.length+' kommentarer';
   const b=F.slides[i]&&F.slides[i].querySelector('[data-com] b');if(b)b.textContent=C.length;
-  $('#vfcsl').innerHTML=(C.length?`<ol>${C.map(c=>`<li data-cid="${c.id}">${avHTML(c,'sm')}<div><b>${esc(fullName(c))}</b><p>${mBody(c.body,c.mentions)}</p><div class="vfcsm">${v.k==='v'?`<button type="button" class="vfts" data-at="${c.at}" aria-label="Spela från ${fmtDur(c.at)}">▶ ${fmtDur(c.at)}</button>`:''}<span>${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span>${c.can_delete?`<button type="button" class="vfcsd" data-cdel="${c.id}">Ta bort</button>`:''}</div></div></li>`).join('')}</ol>`:'<p class="vfcse">Inga kommentarer än.<br>Skriv den första!</p>')+(msg?`<p class="vfcse" role="status">${esc(msg)}</p>`:'');
+  $('#vfcsl').innerHTML=(C.length?`<ol>${C.map(c=>`<li data-cid="${c.id}">${avHTML(c,'sm')}<div><b>${esc(fullName(c))}</b><p>${mBody(c.body,c.mentions)}</p><div class="vfcsm">${v.k==='v'&&!isImg(v.o)?`<button type="button" class="vfts" data-at="${c.at}" aria-label="Spela från ${fmtDur(c.at)}">▶ ${fmtDur(c.at)}</button>`:''}<span>${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span>${c.can_delete?`<button type="button" class="vfcsd" data-cdel="${c.id}">Ta bort</button>`:''}</div></div></li>`).join('')}</ol>`:'<p class="vfcse">Inga kommentarer än.<br>Skriv den första!</p>')+(msg?`<p class="vfcse" role="status">${esc(msg)}</p>`:'');
   fillAv()}
 function vfComJump(t){const F=FV;if(!F||!F.el)return;F.el.currentTime=Math.max(0,t);const p=F.el.play();if(p&&p.catch)p.catch(()=>{})}
 async function vfComSend(){const F=FV;if(!F||!F.cs)return;const inp=$('#vfcsi'),body=inp.value.trim();if(!body){inp.focus();return}
@@ -195,6 +196,7 @@ async function vfActivate(i){const F=FV;if(!F||F.i===i||!F.slides[i])return;vfSt
   sl.classList.add('on');vfHash(it);
   const err=t=>{const p=sl.querySelector('.vferr');if(p){p.hidden=false;p.textContent=t}};
   if(it.k!=='v'){const el=vfAnimEl(it,sl);F.el=el;el.play()}
+  else if(isImg(v)){let el=box.querySelector('.vfstill');if(!el){el=document.createElement('div');el.className='vfstill';box.appendChild(el);animShim(el,6,()=>'');vfMedia(el)}F.el=el;el.play()}
   else if(v.yt){const el=document.createElement('div');el.className='vfyt';box.appendChild(el);ytShim(el);vfMedia(el);F.el=el;
     try{await el.ytMount(v.yt);if(FV!==F||F.i!==i||F.el!==el)return;vfApplyMute();el.play()}
     catch(e){if(FV===F&&F.i===i)err(e&&e.yt!=null?ytErrText(e.yt):'Kunde inte nå YouTube.')}

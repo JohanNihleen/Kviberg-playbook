@@ -50,7 +50,7 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
+  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
 /* administration ligger i kontomenyn */

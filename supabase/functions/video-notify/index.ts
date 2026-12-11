@@ -51,20 +51,21 @@ Deno.serve(async (req) => {
   const emails: string[] = d.emails || [];
   if (!emails.length) { await reset(); return json({ sent: 0 }); }
 
-  const meta = [KIND[d.kind] || "", day(d.played_on), d.kind === "match" && d.opponent ? "mot " + d.opponent : "", dur(d.duration_s)].filter(Boolean).join(" · ");
+  const img = d.media === "image", what = img ? "bild" : "video";
+  const meta = [KIND[d.kind] || "", day(d.played_on), d.kind === "match" && d.opponent ? "mot " + d.opponent : "", img ? "" : dur(d.duration_s)].filter(Boolean).join(" · ");
   const link = APP + "#v-" + video;
   const who = d.sender || "En tränare";
-  const subject = `Ny video i ${d.team}: ${d.title}`;
-  const text = `${who} har laddat upp en ny video i ${d.team}.\n\n${d.title}\n${meta}\n${message ? "\n" + message + "\n" : ""}\nTitta här: ${link}\n\nDu får det här mejlet för att du är med i ${d.team} (${d.club}) på e-Playbook.`;
+  const subject = `Ny ${what} i ${d.team}: ${d.title}`;
+  const text = `${who} har laddat upp en ny ${what} i ${d.team}.\n\n${d.title}\n${meta}\n${message ? "\n" + message + "\n" : ""}\nTitta här: ${link}\n\nDu får det här mejlet för att du är med i ${d.team} (${d.club}) på e-Playbook.`;
   const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1b2430">
 <div style="max-width:520px;margin:0 auto;padding:28px 18px">
 <div style="background:#fff;border-radius:14px;padding:26px 24px;border:1px solid #e2e7ee">
 <p style="margin:0 0 6px;color:#5b6776;font-size:14px">${esc(d.club)} · ${esc(d.team)}</p>
 <h1 style="margin:0 0 6px;font-size:22px;line-height:1.25">${esc(d.title)}</h1>
 <p style="margin:0 0 16px;color:#5b6776;font-size:14px">${esc(meta)}</p>
-<p style="margin:0 0 16px;font-size:15px">${esc(who)} har laddat upp en ny video.</p>
+<p style="margin:0 0 16px;font-size:15px">${esc(who)} har laddat upp en ny ${what}.</p>
 ${message ? `<p style="margin:0 0 18px;font-size:15px;white-space:pre-wrap;border-left:3px solid #d8232a;padding-left:12px">${esc(message)}</p>` : ""}
-<a href="${link}" style="display:inline-block;background:#d8232a;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Titta på videon</a>
+<a href="${link}" style="display:inline-block;background:#d8232a;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Titta på ${img ? "bilden" : "videon"}</a>
 </div>
 <p style="margin:16px 4px 0;color:#7a8594;font-size:12px">Du får det här mejlet för att du är med i ${esc(d.team)} (${esc(d.club)}) på e-Playbook.</p>
 </div></body></html>`;

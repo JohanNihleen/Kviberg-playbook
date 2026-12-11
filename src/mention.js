@@ -72,7 +72,7 @@ function mnOver(it,i){const m=it.mn[0],n=it.mn.length;
     <button type="button" class="vfmnx" data-mnx aria-label="Stäng">✕</button>
     <div class="vfmnh">${avHTML(m.by||{},'sm')}<div><b>${esc(pName(m.by)||'Någon')}</b><span>${m.src==='p'?'taggade dig i videon':'taggade dig'}${n>1?` · +${n-1} till`:''}</span></div></div>
     ${m.body?`<p>${mBody(m.body,[{first_name:ME&&ME.profile&&ME.profile.first_name,last_name:ME&&ME.profile&&ME.profile.last_name}],'@')}</p>`:''}
-    <div class="vfmnb"><button type="button" data-mnr>${m.src==='p'?'Kommentera':'Svara'}</button>${it.k==='v'&&m.at!=null?`<button type="button" data-mnat="${m.at}">▶ ${fmtDur(m.at)}</button>`:''}</div></div>`}
+    <div class="vfmnb"><button type="button" data-mnr>${m.src==='p'?'Kommentera':'Svara'}</button>${it.k==='v'&&m.at!=null&&!isImg(it.o)?`<button type="button" data-mnat="${m.at}">▶ ${fmtDur(m.at)}</button>`:''}</div></div>`}
 function mnOverClick(e,mo){e.stopPropagation();const i=+mo.dataset.i;
   if(e.target.closest('[data-mnx]')){mo.classList.add('gone');setTimeout(()=>mo.remove(),220);return}
   if(e.target.closest('[data-mnr]')){mo.remove();vfComOpen(i);return}

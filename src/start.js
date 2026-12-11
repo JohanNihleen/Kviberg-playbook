@@ -28,7 +28,7 @@ function stRender(){
   if(!stOn())return;
   const P=ME&&ME.profile,first=P&&P.first_name;
   const tN=ME?DATA.tnew||0:0,vN=ME?DATA.vnew||0:0;
-  const chips=[tN?`<a class="stchip" href="#traning"><b>${tN}</b> ${tN===1?'nytt pass':'nya pass'}</a>`:'',vN?`<a class="stchip" href="#videor"><b>${vN}</b> ${vN===1?'ny video':'nya videor'}</a>`:'',canManage()&&DATA.pending?`<a class="stchip" href="#laget"><b>${DATA.pending}</b> väntar på godkännande</a>`:''].join('');
+  const chips=[tN?`<a class="stchip" href="#traning"><b>${tN}</b> ${tN===1?'nytt pass':'nya pass'}</a>`:'',vN?`<a class="stchip" href="#videor"><b>${vN}</b> nytt i Media</a>`:'',canManage()&&DATA.pending?`<a class="stchip" href="#laget"><b>${DATA.pending}</b> väntar på godkännande</a>`:''].join('');
   const hero=`<section class="sthero"><div class="sthi">${crest({logo:TEAM.logo,name:TEAM.name},'stcr')}<div><p class="stk">${esc([CUR&&CUR.name,CUR&&CUR.club_name].filter(Boolean).join(' · ')||TEAM.name||'')}</p><h1>${first?'Hej '+esc(first)+'!':'Välkommen!'}</h1><p class="sts">${chips?'Det här är nytt sedan sist.':'Här är det senaste i laget.'}</p>${chips?`<div class="stchips">${chips}</div>`:''}</div></div></section>`;
 
   /* träning: kommande pass först, annars de senaste */
@@ -45,7 +45,7 @@ function stRender(){
   if(ME){let vB;
     if(!VD||VD.team!==CUR.id)vB=stWait('Laddar videor…');
     else{const L=VD.videos.filter(v=>v.status==='ready').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,stN(3));vB=L.length?`<div class="cards stcards">${L.map(vCard).join('')}</div>`:''}
-    vS=stSec('st-v','Nya videor','#videor','Alla videor',vB,'Inga videor uppladdade än.')}
+    vS=stSec('st-v','Nytt i Media','#videor','Allt i Media',vB,'Inga videor eller bilder än.')}
 
   /* kombinationer: senast skapade/ändrade (lagets egna först) */
   const own=DATA.tactics.filter(t=>!t.src_team),shared=DATA.tactics.filter(t=>t.src_team);

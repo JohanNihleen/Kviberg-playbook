@@ -18,18 +18,19 @@ const WHAT: Record<string, string> = { v: "videon", t: "kombinationen", x: "övn
 function peopleMail(d: Record<string, string>) {
   const link = APP + "#feed-v-" + d.item_id;
   const who = d.by || "Någon i laget";
-  const title = d.title || "en video";
-  const subject = `${who} taggade dig i en video i ${d.team}`;
+  const img = d.media === "image", en = img ? "en bild" : "en video", den = img ? "bilden" : "videon";
+  const title = d.title || en;
+  const subject = `${who} taggade dig i ${en} i ${d.team}`;
   const desc = String(d.body || "").slice(0, 600);
-  const text = `Hej${d.first_name ? " " + d.first_name : ""}!\n\n${who} taggade dig i videon ${title} i ${d.team}.${desc ? "\n\n" + desc : ""}\n\nTitta här: ${link}\n\nDu får det här mejlet för att du är med i ${d.team} (${d.club}) på e-Playbook.`;
+  const text = `Hej${d.first_name ? " " + d.first_name : ""}!\n\n${who} taggade dig i ${den} ${title} i ${d.team}.${desc ? "\n\n" + desc : ""}\n\nTitta här: ${link}\n\nDu får det här mejlet för att du är med i ${d.team} (${d.club}) på e-Playbook.`;
   const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1b2430">
 <div style="max-width:520px;margin:0 auto;padding:28px 18px">
 <div style="background:#fff;border-radius:14px;padding:26px 24px;border:1px solid #e2e7ee">
 <p style="margin:0 0 6px;color:#5b6776;font-size:14px">${esc(d.club)} · ${esc(d.team)}</p>
-<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${esc(who)} taggade dig i en video</h1>
+<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${esc(who)} taggade dig i ${en}</h1>
 <p style="margin:0 0 12px;font-size:16px"><b>${esc(title)}</b></p>
 ${desc ? `<p style="margin:0 0 20px;font-size:15px;white-space:pre-wrap;border-left:3px solid #d8232a;padding-left:12px">${esc(desc)}</p>` : ""}
-<a href="${link}" style="display:inline-block;background:#d8232a;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Titta på videon</a>
+<a href="${link}" style="display:inline-block;background:#d8232a;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Titta på ${den}</a>
 </div>
 <p style="margin:16px 4px 0;color:#7a8594;font-size:12px">Du får det här mejlet för att du är med i ${esc(d.team)} (${esc(d.club)}) på e-Playbook.</p>
 </div></body></html>`;
