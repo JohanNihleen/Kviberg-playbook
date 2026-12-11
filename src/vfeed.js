@@ -27,7 +27,7 @@ async function feedPage(startKey){
   const L=[...VD.videos.filter(v=>v.status==='ready').map(fiVideo),
     ...DATA.tactics.filter(t=>!t.draft&&FD.tactics[t.id]).map(t=>fiTactic(t,FD.tactics[t.id])),
     ...FD.exercises.map(fiEx)];
-  if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, kombinationer och övningar att synas.</div></div></main>`;bindHeader();return}
+  if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, kombinationer och övningar att synas.<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video</a></p></div></div></main>`;bindHeader();return}
   const m=FSORT.some(s=>s[0]===ls.get('kv-fsort'))?ls.get('kv-fsort'):'new';
   vfOpen(fSort(L,m),startKey,{mode:'feed',sort:m,close:'#',label:'Feed – svep upp för nästa'});
 }
@@ -65,7 +65,7 @@ function vfOpen(list,startKey,opt){
   root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':'<span class="vfsnd-sp"></span>'}</div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
@@ -91,6 +91,7 @@ function vfOpen(list,startKey,opt){
   const cs=$('#vfcs');cs.onclick=e=>{if(e.target.closest('[data-csclose]'))return vfComClose();const t=e.target.closest('[data-at]');if(t)return vfComJump(+t.dataset.at);const d=e.target.closest('[data-cdel]');if(d)vfComDel(d)};
   $('#vfcsi').onfocus=()=>{if(F.cs&&F.cs.v.k==='v'&&F.cs.at==null&&F.el){F.cs.at=F.el.currentTime||0;const p=$('#vfcsat');p.hidden=false;p.textContent='Kommentaren sparas vid '+fmtDur(F.cs.at)+' i videon'}};
   $('#vfcsf').onsubmit=e=>{e.preventDefault();vfComSend()};
+  $('#vfadd').onclick=()=>{UFROM=location.hash};
   const sn=$('#vfsnd');if(sn)sn.onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
   const sb=$('#vfsb');if(sb){const sm=$('#vfsm'),tg=o=>{sm.hidden=!o;sb.setAttribute('aria-expanded',o)};
     sb.onclick=()=>tg(sm.hidden);

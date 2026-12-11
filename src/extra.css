@@ -852,4 +852,8 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfhint.gone{opacity:0}
 @keyframes vfh{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.vfhint{animation:none}.vfpp{transition:none}}
+/* Feed: plusknapp för att lägga till video */
+.vfadd{width:40px;height:40px;flex:none;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;margin:0 3px;text-decoration:none}
+.vfadd svg{width:22px;height:22px}
+.vfadd:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style>

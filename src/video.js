@@ -270,11 +270,12 @@ function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.va
 function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim()}}
 
 /* ---------- uppladdning: flera filer, kö som laddar upp en i taget ---------- */
-let UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null;
+let UFROM=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null;
 const uqEdit=()=>UQ.filter(x=>x.st==='edit');
 async function uploadPage(){
-  if(!isMgr()){location.hash='#videor';return}
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="#videor">← Videor</a><h1>Lägg till videor</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
+  if(!ME||!ROLE){location.hash='#videor';return}
+  const fromF=UFROM&&/^#(feed|vf)/.test(UFROM)?UFROM:null;
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?'← Tillbaka till flödet':'← Videor'}</a><h1>Lägg till videor</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
   if(!VD||VD.team!==CUR.id){try{VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id}catch(e){$('#vu').textContent=errMsg(e);return}}
   if(location.hash!=='#videor-ny')return;
   if(!UP&&!URUN)vOpfsClean();
@@ -298,7 +299,7 @@ function renderUpload(msg){
   <div class="lrow ytrow"><input type="url" id="yturl" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube-länk" value="${esc(YTF?YTF.url:'')}"><button class="btn" id="ytok">Hämta</button></div><div class="status" id="ytst0" role="status"></div><div id="ytbox"></div></section>
   <div id="vitems">${E.map(uqCard).join('')}</div>
   <section class="panel" id="vmeta"${n?'':' hidden'}>
-  <label class="chk"><input type="checkbox" id="vmail0"${UMAIL.on?' checked':''}> Mejla laget när ${n>1?'videorna är klara (ett mejl per video)':'videon är klar'}</label><textarea id="vmtx0" rows="2" maxlength="1000"${UMAIL.on?'':' hidden'} aria-label="Egen text i mejlet (valfri)" placeholder="Egen text i mejlet (valfri), t.ex. Titta på andra halvlek före torsdag.">${esc(UMAIL.msg)}</textarea>
+  ${D.can_notify===false?'':`<label class="chk"><input type="checkbox" id="vmail0"${UMAIL.on?' checked':''}> Mejla laget när ${n>1?'videorna är klara (ett mejl per video)':'videon är klar'}</label><textarea id="vmtx0" rows="2" maxlength="1000"${UMAIL.on?'':' hidden'} aria-label="Egen text i mejlet (valfri)" placeholder="Egen text i mejlet (valfri), t.ex. Titta på andra halvlek före torsdag.">${esc(UMAIL.msg)}</textarea>`}
   <div class="lrow" style="margin-top:16px"><button class="btn pri" id="vgo">${URUN?(n>1?`Lägg till ${n} i kön`:'Lägg till i kön'):n>1?`Ladda upp alla ${n}`:'Ladda upp'}</button></div><div class="status" id="vust" role="status">${esc(msg||'')}</div></section>`;
   renderQueue();
   for(const x of E){if(x.bad)continue;vFieldsBind('-'+x.k);if(x.open&&x.dur)vTrimUI(x)}
@@ -311,7 +312,7 @@ function renderUpload(msg){
   $('#vgo').onclick=vGo;
   const yu=$('#yturl');$('#ytok').onclick=ytFetch;yu.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ytFetch()}};yu.onpaste=()=>setTimeout(()=>{if(ytParse(yu.value)&&(!YTF||ytParse(yu.value)!==YTF.id))ytFetch()},0);
   if(YTF)ytRender();
-  const m0=$('#vmail0');m0.onchange=()=>{$('#vmtx0').hidden=!m0.checked};
+  const m0=$('#vmail0');if(m0)m0.onchange=()=>{$('#vmtx0').hidden=!m0.checked};
 }
 /* ---------- YouTube-länk ---------- */
 function ytFetch(){const yu=$('#yturl'),st=$('#ytst0');uqSync();const id=ytParse(yu.value);
@@ -380,7 +381,7 @@ async function vGo(){
   const tc=$('#vterms');if(tc&&!tc.checked){st.textContent='Bocka i att du har läst texten om samtycke.';tc.focus();return}
   try{if(tc){await rpc('video_terms_accept');VTERMS=true;if(VD)VD.terms_ok=true}}catch(e){st.textContent=errMsg(e);return}
   if(!URUN)UQ=UQ.filter(x=>x.st==='edit');
-  const N={on:UMAIL.on,msg:(UMAIL.msg||'').trim()},team=CUR.id;
+  const N={on:UMAIL.on&&isMgr(),msg:(UMAIL.msg||'').trim()},team=CUR.id;
   for(const x of E){x.st='wait';x.team=team;x.N=N;x.meta={title:x.title,kind:x.kind,played_on:x.played_on||'',opponent:x.kind==='match'?x.opponent:'',description:x.description}}
   UMAIL={on:false,msg:''};
   renderUpload();uqRun();
@@ -626,3 +627,4 @@ function vdBind(){const svg=$('#vdraw');if(!svg)return;let cur=null;
     cur=null;vdRender();vdBarState()};
   svg.onpointerup=end;svg.onpointercancel=end}
 
+addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null});
