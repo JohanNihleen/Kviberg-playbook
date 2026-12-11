@@ -50,7 +50,7 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
+  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
 /* administration ligger i kontomenyn */
@@ -161,14 +161,14 @@ async function afterLogin(){
 }
 async function openTeam(id){
   const d=await rpc('team_playbook',{p_team:id});
-  CUR={...(ME.teams.find(t=>t.id===id)||{})};ls.set('kv-cur',id);load(d);route();
+  CUR={...(ME.teams.find(t=>t.id===id)||{})};ls.set('kv-cur',id);load(d);DATA.mnew=0;MN=null;PPL=null;route();mnLoad();
 }
 async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';LANDED=false;if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   try{await openTeam(id)}catch(e){NOTE='Kunde inte byta lag – '+errMsg(e);route()}}
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.training=null;TR=null;PE=null;applyTeam(null);
+  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;MN=null;PPL=null;DATA.training=null;TR=null;PE=null;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 

@@ -856,4 +856,16 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfadd{width:40px;height:40px;flex:none;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;margin:0 3px;text-decoration:none}
 .vfadd svg{width:22px;height:22px}
 .vfadd:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* @-taggning */
+.mhost{position:relative}
+.mpick{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;background:#fff;color:#1b2430;border:1px solid #dfe4ea;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:260px;overflow:auto}
+.mpick button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;font:500 15px var(--fb);color:inherit;text-align:left;cursor:pointer}
+.mpick button.on,.mpick button:hover{background:#eef3f8}
+.mpick i{font-style:normal;color:#7a8594;font-size:13px}
+.mtag{color:#1f6fb2;font-weight:600}
+.vfcs .mtag{color:#1f6fb2}
+.stmn .mnrow{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;color:inherit;text-decoration:none;border-bottom:1px solid #eef1f4}
+.stmn .mnrow:last-child{border-bottom:0}
+.stmn .mnrow p{margin:4px 0 0;font-size:14px;color:#3a4552}
+.stmn .lnk{background:none;border:0;cursor:pointer;font:inherit}
 </style>

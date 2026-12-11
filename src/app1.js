@@ -658,6 +658,7 @@ function route(){
   if(ME&&h==='videor')return videoPage();
   if(ME&&h==='videor-ny')return uploadPage();
   if(ME&&(h==='vflode'||h.startsWith('vf-')))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);
+  if(ME&&h.startsWith('feedc-')){FOPENC=h.slice(6);history.replaceState(null,'','#feed-'+FOPENC);return feedPage(FOPENC)}
   if(ME&&(h==='feed'||h.startsWith('feed-')))return feedPage(h.startsWith('feed-')?h.slice(5):null);
   if(ME&&h.startsWith('v-'))return videoPlay(h.slice(2));
   if(ME&&h==='ovningar'&&xCanBank())return xBankPage();

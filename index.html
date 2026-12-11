@@ -1014,6 +1014,18 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfadd{width:40px;height:40px;flex:none;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;margin:0 3px;text-decoration:none}
 .vfadd svg{width:22px;height:22px}
 .vfadd:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* @-taggning */
+.mhost{position:relative}
+.mpick{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;background:#fff;color:#1b2430;border:1px solid #dfe4ea;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:260px;overflow:auto}
+.mpick button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;font:500 15px var(--fb);color:inherit;text-align:left;cursor:pointer}
+.mpick button.on,.mpick button:hover{background:#eef3f8}
+.mpick i{font-style:normal;color:#7a8594;font-size:13px}
+.mtag{color:#1f6fb2;font-weight:600}
+.vfcs .mtag{color:#1f6fb2}
+.stmn .mnrow{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;color:inherit;text-decoration:none;border-bottom:1px solid #eef1f4}
+.stmn .mnrow:last-child{border-bottom:0}
+.stmn .mnrow p{margin:4px 0 0;font-size:14px;color:#3a4552}
+.stmn .lnk{background:none;border:0;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -1683,6 +1695,7 @@ function route(){
   if(ME&&h==='videor')return videoPage();
   if(ME&&h==='videor-ny')return uploadPage();
   if(ME&&(h==='vflode'||h.startsWith('vf-')))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);
+  if(ME&&h.startsWith('feedc-')){FOPENC=h.slice(6);history.replaceState(null,'','#feed-'+FOPENC);return feedPage(FOPENC)}
   if(ME&&(h==='feed'||h.startsWith('feed-')))return feedPage(h.startsWith('feed-')?h.slice(5):null);
   if(ME&&h.startsWith('v-'))return videoPlay(h.slice(2));
   if(ME&&h==='ovningar'&&xCanBank())return xBankPage();
@@ -1808,7 +1821,7 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
+  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
 /* administration ligger i kontomenyn */
@@ -1919,14 +1932,14 @@ async function afterLogin(){
 }
 async function openTeam(id){
   const d=await rpc('team_playbook',{p_team:id});
-  CUR={...(ME.teams.find(t=>t.id===id)||{})};ls.set('kv-cur',id);load(d);route();
+  CUR={...(ME.teams.find(t=>t.id===id)||{})};ls.set('kv-cur',id);load(d);DATA.mnew=0;MN=null;PPL=null;route();mnLoad();
 }
 async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';LANDED=false;if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   try{await openTeam(id)}catch(e){NOTE='Kunde inte byta lag – '+errMsg(e);route()}}
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.training=null;TR=null;PE=null;applyTeam(null);
+  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;MN=null;PPL=null;DATA.training=null;TR=null;PE=null;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 
@@ -2342,16 +2355,16 @@ async function vComments(){const box=$('#vcom');if(!box||!VP)return;const P=VP;
   if(VP!==P)return;P.v.comments=P.com.length;vComRender();vMarks()}
 function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com,el=$('#vv');
   box.innerHTML=`<h3>Kommentarer${C.length?` <span class="muted">(${C.length})</span>`:''}</h3>
-  <div class="vcin">${avHTML(ME&&ME.profile,'sm')}<div><label class="f" for="vctx">Kommentar vid <b id="vcat">${fmtDur(VP.cat!=null?VP.cat:el?el.currentTime:0)}</b></label><textarea id="vctx" rows="2" maxlength="1000" placeholder="Skriv en kommentar – den får tiden i videon där du är nu"></textarea><div class="lrow"><button class="btn sm pri" id="vcsend">Kommentera</button><button class="btn sm" id="vcnow" hidden>Använd tiden där videon är nu</button></div></div></div>
-  ${C.length?`<ol class="vcl">${C.map(c=>`<li class="vc" data-cid="${c.id}">${avHTML(c,'sm')}<div class="vcb"><div class="vch"><b>${esc(fullName(c))}</b><button class="vts" data-at="${c.at}" aria-label="Hoppa till ${fmtDur(c.at)}">${fmtDur(c.at)}</button><span class="fine">${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span></div><p class="vct">${esc(c.body)}</p>${c.mine||c.can_delete?`<div class="vca">${c.mine?'<button class="lnk" data-ca="edit">Ändra</button>':''}${c.can_delete?'<button class="lnk" data-ca="del">Ta bort</button>':''}</div>`:''}</div></li>`).join('')}</ol>`:'<p class="muted">Inga kommentarer än – skriv den första.</p>'}
+  <div class="vcin">${avHTML(ME&&ME.profile,'sm')}<div><label class="f" for="vctx">Kommentar vid <b id="vcat">${fmtDur(VP.cat!=null?VP.cat:el?el.currentTime:0)}</b></label><textarea id="vctx" rows="2" maxlength="1000" placeholder="Skriv en kommentar – @ för att tagga någon"></textarea><div class="lrow"><button class="btn sm pri" id="vcsend">Kommentera</button><button class="btn sm" id="vcnow" hidden>Använd tiden där videon är nu</button></div></div></div>
+  ${C.length?`<ol class="vcl">${C.map(c=>`<li class="vc" data-cid="${c.id}">${avHTML(c,'sm')}<div class="vcb"><div class="vch"><b>${esc(fullName(c))}</b><button class="vts" data-at="${c.at}" aria-label="Hoppa till ${fmtDur(c.at)}">${fmtDur(c.at)}</button><span class="fine">${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span></div><p class="vct">${mBody(c.body,c.mentions)}</p>${c.mine||c.can_delete?`<div class="vca">${c.mine?'<button class="lnk" data-ca="edit">Ändra</button>':''}${c.can_delete?'<button class="lnk" data-ca="del">Ta bort</button>':''}</div>`:''}</div></li>`).join('')}</ol>`:'<p class="muted">Inga kommentarer än – skriv den första.</p>'}
   <div class="status" id="vcst" role="status">${esc(msg||'')}</div>`;
   fillAv();
-  const tx=$('#vctx'),now=$('#vcnow');
+  const tx=$('#vctx'),now=$('#vcnow');mAttach(tx);
   tx.onfocus=()=>{const v=$('#vv');if(VP.cat==null&&v){VP.cat=v.currentTime;if(!v.paused)v.pause();$('#vcat').textContent=fmtDur(VP.cat);now.hidden=false}};
   now.onclick=()=>{const v=$('#vv');VP.cat=v?v.currentTime:0;$('#vcat').textContent=fmtDur(VP.cat)};
   $('#vcsend').onclick=async()=>{const b=tx.value.trim();if(!b){$('#vcst').textContent='Skriv något först.';tx.focus();return}
     const v=$('#vv'),at=VP.cat!=null?VP.cat:v?v.currentTime:0;$('#vcst').textContent='Skickar…';
-    try{await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b});VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
+    try{const ids=mCollect(tx);const cid=await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b,p_mentions:ids.length?ids:null});mNotify('v',cid,ids);VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
   box.querySelector('.vcl')&&(box.querySelector('.vcl').onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
     const a=e.target.closest('[data-ca]');if(!a)return;const li=a.closest('[data-cid]'),id=+li.dataset.cid,c=VP.com.find(x=>x.id===id);
     if(a.dataset.ca==='del'){if(!a.dataset.ok){a.dataset.ok=1;a.textContent='Säker?';return}try{await rpc('video_comment_delete',{p_id:id});VP.com=VP.com.filter(x=>x.id!==id);VP.v.comments=VP.com.length;vComRender('Kommentaren är borttagen.');vMarks()}catch(er){$('#vcst').textContent=errMsg(er)}return}
@@ -2765,6 +2778,59 @@ function vdBind(){const svg=$('#vdraw');if(!svg)return;let cur=null;
   svg.onpointerup=end;svg.onpointercancel=end}
 
 addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null});
+/* ---------- @-taggning i kommentarer ---------- */
+let PPL=null,FOPENC=null,MN=null;
+const pName=p=>[p&&p.first_name,p&&p.last_name].filter(Boolean).join(' ').trim();
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+async function pplLoad(){if(PPL&&PPL.team===CUR.id)return PPL.list;const L=await rpc('team_people',{p_team:CUR.id});PPL={team:CUR.id,list:L||[]};return PPL.list}
+/* kommentarstext med taggade namn markerade */
+function mBody(body,ms){const h=esc(body||'');const names=[...new Set((ms||[]).map(pName).filter(Boolean))].sort((a,b)=>b.length-a.length);
+  if(!names.length)return h;
+  return h.replace(new RegExp('@('+names.map(n=>reEsc(esc(n))).join('|')+')(?![\\p{L}\\p{N}])','gu'),'<span class="mtag">@$1</span>')}
+/* @-väljare på ett textfält */
+function mAttach(inp){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1};
+  const host=inp.parentElement;host.classList.add('mhost');
+  const box=document.createElement('div');box.className='mpick';box.hidden=true;box.setAttribute('role','listbox');box.setAttribute('aria-label','Tagga någon i laget');host.appendChild(box);
+  inp.setAttribute('aria-autocomplete','list');
+  const close=()=>{box.hidden=true;inp._m.list=[];inp._m.at=-1;inp.removeAttribute('aria-activedescendant')};
+  const draw=()=>{const M=inp._m;box.innerHTML=M.list.map((p,k)=>`<button type="button" role="option" id="mp-${k}" data-k="${k}" aria-selected="${k===M.i}"${k===M.i?' class="on"':''} tabindex="-1">${avHTML(p,'sm')}<span>${esc(pName(p))}${p.number!=null?` <i>#${esc(p.number)}</i>`:''}</span></button>`).join('');
+    box.hidden=!M.list.length;if(M.list.length){inp.setAttribute('aria-activedescendant','mp-'+M.i);fillAv()}};
+  const pick=k=>{const M=inp._m,p=M.list[k];if(!p)return;const v=inp.value,c=inp.selectionStart,nm=pName(p);
+    inp.value=v.slice(0,M.at)+'@'+nm+' '+v.slice(c);const pos=M.at+nm.length+2;inp.setSelectionRange(pos,pos);M.sel.set(nm,p.id);close();inp.focus()};
+  const upd=async()=>{const v=inp.value,c=inp.selectionStart||0,b=v.slice(0,c),a=b.lastIndexOf('@');
+    if(a<0||(a>0&&!/\s/.test(b[a-1]))){close();return}
+    const q=b.slice(a+1);if(q.length>30||/\n/.test(q)||/\s\s/.test(q)||(q.match(/ /g)||[]).length>1){close();return}
+    let L;try{L=await pplLoad()}catch(e){close();return}
+    if(inp.value!==v)return;
+    const ql=q.toLowerCase(),me=ME&&ME.profile&&ME.profile.id;
+    const hits=L.filter(p=>p.id!==me&&(!ql||pName(p).toLowerCase().startsWith(ql)||pName(p).toLowerCase().split(' ').some(w=>w.startsWith(ql)))).slice(0,6);
+    const M=inp._m;M.list=hits;M.at=a;M.i=0;draw()};
+  inp.addEventListener('input',upd);inp.addEventListener('click',upd);
+  inp.addEventListener('keydown',e=>{const M=inp._m;if(box.hidden||!M.list.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();M.i=(M.i+(e.key==='ArrowDown'?1:-1)+M.list.length)%M.list.length;draw()}
+    else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopPropagation();pick(M.i)}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)close()},150));
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(+b.dataset.k)})}
+/* vilka som är taggade i texten (namnet måste finnas kvar) */
+function mCollect(inp){if(!inp||!inp._m)return [];const v=inp.value,ids=[];
+  for(const[n,id]of inp._m.sel)if(new RegExp('@'+reEsc(n)+'(?![\\p{L}\\p{N}])','u').test(v)&&!ids.includes(id))ids.push(id);return ids}
+function mReset(inp){if(inp&&inp._m)inp._m.sel.clear()}
+/* mejla de taggade (tyst, i bakgrunden) */
+async function mNotify(src,id,ids){if(!ids||!ids.length||!id)return;
+  try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src,comment:id})})}catch(e){}}
+/* mina taggningar: märke på Start och lista på startsidan */
+async function mnLoad(){if(!ME||!CUR)return;const team=CUR.id;try{const L=await rpc('mentions_list',{p_team:team});if(!CUR||CUR.id!==team)return;MN={team,list:L||[]};DATA.mnew=MN.list.filter(m=>!m.seen).length;mnBadge()}catch(e){}}
+function mnBadge(){const a=document.querySelector('.tnav a[data-nav=start]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.mnew||0;
+  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny taggning':' nya taggningar'))}
+const MNW={v:'videon',t:'kombinationen',x:'övningen'};
+function mnHTML(){if(!ME||!MN||MN.team!==CUR.id)return '';const L=MN.list.filter(m=>!m.seen).slice(0,8);if(!L.length)return '';
+  return `<section class="stsec stmn" id="st-mn"><div class="sthd"><h2>Du har blivit taggad (${L.length})</h2><button type="button" class="stall lnk" id="mnall">Markera som lästa</button></div><div class="panel hi">${L.map(m=>`<a class="mnrow" href="#feedc-${esc(m.kind)}-${esc(m.item_id)}" data-mn="${m.id}">${avHTML(m.by||{},'sm')}<div class="mt"><b>${esc(pName(m.by)||'Någon')}</b> <span class="muted">taggade dig på ${MNW[m.kind]||'inlägget'}${m.title?` <b>${esc(m.title)}</b>`:''} · ${esc(fmtDay(m.created_at))}</span><p>${esc(String(m.body||'').slice(0,160))}</p></div></a>`).join('')}</div></section>`}
+function mnBind(){const s=$('#st-mn');if(!s)return;
+  s.onclick=async e=>{const all=e.target.closest('#mnall'),r=e.target.closest('[data-mn]');
+    if(all){MN.list.forEach(m=>m.seen=true);DATA.mnew=0;mnBadge();s.remove();try{await rpc('mentions_seen',{p_team:CUR.id})}catch(x){}return}
+    if(r){const id=+r.dataset.mn,m=MN.list.find(x=>x.id===id);if(m&&!m.seen){m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);rpc('mentions_seen',{p_team:CUR.id,p_ids:[id]}).catch(()=>{})}}}}
 /* ---------- flöde (som TikTok): en sak i taget, svep upp för nästa ----------
    Två lägen: #feed blandar videor, kombinationer och övningar (fliken Feed, med sortering),
    #vflode är bara videor från videosidan (samma filter som listan).
@@ -2797,6 +2863,7 @@ async function feedPage(startKey){
   if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, kombinationer och övningar att synas.<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video</a></p></div></div></main>`;bindHeader();return}
   const m=FSORT.some(s=>s[0]===ls.get('kv-fsort'))?ls.get('kv-fsort'):'new';
   vfOpen(fSort(L,m),startKey,{mode:'feed',sort:m,close:'#',label:'Feed – svep upp för nästa'});
+  if(FOPENC&&FOPENC===startKey){FOPENC=null;const i=FV.list.findIndex(x=>x.key===startKey);if(i>=0)setTimeout(()=>{if(FV&&FV.list[i]&&FV.list[i].key===startKey)vfComOpen(i)},350)}
 }
 /* videosidans "Spela i flöde" */
 async function vFeedPage(startId){
@@ -2840,7 +2907,7 @@ function vfOpen(list,startKey,opt){
     <div class="vfcshd"><b id="vfcsh">Kommentarer</b><button type="button" class="vfcsx" data-csclose aria-label="Stäng kommentarerna">✕</button></div>
     <div class="vfcsl" id="vfcsl"></div>
     <p class="vfcsat" id="vfcsat" hidden></p>
-    <form class="vfcsf" id="vfcsf">${avHTML(ME&&ME.profile||{},'sm')}<input type="text" id="vfcsi" maxlength="1000" autocomplete="off" placeholder="Lägg till en kommentar…" aria-label="Skriv en kommentar"><button type="submit" aria-label="Skicka kommentaren">↑</button></form>
+    <form class="vfcsf" id="vfcsf">${avHTML(ME&&ME.profile||{},'sm')}<input type="text" id="vfcsi" maxlength="1000" autocomplete="off" placeholder="Lägg till en kommentar… (@ taggar)" aria-label="Skriv en kommentar"><button type="submit" aria-label="Skicka kommentaren">↑</button></form>
   </div></div></div>`;
   document.documentElement.classList.add('vfon');
   F.scroller=$('#vfs');F.slides=[...document.querySelectorAll('#vfs .vfi')];
@@ -2857,6 +2924,7 @@ function vfOpen(list,startKey,opt){
     F.tapT=now;F.tapTm=setTimeout(()=>{F.tapT=0;vfToggle()},260)};
   const cs=$('#vfcs');cs.onclick=e=>{if(e.target.closest('[data-csclose]'))return vfComClose();const t=e.target.closest('[data-at]');if(t)return vfComJump(+t.dataset.at);const d=e.target.closest('[data-cdel]');if(d)vfComDel(d)};
   $('#vfcsi').onfocus=()=>{if(F.cs&&F.cs.v.k==='v'&&F.cs.at==null&&F.el){F.cs.at=F.el.currentTime||0;const p=$('#vfcsat');p.hidden=false;p.textContent='Kommentaren sparas vid '+fmtDur(F.cs.at)+' i videon'}};
+  mAttach($('#vfcsi'));
   $('#vfcsf').onsubmit=e=>{e.preventDefault();vfComSend()};
   $('#vfadd').onclick=()=>{UFROM=location.hash};
   const sn=$('#vfsnd');if(sn)sn.onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
@@ -2899,12 +2967,14 @@ async function vfComOpen(i){const F=FV,v=F&&F.list[i];if(!v)return;F.cs={i,v,at:
 function vfComRender(msg){const F=FV;if(!F||!F.cs)return;const{v,com:C,i}=F.cs;v.comments=C.length;if(v.k!=='t')v.o.comments=C.length;
   $('#vfcsh').textContent=C.length===1?'1 kommentar':C.length+' kommentarer';
   const b=F.slides[i]&&F.slides[i].querySelector('[data-com] b');if(b)b.textContent=C.length;
-  $('#vfcsl').innerHTML=(C.length?`<ol>${C.map(c=>`<li data-cid="${c.id}">${avHTML(c,'sm')}<div><b>${esc(fullName(c))}</b><p>${esc(c.body)}</p><div class="vfcsm">${v.k==='v'?`<button type="button" class="vfts" data-at="${c.at}" aria-label="Spela från ${fmtDur(c.at)}">▶ ${fmtDur(c.at)}</button>`:''}<span>${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span>${c.can_delete?`<button type="button" class="vfcsd" data-cdel="${c.id}">Ta bort</button>`:''}</div></div></li>`).join('')}</ol>`:'<p class="vfcse">Inga kommentarer än.<br>Skriv den första!</p>')+(msg?`<p class="vfcse" role="status">${esc(msg)}</p>`:'');
+  $('#vfcsl').innerHTML=(C.length?`<ol>${C.map(c=>`<li data-cid="${c.id}">${avHTML(c,'sm')}<div><b>${esc(fullName(c))}</b><p>${mBody(c.body,c.mentions)}</p><div class="vfcsm">${v.k==='v'?`<button type="button" class="vfts" data-at="${c.at}" aria-label="Spela från ${fmtDur(c.at)}">▶ ${fmtDur(c.at)}</button>`:''}<span>${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span>${c.can_delete?`<button type="button" class="vfcsd" data-cdel="${c.id}">Ta bort</button>`:''}</div></div></li>`).join('')}</ol>`:'<p class="vfcse">Inga kommentarer än.<br>Skriv den första!</p>')+(msg?`<p class="vfcse" role="status">${esc(msg)}</p>`:'');
   fillAv()}
 function vfComJump(t){const F=FV;if(!F||!F.el)return;F.el.currentTime=Math.max(0,t);const p=F.el.play();if(p&&p.catch)p.catch(()=>{})}
 async function vfComSend(){const F=FV;if(!F||!F.cs)return;const inp=$('#vfcsi'),body=inp.value.trim();if(!body){inp.focus();return}
   const c=F.cs,it=c.v,at=c.at!=null?c.at:(F.el&&F.el.currentTime)||0,btn=$('#vfcsf button');btn.disabled=true;
-  try{if(it.k==='v')await rpc('video_comment_add',{p_video:it.id,p_team:CUR.id,p_at:at,p_body:body});else await rpc('feed_comment_add',{p_team:CUR.id,p_kind:it.k,p_id:it.id,p_body:body});
+  const ids=mCollect(inp),pm=ids.length?ids:null;
+  try{const cid=it.k==='v'?await rpc('video_comment_add',{p_video:it.id,p_team:CUR.id,p_at:at,p_body:body,p_mentions:pm}):await rpc('feed_comment_add',{p_team:CUR.id,p_kind:it.k,p_id:it.id,p_body:body,p_mentions:pm});
+    mNotify(it.k==='v'?'v':'f',cid,ids);mReset(inp);
     const C=await fComList(it);if(F.cs!==c)return;c.com=C;c.at=null;it.last=Date.now();inp.value='';$('#vfcsat').hidden=true;vfComRender();const l=$('#vfcsl');l.scrollTop=l.scrollHeight}
   catch(e){if(F.cs===c)vfComRender(errMsg(e))}finally{btn.disabled=false}}
 async function vfComDel(b){const F=FV;if(!F||!F.cs)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Säker?';return}
@@ -4160,8 +4230,8 @@ function stRender(){
     xS=stSec('st-x','Nya övningar','#ovningar','Övningsbanken',xB,'Övningsbanken är tom än.')}
 
   const nt=NOTE;NOTE='';
-  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${trS}${vS}${kS}${xS}</div></main>`;
-  bindHeader();bindTCards();stPendBind();if(STP&&DATA.pending)fillAv();
+  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${mnHTML()}${trS}${vS}${kS}${xS}</div></main>`;
+  bindHeader();bindTCards();stPendBind();mnBind();if(MN)fillAv();if(STP&&DATA.pending)fillAv();
   if(ME&&VD)vThumbs();
   if(TOUR)tourPos();else tourMaybe();
 }
@@ -4172,6 +4242,7 @@ async function startPage(){
   if(ME)jobs.push(vLoad().catch(()=>{}));
   if(ME&&xCanBank())jobs.push(xLoad().catch(()=>{}));
   if(stPendOn()&&DATA.pending)jobs.push(stPendLoad());
+  if(ME)jobs.push(mnLoad());
   await Promise.all(jobs);
   if(n===ST_LOAD&&stOn())stRender();
   if(n===ST_LOAD)trAiFill();

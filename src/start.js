@@ -60,8 +60,8 @@ function stRender(){
     xS=stSec('st-x','Nya övningar','#ovningar','Övningsbanken',xB,'Övningsbanken är tom än.')}
 
   const nt=NOTE;NOTE='';
-  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${trS}${vS}${kS}${xS}</div></main>`;
-  bindHeader();bindTCards();stPendBind();if(STP&&DATA.pending)fillAv();
+  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${mnHTML()}${trS}${vS}${kS}${xS}</div></main>`;
+  bindHeader();bindTCards();stPendBind();mnBind();if(MN)fillAv();if(STP&&DATA.pending)fillAv();
   if(ME&&VD)vThumbs();
   if(TOUR)tourPos();else tourMaybe();
 }
@@ -72,6 +72,7 @@ async function startPage(){
   if(ME)jobs.push(vLoad().catch(()=>{}));
   if(ME&&xCanBank())jobs.push(xLoad().catch(()=>{}));
   if(stPendOn()&&DATA.pending)jobs.push(stPendLoad());
+  if(ME)jobs.push(mnLoad());
   await Promise.all(jobs);
   if(n===ST_LOAD&&stOn())stRender();
   if(n===ST_LOAD)trAiFill();
