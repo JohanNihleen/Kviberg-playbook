@@ -883,4 +883,10 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfeed.csopen .vfmn{display:none}
 @media (prefers-reduced-motion:reduce){.vfmn{animation:none}}
 .vfeed:has(.vfi.on .vfmn) .vfhint{display:none}
+/* #-taggning: vilka som är med i videon */
+.mwrap{position:relative}
+.vppl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 8px}
+.vpp{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:#eef3f8;border-radius:999px;padding:3px 10px 3px 3px}
+.vpp .av{width:24px;height:24px;font-size:10px}
+.chip.chme{margin-left:6px}
 </style>

@@ -3,7 +3,7 @@
 const MB_JS='https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs';
 const VKIND={match:'Match',training:'Träning',exercise:'Övning',other:'Övrigt'};
 const V_VBR=1200000,V_ABR=96000,V_MAXDUR=7200,V_MAXORIG=2147483648;
-let VD=null,VS={kind:'',q:''},VP=null,UP=null,VURL={},VNOTE='';
+let VD=null,VS={kind:'',q:'',me:false},VP=null,UP=null,VURL={},VNOTE='';
 const NOTIFY_URL=SB_BASE+'/functions/v1/video-notify';
 const mb=()=>(mb.p=mb.p||import(MB_JS));
 const fmtDur=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -65,18 +65,20 @@ function vCard(v){
   if(v.status!=='ready'){const old=Date.now()-new Date(v.created_at).getTime()>3*3600e3;
     return `<div class="card vcard vfail" data-vid="${esc(v.id)}"><div class="vth"><span class="vbig">${old?'⚠︎':'⏳'}</span></div><div class="cbody"><h3>${esc(v.title)}</h3><p class="muted">${old?'Uppladdningen avbröts.':(UP&&UP.id===v.id?'Laddas upp just nu…':'Uppladdning pågår eller avbröts.')}</p>${v.can_manage&&!(UP&&UP.id===v.id)?'<button class="btn sm danger" data-act="vdel">Ta bort</button>':''}</div></div>`}
   return `<a class="card vcard" href="#v-${esc(v.id)}" data-vid="${esc(v.id)}"><div class="vth"${thAttr(v)}><span class="vbig" aria-hidden="true">▶</span><span class="vtags">${v.seen_at?`<span class="tag vseen">${vSeenTxt(v.seen_at)}</span>`:!v.seen?'<span class="tag vnew">Ny</span>':''}${v.src_team_name?`<span class="tag vsrc">Från ${esc(v.src_team_name)}</span>`:''}${v.yt?'<span class="tag vyt">YouTube</span>':''}</span><span class="vdur">${fmtDur(v.duration_s)}</span></div>
-  <div class="cbody"><h3>${esc(v.title)}</h3><div class="vmeta">${esc(vMeta(v))}</div>${v.description?`<p>${esc(v.description)}</p>`:''}<div class="cmeta"><span aria-label="${v.views} visningar">👁 ${v.views}</span> · <span aria-label="${v.likes} gillar">♥ ${v.likes}</span>${v.comments?` · <span aria-label="${v.comments} kommentarer">💬 ${v.comments}</span>`:''}${v.links&&v.links.length?` · <span>${v.links.length} ${v.links.length===1?'kombination':'kombinationer'}</span>`:''}</div></div></a>`}
+  <div class="cbody"><h3>${esc(v.title)}</h3><div class="vmeta">${esc(vMeta(v))}</div>${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="cmeta"><span aria-label="${v.views} visningar">👁 ${v.views}</span> · <span aria-label="${v.likes} gillar">♥ ${v.likes}</span>${v.comments?` · <span aria-label="${v.comments} kommentarer">💬 ${v.comments}</span>`:''}${v.links&&v.links.length?` · <span>${v.links.length} ${v.links.length===1?'kombination':'kombinationer'}</span>`:''}</div></div></a>`}
 function renderVideos(msg){
   const D=VD,q=VS.q.toLowerCase();
-  const list=D.videos.filter(v=>(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)));
+  const myId=ME&&ME.profile&&ME.profile.id;
+  const list=D.videos.filter(v=>(!VS.me||(v.people||[]).some(p=>p.id===myId))&&(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)));
   const quota=D.quota_gb*1073741824,pct=quota?Math.min(100,Math.round(100*D.used_bytes/quota)):100;
   const nt=NOTE;NOTE='';
   $('#vp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Videor</h1><p class="muted" style="margin:6px 0 0">Matcher och träningar för ${esc(CUR.name)}.</p>${list.some(v=>v.status==='ready')?`<a class="btn pri vfgo" href="#vflode">▶ Spela i flöde</a>`:''}</div>
   ${D.can_upload?`<div class="vup"><a class="btn pri" href="#videor-ny">+ Lägg till videor</a><div class="vq"><div class="vqb${pct>=90?' full':''}"><i style="width:${pct}%"></i></div><span>Lagring: ${fmtBytes(D.used_bytes)} av ${D.quota_gb} GB</span></div></div>`:''}</div>
-  <div class="filters"><input type="text" id="vq" placeholder="Sök på titel eller motståndare" value="${esc(VS.q)}" aria-label="Sök video"><div class="chips">${[['','Alla'],['match','Match'],['training','Träning'],['exercise','Övning'],['other','Övrigt']].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${VS.kind===k}">${l}</button>`).join('')}</div></div>
+  <div class="filters"><input type="text" id="vq" placeholder="Sök på titel eller motståndare" value="${esc(VS.q)}" aria-label="Sök video"><div class="chips">${[['','Alla'],['match','Match'],['training','Träning'],['exercise','Övning'],['other','Övrigt']].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${VS.kind===k}">${l}</button>`).join('')}<button class="chip chme" id="vme" aria-pressed="${VS.me}"># Med mig</button></div></div>
   <div class="cards">${list.map(vCard).join('')||`<div class="empty">${D.videos.length?'Inga videor matchar.':'Inga videor än'+(D.can_upload?' – lägg till lagets första med “+ Lägg till videor”.':'.')}</div>`}</div><div class="status" id="vst" role="status">${esc(msg||'')}</div>`;
   const vp=$('#vp');
   vp.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{VS.kind=b.dataset.k;renderVideos()});
+  const mb=$('#vme');if(mb)mb.onclick=()=>{VS.me=!VS.me;renderVideos()};
   const qi=$('#vq');qi.oninput=()=>{VS.q=qi.value;const p=qi.selectionStart;renderVideos();const n=$('#vq');n.focus();n.setSelectionRange(p,p)};
   vp.onclick=async e=>{const b=e.target.closest('button[data-act=vdel]');if(!b)return;const id=b.closest('[data-vid]').dataset.vid,v=VD.videos.find(x=>x.id===id);
     if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}
@@ -112,7 +114,7 @@ async function videoPlay(arg){
     <div class="vbtns vab"><button class="btn sm" id="vA">A</button><button class="btn sm" id="vB">B</button><button class="btn sm" id="vAB" hidden>Stoppa loop</button><span class="fine" id="vABt">Loopa ett avsnitt: sätt A och B</span></div>
   </div>
   <section class="panel vcomtop" id="vcom"><h3>Kommentarer</h3><p class="muted">Laddar…</p></section>
-  <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${esc(v.description)}</p>`:''}<p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)} · ${fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
+  <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}${v.people&&v.people.length?`<div class="vppl"><span class="fine">Med i videon:</span>${v.people.map(p=>`<span class="vpp">${avHTML(p,'sm')}${esc(pName(p))}</span>`).join('')}</div>`:''}<p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)} · ${fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
     <div class="vact"><button class="vlike" id="vlike" aria-pressed="${v.liked}" aria-label="Gilla">♥ <span>${v.likes}</span></button><span class="muted" id="vviews">👁 ${v.views} ${v.views===1?'visning':'visningar'}</span></div></div>
   ${VNOTE?`<p class="note">${esc(VNOTE)}</p>`:''}
   <div class="vcols"><div>
@@ -260,14 +262,14 @@ async function vStats(){const box=$('#vstats');if(!box||!VP)return;const v=VP.v;
 function vEditForm(v){const f=$('#vform');f.innerHTML=vFields(v)+`<div class="lrow" style="margin-top:12px"><button class="btn sm pri" id="vsave">Spara</button><button class="btn sm" id="vcancel">Avbryt</button></div>`;vFieldsBind();
   $('#vcancel').onclick=()=>{f.innerHTML=''};
   $('#vsave').onclick=async()=>{const m=vFieldsRead();if(!m.title){$('#vmst').textContent='Titel behövs.';return}$('#vmst').textContent='Sparar…';
-    try{await rpc('video_update',{p_id:v.id,p_meta:m});Object.assign(v,m);videoPlay(v.id)}catch(e){$('#vmst').textContent=errMsg(e)}}}
+    try{await rpc('video_update',{p_id:v.id,p_meta:m});const{people:pp,...rest}=m;Object.assign(v,rest);if(pp){v.people=PPL.list.filter(p=>pp.includes(p.id));mNotifyP(v.id)}videoPlay(v.id)}catch(e){$('#vmst').textContent=errMsg(e)}}}
 function vFields(v,s=''){v=v||{};return `<div class="fgrid vfg"><div><label class="f" for="vt${s}">Titel</label><input type="text" id="vt${s}" maxlength="120" value="${esc(v.title||'')}"></div>
   <div><label class="f" for="vk${s}">Typ</label><select id="vk${s}">${Object.entries(VKIND).map(([k,l])=>`<option value="${k}"${(v.kind||'match')===k?' selected':''}>${l}</option>`).join('')}</select></div>
   <div><label class="f" for="vd${s}">Datum</label><input type="date" id="vd${s}" value="${esc(v.played_on||'')}"></div>
   <div id="vow${s}"><label class="f" for="vo${s}">Motståndare</label><input type="text" id="vo${s}" maxlength="80" value="${esc(v.opponent||'')}" placeholder="t.ex. Redbergslid"></div></div>
-  <label class="f" for="vdesc${s}">Beskrivning (valfri)</label><textarea id="vdesc${s}" maxlength="2000" rows="3">${esc(v.description||'')}</textarea>`}
-function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.value!=='match'};k.onchange=f;f()}
-function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim()}}
+  <label class="f" for="vdesc${s}">Beskrivning (valfri) – skriv # för att tagga spelare som är med</label><div class="mwrap"><textarea id="vdesc${s}" maxlength="2000" rows="3" placeholder="t.ex. Snabb kontring #Anna …">${esc(v.description||'')}</textarea></div>`}
+function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.value!=='match'};k.onchange=f;f();mAttach($('#vdesc'+s),'#');pplLoad().catch(()=>{})}
+function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim(),...(()=>{const p=pCollect($('#vdesc'+s).value);return p?{people:p}:{}})()}}
 
 /* ---------- uppladdning: flera filer, kö som laddar upp en i taget ---------- */
 let UFROM=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null;
@@ -341,8 +343,8 @@ async function ytAdd(){const F=YTF,st=$('#ytst');if(!F)return;uqSync();
   if(F.dur>43200){st.textContent='Videon är för lång – max 12 timmar.';return}
   const el=$('#ytv0');if(el&&el.ytP&&!F.dur)F.dur=el.ytP.getDuration()||0;
   st.textContent='Lägger till…';$('#ytadd').disabled=true;
-  try{const id=await rpc('video_add_youtube',{p_team:CUR.id,p_meta:{title:F.title,kind:F.kind,played_on:F.played_on||'',opponent:F.kind==='match'?F.opponent:'',description:F.description},p_yt:F.id,p_duration:F.dur||1});
-    YTF=null;VD=null;location.hash='#v-'+id}
+  try{const id=await rpc('video_add_youtube',{p_team:CUR.id,p_meta:{title:F.title,kind:F.kind,played_on:F.played_on||'',opponent:F.kind==='match'?F.opponent:'',description:F.description,...(F.people?{people:F.people}:{})},p_yt:F.id,p_duration:F.dur||1});
+    if(F.people&&F.people.length)mNotifyP(id);YTF=null;VD=null;location.hash='#v-'+id}
   catch(e){st.textContent=errMsg(e);$('#ytadd').disabled=false}}
 async function vDur(x){let dur=0;
   try{const M=await mb(),inp=new M.Input({source:new M.BlobSource(x.file),formats:M.ALL_FORMATS});dur=await inp.computeDuration();inp.dispose&&inp.dispose()}catch(e){}
@@ -382,7 +384,7 @@ async function vGo(){
   try{if(tc){await rpc('video_terms_accept');VTERMS=true;if(VD)VD.terms_ok=true}}catch(e){st.textContent=errMsg(e);return}
   if(!URUN)UQ=UQ.filter(x=>x.st==='edit');
   const N={on:UMAIL.on&&isMgr(),msg:(UMAIL.msg||'').trim()},team=CUR.id;
-  for(const x of E){x.st='wait';x.team=team;x.N=N;x.meta={title:x.title,kind:x.kind,played_on:x.played_on||'',opponent:x.kind==='match'?x.opponent:'',description:x.description}}
+  for(const x of E){x.st='wait';x.team=team;x.N=N;x.meta={title:x.title,kind:x.kind,played_on:x.played_on||'',opponent:x.kind==='match'?x.opponent:'',description:x.description,...(x.people?{people:x.people}:{})}}
   UMAIL={on:false,msg:''};
   renderUpload();uqRun();
 }
@@ -488,6 +490,7 @@ async function vUpload(F,meta,N){
     if(UP.cancel)throw new Error('canceled');
     UP.phase='fin';upRender();
     await rpc('video_ready',{p_id:row.id,p_duration:Math.min(dur,7260)});
+    if(meta&&meta.people&&meta.people.length)mNotifyP(row.id);
     if(N&&N.on){try{note=(note?note+' ':'')+sentTxt(await vNotify(row.id,N.msg))}catch(e){note=(note?note+' ':'')+'Mejlet till laget skickades inte: '+errMsg(e)}}
     if(opfs)await opfs.rm();
     UP=null;upRender();VD=null;

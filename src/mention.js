@@ -4,25 +4,30 @@ const pName=p=>[p&&p.first_name,p&&p.last_name].filter(Boolean).join(' ').trim()
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 async function pplLoad(){if(PPL&&PPL.team===CUR.id)return PPL.list;const L=await rpc('team_people',{p_team:CUR.id});PPL={team:CUR.id,list:L||[]};return PPL.list}
 /* kommentarstext med taggade namn markerade */
-function mBody(body,ms){const h=esc(body||'');const names=[...new Set((ms||[]).map(pName).filter(Boolean))].sort((a,b)=>b.length-a.length);
+function mBody(body,ms,tr='@'){const h=esc(body||'');const names=[...new Set((ms||[]).map(pName).filter(Boolean))].sort((a,b)=>b.length-a.length);
   if(!names.length)return h;
-  return h.replace(new RegExp('@('+names.map(n=>reEsc(esc(n))).join('|')+')(?![\\p{L}\\p{N}])','gu'),'<span class="mtag">@$1</span>')}
+  return h.replace(new RegExp(reEsc(tr)+'('+names.map(n=>reEsc(esc(n))).join('|')+')(?![\\p{L}\\p{N}])','gu'),'<span class="mtag">'+tr+'$1</span>')}
+const pBody=(d,people)=>mBody(d,people,'#');
+/* vilka i laget som är #-taggade i en text (namnen måste matcha någon i laget) */
+function pCollect(text){if(!PPL||PPL.team!==CUR.id)return null;const t=String(text||'');
+  return PPL.list.filter(p=>{const n=pName(p);return n&&new RegExp('#'+reEsc(n)+'(?![\\p{L}\\p{N}])','u').test(t)}).map(p=>p.id)}
+async function mNotifyP(video){if(!video)return;try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src:'p',video})})}catch(e){}}
 /* @-väljare på ett textfält */
-function mAttach(inp){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1};
+function mAttach(inp,tr='@'){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1,tr};
   const host=inp.parentElement;host.classList.add('mhost');
-  const box=document.createElement('div');box.className='mpick';box.hidden=true;box.setAttribute('role','listbox');box.setAttribute('aria-label','Tagga någon i laget');host.appendChild(box);
+  const box=document.createElement('div');box.className='mpick';box.hidden=true;box.setAttribute('role','listbox');box.setAttribute('aria-label',tr==='#'?'Tagga någon som är med':'Tagga någon i laget');host.appendChild(box);
   inp.setAttribute('aria-autocomplete','list');
   const close=()=>{box.hidden=true;inp._m.list=[];inp._m.at=-1;inp.removeAttribute('aria-activedescendant')};
   const draw=()=>{const M=inp._m;box.innerHTML=M.list.map((p,k)=>`<button type="button" role="option" id="mp-${k}" data-k="${k}" aria-selected="${k===M.i}"${k===M.i?' class="on"':''} tabindex="-1">${avHTML(p,'sm')}<span>${esc(pName(p))}${p.number!=null?` <i>#${esc(p.number)}</i>`:''}</span></button>`).join('');
     box.hidden=!M.list.length;if(M.list.length){inp.setAttribute('aria-activedescendant','mp-'+M.i);fillAv()}};
   const pick=k=>{const M=inp._m,p=M.list[k];if(!p)return;const v=inp.value,c=inp.selectionStart,nm=pName(p);
-    inp.value=v.slice(0,M.at)+'@'+nm+' '+v.slice(c);const pos=M.at+nm.length+2;inp.setSelectionRange(pos,pos);M.sel.set(nm,p.id);close();inp.focus()};
-  const upd=async()=>{const v=inp.value,c=inp.selectionStart||0,b=v.slice(0,c),a=b.lastIndexOf('@');
+    inp.value=v.slice(0,M.at)+tr+nm+' '+v.slice(c);const pos=M.at+nm.length+2;inp.setSelectionRange(pos,pos);M.sel.set(nm,p.id);close();inp.focus()};
+  const upd=async()=>{const v=inp.value,c=inp.selectionStart||0,b=v.slice(0,c),a=b.lastIndexOf(tr);
     if(a<0||(a>0&&!/\s/.test(b[a-1]))){close();return}
     const q=b.slice(a+1);if(q.length>30||/\n/.test(q)||/\s\s/.test(q)||(q.match(/ /g)||[]).length>1){close();return}
     let L;try{L=await pplLoad()}catch(e){close();return}
     if(inp.value!==v)return;
-    const ql=q.toLowerCase(),me=ME&&ME.profile&&ME.profile.id;
+    const ql=q.toLowerCase(),me=tr==='@'&&ME&&ME.profile&&ME.profile.id;
     const hits=L.filter(p=>p.id!==me&&(!ql||pName(p).toLowerCase().startsWith(ql)||pName(p).toLowerCase().split(' ').some(w=>w.startsWith(ql)))).slice(0,6);
     const M=inp._m;M.list=hits;M.at=a;M.i=0;draw()};
   inp.addEventListener('input',upd);inp.addEventListener('click',upd);
@@ -46,22 +51,24 @@ function mnBadge(){const a=document.querySelector('.tnav a[data-nav=start]');if(
   if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny taggning':' nya taggningar'))}
 const MNW={v:'videon',t:'kombinationen',x:'övningen'};
 function mnHTML(){if(!ME||!MN||MN.team!==CUR.id)return '';const L=MN.list.filter(m=>!m.seen).slice(0,8);if(!L.length)return '';
-  return `<section class="stsec stmn" id="st-mn"><div class="sthd"><h2>Du har blivit taggad (${L.length})</h2><button type="button" class="stall lnk" id="mnall">Markera som lästa</button></div><div class="panel hi">${L.map(m=>`<a class="mnrow" href="#feedc-${esc(m.kind)}-${esc(m.item_id)}" data-mn="${m.id}">${avHTML(m.by||{},'sm')}<div class="mt"><b>${esc(pName(m.by)||'Någon')}</b> <span class="muted">taggade dig på ${MNW[m.kind]||'inlägget'}${m.title?` <b>${esc(m.title)}</b>`:''} · ${esc(fmtDay(m.created_at))}</span><p>${esc(String(m.body||'').slice(0,160))}</p></div></a>`).join('')}</div></section>`}
+  return `<section class="stsec stmn" id="st-mn"><div class="sthd"><h2>Du har blivit taggad (${L.length})</h2><button type="button" class="stall lnk" id="mnall">Markera som lästa</button></div><div class="panel hi">${L.map(m=>`<a class="mnrow" href="#${m.src==='p'?'feed':'feedc'}-${esc(m.kind)}-${esc(m.item_id)}" data-mn="${esc(m.id)}">${avHTML(m.by||{},'sm')}<div class="mt"><b>${esc(pName(m.by)||'Någon')}</b> <span class="muted">taggade dig ${m.src==='p'?'i':'på'} ${MNW[m.kind]||'inlägget'}${m.title?` <b>${esc(m.title)}</b>`:''} · ${esc(fmtDay(m.created_at))}</span>${m.body?`<p>${esc(String(m.body).slice(0,160))}</p>`:''}</div></a>`).join('')}</div></section>`}
 function mnBind(){const s=$('#st-mn');if(!s)return;
   s.onclick=async e=>{const all=e.target.closest('#mnall'),r=e.target.closest('[data-mn]');
     if(all){MN.list.forEach(m=>m.seen=true);DATA.mnew=0;mnBadge();s.remove();try{await rpc('mentions_seen',{p_team:CUR.id})}catch(x){}return}
-    if(r){const id=+r.dataset.mn,m=MN.list.find(x=>x.id===id);if(m&&!m.seen){m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);rpc('mentions_seen',{p_team:CUR.id,p_ids:[id]}).catch(()=>{})}}}}
+    if(r){const m=MN.list.find(x=>String(x.id)===r.dataset.mn);if(m&&!m.seen){m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);mnSeenRpc([m])}}}}
+function mnSeenRpc(L){const ids=L.filter(m=>m.src!=='p').map(m=>+m.id),vids=L.filter(m=>m.src==='p').map(m=>m.item_id);
+  rpc('mentions_seen',{p_team:CUR.id,p_ids:ids.length?ids:[0],p_videos:vids.length?vids:null}).catch(()=>{})}
 /* taggning som overlay på inlägget i flödet */
 function mnOver(it,i){const m=it.mn[0],n=it.mn.length;
   return `<div class="vfmn" data-i="${i}" role="note" aria-label="${esc((pName(m.by)||'Någon')+' taggade dig')}">
     <button type="button" class="vfmnx" data-mnx aria-label="Stäng">✕</button>
-    <div class="vfmnh">${avHTML(m.by||{},'sm')}<div><b>${esc(pName(m.by)||'Någon')}</b><span>taggade dig${n>1?` · +${n-1} till`:''}</span></div></div>
-    <p>${mBody(m.body,[{first_name:ME&&ME.profile&&ME.profile.first_name,last_name:ME&&ME.profile&&ME.profile.last_name}])}</p>
-    <div class="vfmnb"><button type="button" data-mnr>Svara</button>${it.k==='v'&&m.at!=null?`<button type="button" data-mnat="${m.at}">▶ ${fmtDur(m.at)}</button>`:''}</div></div>`}
+    <div class="vfmnh">${avHTML(m.by||{},'sm')}<div><b>${esc(pName(m.by)||'Någon')}</b><span>${m.src==='p'?'taggade dig i videon':'taggade dig'}${n>1?` · +${n-1} till`:''}</span></div></div>
+    ${m.body?`<p>${mBody(m.body,[{first_name:ME&&ME.profile&&ME.profile.first_name,last_name:ME&&ME.profile&&ME.profile.last_name}],m.src==='p'?'#':'@')}</p>`:''}
+    <div class="vfmnb"><button type="button" data-mnr>${m.src==='p'?'Kommentera':'Svara'}</button>${it.k==='v'&&m.at!=null?`<button type="button" data-mnat="${m.at}">▶ ${fmtDur(m.at)}</button>`:''}</div></div>`}
 function mnOverClick(e,mo){e.stopPropagation();const i=+mo.dataset.i;
   if(e.target.closest('[data-mnx]')){mo.classList.add('gone');setTimeout(()=>mo.remove(),220);return}
   if(e.target.closest('[data-mnr]')){mo.remove();vfComOpen(i);return}
   const a=e.target.closest('[data-mnat]');if(a&&FV&&FV.i===i){vfComJump(+a.dataset.mnat)}}
-function mnSeenItem(it){const ids=it.mn.filter(m=>!m.seen).map(m=>m.id);if(!ids.length||!CUR)return;
-  it.mn.forEach(m=>m.seen=true);if(MN)MN.list.forEach(m=>{if(ids.includes(m.id))m.seen=true});
-  DATA.mnew=Math.max(0,(DATA.mnew||0)-ids.length);mnBadge();rpc('mentions_seen',{p_team:CUR.id,p_ids:ids}).catch(()=>{})}
+function mnSeenItem(it){const L=it.mn.filter(m=>!m.seen);if(!L.length||!CUR)return;const ids=L.map(m=>String(m.id));
+  it.mn.forEach(m=>m.seen=true);if(MN)MN.list.forEach(m=>{if(ids.includes(String(m.id)))m.seen=true});
+  DATA.mnew=Math.max(0,(DATA.mnew||0)-L.length);mnBadge();mnSeenRpc(L)}
