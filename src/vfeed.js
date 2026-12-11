@@ -15,7 +15,7 @@ async function vFeedPage(startId){
   <div class="vftop"><a class="vfx" href="#videor" aria-label="Stäng flödet">✕</a><span class="vfh" id="vfh"></span><button type="button" class="vfsnd" id="vfsnd"></button></div>
   <div class="vfs" id="vfs">${list.map((v,i)=>`<section class="vfi" data-i="${i}" aria-label="${esc(v.title)}"><div class="vfm"${thAttr(v)}></div><div class="vftap" aria-hidden="true"></div><div class="vfpp" aria-hidden="true">▶</div>
     <div class="vfinfo"><h2>${esc(v.title)}</h2><p class="vfmeta">${esc(vMeta(v))}</p>${v.description?`<p class="vfdesc">${esc(v.description)}</p>`:''}</div>
-    <div class="vfact"><a class="vfopen" href="#v-${esc(v.id)}" data-open="${esc(v.id)}"><span class="vfic" aria-hidden="true">⤢</span>Öppna<small>kommentarer m.m.</small></a><span class="vfst" aria-label="${v.likes} gillar">♥ ${v.likes}</span><span class="vfst" aria-label="${v.comments||0} kommentarer">💬 ${v.comments||0}</span></div>
+    <div class="vfact"><a class="vfopen" href="#v-${esc(v.id)}" data-open="${esc(v.id)}"><span class="vfic" aria-hidden="true">⤢</span>Öppna<small>kommentarer m.m.</small></a><button type="button" class="vflike" data-like="${i}" aria-pressed="${!!v.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">♥</span><b>${v.likes}</b></button><span class="vfst" aria-label="${v.comments||0} kommentarer">💬 ${v.comments||0}</span></div>
     <div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående video">↑</button><button type="button" id="vfdn" aria-label="Nästa video">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}</div>`;
@@ -27,7 +27,7 @@ async function vFeedPage(startId){
   F.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)vfActivate(+e.target.dataset.i)}),{root:F.scroller,threshold:[.6]});
   F.slides.forEach(s=>F.io.observe(s));
   F.scroller.addEventListener('scroll',()=>{if(!F.moved&&F.scroller.scrollTop>20){F.moved=true;const h=$('#vfhint');if(h)h.classList.add('gone')}},{passive:true});
-  F.scroller.onclick=e=>{if(e.target.closest('a,button'))return;if(e.target.closest('.vftap'))vfToggle()};
+  F.scroller.onclick=e=>{const lb=e.target.closest('[data-like]');if(lb)return vfLike(lb);if(e.target.closest('a,button'))return;if(e.target.closest('.vftap'))vfToggle()};
   F.scroller.addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(a)VFROM=a.dataset.open});
   $('#vfsnd').onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
   $('#vfup').onclick=()=>vfGo(F.i-1);$('#vfdn').onclick=()=>vfGo(F.i+1);
@@ -42,6 +42,10 @@ async function vFeedPage(startId){
   vfActivate(i0);
   history.replaceState(null,'','#vflode');
 }
+async function vfLike(b){const F=FV,v=F&&F.list[+b.dataset.like];if(!v||b.disabled)return;const on=!v.liked,n=b.querySelector('b');
+  b.disabled=true;b.setAttribute('aria-pressed',on);n.textContent=v.likes+(on?1:-1);if(on){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+  try{v.likes=await rpc('video_like',{p_video:v.id,p_team:CUR.id,p_on:on});v.liked=on}catch(e){b.setAttribute('aria-pressed',!on)}
+  n.textContent=v.likes;b.disabled=false}
 function vfGo(i){const F=FV;if(!F||i<0||i>=F.slides.length)return;F.slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 function vfSnd(){const b=$('#vfsnd');if(!b||!FV)return;b.textContent=FV.muted?'🔇 Ljud av':'🔊 Ljud på';b.setAttribute('aria-label',FV.muted?'Slå på ljudet':'Stäng av ljudet');b.classList.toggle('off',FV.muted)}
 function vfApplyMute(){const F=FV;if(!F||!F.el)return;if(F.el.ytP){F.muted?F.el.ytP.mute():F.el.ytP.unMute()}else F.el.muted=F.muted}
