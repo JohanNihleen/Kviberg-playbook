@@ -100,8 +100,8 @@ async function videoPlay(arg){
   if(!v){NOTE='Videon finns inte (längre) i '+CUR.name+'.';location.hash='#videor';return}
   const mgr=isMgr(),own=v.team_id===CUR.id,canLink=v.can_manage&&own;
   VP={v,view:null,max:0,lastMax:0,sent:0,A:null,B:null,ended:false,fps:30,com:[],cat:null,dr:[],drawing:null,shown:null,lastT:0,raf:0,H:562.5};
-  const fromF=VFROM===v.id;VFROM=null;
-  root.innerHTML=header()+`<main class="g"><div class="wrap"><a class="back" href="${fromF?'#vf-'+esc(v.id):'#videor'}">${fromF?'← Tillbaka till flödet':'← Videor'}</a>
+  const fromF=VFROM&&/^#(feed|vf)/.test(VFROM)?VFROM:null;VFROM=null;
+  root.innerHTML=header()+`<main class="g"><div class="wrap"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?'← Tillbaka till flödet':'← Videor'}</a>
   <div class="vplayer">${v.yt?'<div id="vv" class="ytv"></div>':'<video id="vv" controls playsinline preload="metadata"></video>'}<svg class="vdraw" id="vdraw" aria-hidden="true"></svg><div class="vdnote" id="vdnote" hidden></div></div>
   <div class="vdbar" id="vdbar" hidden></div>
   <div class="vmk" id="vmk" aria-label="Markeringar i videon"></div>

@@ -50,7 +50,7 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE)it.push(['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
+  if(ROLE)it.push(['start','#','Start'],['feed','#feed','Feed'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Videor',DATA.vnew||0,'nya videor']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
 /* administration ligger i kontomenyn */
@@ -59,7 +59,7 @@ function acctItems(){const it=[];
   if(ME&&libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
   if(ME&&isAdminAny())it.push(['klubben','#klubben','Klubben']);
   return it}
-function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h?'start':h==='kombinationer'||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h.startsWith('p-')||h.startsWith('to-')||h==='pass-edit'?'traning':h}
+function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h?'start':h.startsWith('feed')?'feed':h==='kombinationer'||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h.startsWith('p-')||h.startsWith('to-')||h==='pass-edit'?'traning':h}
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const RN=t=>ROLEN[t.role]||'';

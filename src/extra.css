@@ -786,6 +786,24 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 @keyframes vfpop{0%{transform:scale(1)}35%{transform:scale(1.3)}70%{transform:scale(.9)}100%{transform:scale(1)}}
 .vfburst{position:absolute;z-index:4;font-size:96px;line-height:1;color:#fe2c55;pointer-events:none;transform:translate(-50%,-50%) rotate(-12deg);filter:drop-shadow(0 4px 12px rgba(0,0,0,.35));animation:vfburst .8s ease-out forwards}
 @keyframes vfburst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-12deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-12deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-12deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1.3) rotate(-12deg)}}
+.vfan{background:#0d1b24}
+.vfanim{width:100%;height:100%;display:grid;place-items:center;padding:calc(64px + env(safe-area-inset-top)) 0 calc(150px + env(safe-area-inset-bottom));box-sizing:border-box}
+.vfanim svg{width:100%;height:100%;display:block}
+.vfeed.csopen .vfi.on .vfanim{padding:0}
+.vfkind{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.22);text-shadow:none}
+.vfkind.kt{background:#3383b4}.vfkind.kx{background:#2f8f5b}.vfkind.kv{background:var(--red)}
+.av.vflogo{background:#fff;padding:5px;box-sizing:border-box}.av.vflogo img{object-fit:contain;width:100%;height:100%}
+.vfsort{position:relative;flex:1;display:flex;justify-content:center}
+.vfsort>button{border:0;background:rgba(0,0,0,.35);color:#fff;font:700 15px var(--fb);padding:8px 14px;border-radius:999px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.vfsort>button span{font-size:11px;opacity:.85}
+.vfsm{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#fff;border-radius:12px;padding:6px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.vfsm[hidden]{display:none}
+.vfsm button{border:0;background:none;text-align:left;padding:11px 14px;font:600 15px var(--fb);color:#161616;border-radius:8px;cursor:pointer}
+.vfsm button[aria-pressed=true]{background:#f1f1f2;color:#fe2c55}
+.vfsm button[aria-pressed=true]::after{content:" ✓"}
+.vfsort>button:focus-visible,.vfsm button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vfsm button:focus-visible{outline-color:#fe2c55}
+.vfsnd-sp{width:40px;flex:none}
 .vfcs{position:absolute;inset:0;z-index:20}
 .vfm{transition:bottom .25s ease-out,top .25s ease-out}
 .vfeed.csopen .vfi.on .vfm{top:calc(56px + env(safe-area-inset-top));bottom:68%}
