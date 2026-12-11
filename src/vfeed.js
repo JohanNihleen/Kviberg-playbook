@@ -58,7 +58,7 @@ function fMedia(it){
   if(it.k==='v')return `<div class="vfm"${thAttr(it.o)}></div>`;
   return `<div class="vfm vfan"><div class="vfanim">${it.k==='t'?`<svg viewBox="-.3 -1.1 20.6 16.4" aria-hidden="true">${MINICOURT}<g class="thf"></g></svg>`:`<svg viewBox="${xVB(it.o.anim)}" aria-hidden="true">${xCourt(it.o.anim,true)}<g class="thf"></g></svg>`}</div></div>`}
 function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${esc(FKIND[it.k]+': '+it.title)}">${fMedia(it)}<div class="vftap" aria-hidden="true"></div><div class="vfpp" aria-hidden="true">▶</div>
-    <div class="vfinfo"><p class="vfby">${esc(it.by||'')}${it.src?` <span>· från ${esc(it.src)}</span>`:''}</p>${FV&&FV.opt.mode==='feed'?`<span class="vfkind k${it.k}">${FKIND[it.k]}</span>`:''}<h2>${esc(it.title)}</h2>${it.desc?`<p class="vfdesc">${it.k==='v'?pBody(it.desc,it.o.people):esc(it.desc)}</p>`:''}<p class="vfmeta">${esc(it.meta)}</p></div>
+    <div class="vfinfo"><p class="vfby">${esc(it.by||'')}${it.src?` <span>· från ${esc(it.src)}</span>`:''}</p>${FV&&FV.opt.mode==='feed'?`<span class="vfkind k${it.k}">${FKIND[it.k]}</span>`:''}<h2>${esc(it.title)}</h2>${it.desc?`<p class="vfdesc">${it.k==='v'?pBody(it.desc,it.o.people):esc(it.desc)}</p>`:''}<p class="vfmeta">${esc(it.meta)}</p><p class="vfwith">${fWith(it)}</p></div>
     <div class="vfact"><span class="vfwho" title="${esc(it.k==='t'?'Kombination i '+(it.by||''):(it.k==='x'?'Skapad av ':it.o.yt?'Länkad av ':'Uppladdad av ')+(it.by||''))}">${fAv(it)}</span>
       <button type="button" class="vfbtn vflike" data-like="${i}" aria-pressed="${it.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">${FIC.heart}</span><b>${it.likes}</b></button>
       <button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>
@@ -80,7 +80,7 @@ function vfOpen(list,startKey,opt){
     <div class="vfcshd"><b id="vfcsh">Kommentarer</b><button type="button" class="vfcsx" data-csclose aria-label="Stäng kommentarerna">✕</button></div>
     <div class="vfcsl" id="vfcsl"></div>
     <p class="vfcsat" id="vfcsat" hidden></p>
-    <form class="vfcsf" id="vfcsf">${avHTML(ME&&ME.profile||{},'sm')}<input type="text" id="vfcsi" maxlength="1000" autocomplete="off" placeholder="Lägg till en kommentar… (@ taggar)" aria-label="Skriv en kommentar"><button type="submit" aria-label="Skicka kommentaren">↑</button></form>
+    <form class="vfcsf" id="vfcsf">${avHTML(ME&&ME.profile||{},'sm')}<input type="text" id="vfcsi" maxlength="1000" autocomplete="off" placeholder="Kommentera – eller bara @namn för att tagga" aria-label="Skriv en kommentar"><button type="submit" aria-label="Skicka kommentaren">↑</button></form>
   </div></div></div>`;
   document.documentElement.classList.add('vfon');
   F.scroller=$('#vfs');F.slides=[...document.querySelectorAll('#vfs .vfi')];
@@ -145,6 +145,7 @@ function vfComRender(msg){const F=FV;if(!F||!F.cs)return;const{v,com:C,i}=F.cs;v
 function vfComJump(t){const F=FV;if(!F||!F.el)return;F.el.currentTime=Math.max(0,t);const p=F.el.play();if(p&&p.catch)p.catch(()=>{})}
 async function vfComSend(){const F=FV;if(!F||!F.cs)return;const inp=$('#vfcsi'),body=inp.value.trim();if(!body){inp.focus();return}
   const c=F.cs,it=c.v,at=c.at!=null?c.at:(F.el&&F.el.currentTime)||0,btn=$('#vfcsf button');btn.disabled=true;
+  if(it.k==='v'){const only=mOnlyTags(inp);if(only){btn.disabled=true;try{const msg=await vTagPeople(it.o,only);inp.value='';mReset(inp);const w=F.slides[c.i]&&F.slides[c.i].querySelector('.vfwith');if(w)w.innerHTML=fWith(it);vfComRender(msg)}catch(e){vfComRender(errMsg(e))}finally{btn.disabled=false}return}}
   const ids=mCollect(inp),pm=ids.length?ids:null;
   try{const cid=it.k==='v'?await rpc('video_comment_add',{p_video:it.id,p_team:CUR.id,p_at:at,p_body:body,p_mentions:pm}):await rpc('feed_comment_add',{p_team:CUR.id,p_kind:it.k,p_id:it.id,p_body:body,p_mentions:pm});
     mNotify(it.k==='v'?'v':'f',cid,ids);mReset(inp);
@@ -216,3 +217,4 @@ function vfSendPos(force){const F=FV;if(!F||!F.view||typeof F.view==='string')re
   F.lastMax=F.max;F.sent=Date.now();rpc('video_view_pos',{p_view:F.view,p_pos:F.max}).catch(()=>{})}
 function vfLeave(){const F=FV;if(!F)return;vfStop();if(F.io)F.io.disconnect();document.removeEventListener('keydown',F.key);if(F.docClick)document.removeEventListener('click',F.docClick);document.documentElement.classList.remove('vfon');FV=null}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&FV){vfSendPos(true);if(FV.el&&!FV.el.paused)FV.el.pause()}});
+function fWith(it){const L=it.k==='v'&&it.o.people||[];return L.length?'<span aria-hidden="true">👥</span> '+esc(L.map(pName).join(', ')):''}

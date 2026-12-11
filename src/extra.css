@@ -889,4 +889,8 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vpp{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;background:#eef3f8;border-radius:999px;padding:3px 10px 3px 3px}
 .vpp .av{width:24px;height:24px;font-size:10px}
 .chip.chme{margin-left:6px}
+.vppl:empty,.vfwith:empty{display:none}
+.vppx{border:0;background:none;color:#7a8594;font-size:12px;cursor:pointer;padding:2px 4px;margin-left:2px}
+.vppx[data-ok]{color:#c0262d;font-weight:700}
+.vfwith{margin:4px 0 0;font-size:13px;font-weight:600;opacity:.9}
 </style>

@@ -114,7 +114,7 @@ async function videoPlay(arg){
     <div class="vbtns vab"><button class="btn sm" id="vA">A</button><button class="btn sm" id="vB">B</button><button class="btn sm" id="vAB" hidden>Stoppa loop</button><span class="fine" id="vABt">Loopa ett avsnitt: sätt A och B</span></div>
   </div>
   <section class="panel vcomtop" id="vcom"><h3>Kommentarer</h3><p class="muted">Laddar…</p></section>
-  <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}${v.people&&v.people.length?`<div class="vppl"><span class="fine">Med i videon:</span>${v.people.map(p=>`<span class="vpp">${avHTML(p,'sm')}${esc(pName(p))}</span>`).join('')}</div>`:''}<p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)} · ${fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
+  <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="vppl" id="vppl">${vPplInner(v)}</div><p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)} · ${fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
     <div class="vact"><button class="vlike" id="vlike" aria-pressed="${v.liked}" aria-label="Gilla">♥ <span>${v.likes}</span></button><span class="muted" id="vviews">👁 ${v.views} ${v.views===1?'visning':'visningar'}</span></div></div>
   ${VNOTE?`<p class="note">${esc(VNOTE)}</p>`:''}
   <div class="vcols"><div>
@@ -207,7 +207,7 @@ async function vComments(){const box=$('#vcom');if(!box||!VP)return;const P=VP;
   if(VP!==P)return;P.v.comments=P.com.length;vComRender();vMarks()}
 function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com,el=$('#vv');
   box.innerHTML=`<h3>Kommentarer${C.length?` <span class="muted">(${C.length})</span>`:''}</h3>
-  <div class="vcin">${avHTML(ME&&ME.profile,'sm')}<div><label class="f" for="vctx">Kommentar vid <b id="vcat">${fmtDur(VP.cat!=null?VP.cat:el?el.currentTime:0)}</b></label><textarea id="vctx" rows="2" maxlength="1000" placeholder="Skriv en kommentar – @ för att tagga någon"></textarea><div class="lrow"><button class="btn sm pri" id="vcsend">Kommentera</button><button class="btn sm" id="vcnow" hidden>Använd tiden där videon är nu</button></div></div></div>
+  <div class="vcin">${avHTML(ME&&ME.profile,'sm')}<div><label class="f" for="vctx">Kommentar vid <b id="vcat">${fmtDur(VP.cat!=null?VP.cat:el?el.currentTime:0)}</b></label><textarea id="vctx" rows="2" maxlength="1000" placeholder="Skriv en kommentar – eller bara @namn för att tagga någon som är med"></textarea><div class="lrow"><button class="btn sm pri" id="vcsend">Kommentera</button><button class="btn sm" id="vcnow" hidden>Använd tiden där videon är nu</button></div></div></div>
   ${C.length?`<ol class="vcl">${C.map(c=>`<li class="vc" data-cid="${c.id}">${avHTML(c,'sm')}<div class="vcb"><div class="vch"><b>${esc(fullName(c))}</b><button class="vts" data-at="${c.at}" aria-label="Hoppa till ${fmtDur(c.at)}">${fmtDur(c.at)}</button><span class="fine">${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span></div><p class="vct">${mBody(c.body,c.mentions)}</p>${c.mine||c.can_delete?`<div class="vca">${c.mine?'<button class="lnk" data-ca="edit">Ändra</button>':''}${c.can_delete?'<button class="lnk" data-ca="del">Ta bort</button>':''}</div>`:''}</div></li>`).join('')}</ol>`:'<p class="muted">Inga kommentarer än – skriv den första.</p>'}
   <div class="status" id="vcst" role="status">${esc(msg||'')}</div>`;
   fillAv();
@@ -215,6 +215,7 @@ function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com
   tx.onfocus=()=>{const v=$('#vv');if(VP.cat==null&&v){VP.cat=v.currentTime;if(!v.paused)v.pause();$('#vcat').textContent=fmtDur(VP.cat);now.hidden=false}};
   now.onclick=()=>{const v=$('#vv');VP.cat=v?v.currentTime:0;$('#vcat').textContent=fmtDur(VP.cat)};
   $('#vcsend').onclick=async()=>{const b=tx.value.trim();if(!b){$('#vcst').textContent='Skriv något först.';tx.focus();return}
+    const only=mOnlyTags(tx);if(only){$('#vcst').textContent='Taggar…';try{const msg=await vTagPeople(VP.v,only);tx.value='';mReset(tx);VP.cat=null;const pp=$('#vppl');if(pp){pp.innerHTML=vPplInner(VP.v);fillAv()}$('#vcst').textContent=msg}catch(e){$('#vcst').textContent=errMsg(e)}return}
     const v=$('#vv'),at=VP.cat!=null?VP.cat:v?v.currentTime:0;$('#vcst').textContent='Skickar…';
     try{const ids=mCollect(tx);const cid=await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b,p_mentions:ids.length?ids:null});mNotify('v',cid,ids);VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
   box.querySelector('.vcl')&&(box.querySelector('.vcl').onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
@@ -267,8 +268,8 @@ function vFields(v,s=''){v=v||{};return `<div class="fgrid vfg"><div><label clas
   <div><label class="f" for="vk${s}">Typ</label><select id="vk${s}">${Object.entries(VKIND).map(([k,l])=>`<option value="${k}"${(v.kind||'match')===k?' selected':''}>${l}</option>`).join('')}</select></div>
   <div><label class="f" for="vd${s}">Datum</label><input type="date" id="vd${s}" value="${esc(v.played_on||'')}"></div>
   <div id="vow${s}"><label class="f" for="vo${s}">Motståndare</label><input type="text" id="vo${s}" maxlength="80" value="${esc(v.opponent||'')}" placeholder="t.ex. Redbergslid"></div></div>
-  <label class="f" for="vdesc${s}">Beskrivning (valfri) – skriv # för att tagga spelare som är med</label><div class="mwrap"><textarea id="vdesc${s}" maxlength="2000" rows="3" placeholder="t.ex. Snabb kontring #Anna …">${esc(v.description||'')}</textarea></div>`}
-function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.value!=='match'};k.onchange=f;f();mAttach($('#vdesc'+s),'#');pplLoad().catch(()=>{})}
+  <label class="f" for="vdesc${s}">Beskrivning (valfri) – skriv @ för att tagga spelare som är med</label><div class="mwrap"><textarea id="vdesc${s}" maxlength="2000" rows="3" placeholder="t.ex. Snabb kontring @Anna …">${esc(v.description||'')}</textarea></div>`}
+function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.value!=='match'};k.onchange=f;f();mAttach($('#vdesc'+s));pplLoad().catch(()=>{})}
 function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim(),...(()=>{const p=pCollect($('#vdesc'+s).value);return p?{people:p}:{}})()}}
 
 /* ---------- uppladdning: flera filer, kö som laddar upp en i taget ---------- */
@@ -631,3 +632,8 @@ function vdBind(){const svg=$('#vdraw');if(!svg)return;let cur=null;
   svg.onpointerup=end;svg.onpointercancel=end}
 
 addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null});
+/* ta bort någon från "Med i videon" */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-unpp]');if(!b||!VP||!b.closest('#vppl'))return;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Ta bort?';return}
+  b.disabled=true;try{VP.v.people=await rpc('video_people_remove',{p_video:VP.v.id,p_user:b.dataset.unpp})||[];const pp=$('#vppl');if(pp){pp.innerHTML=vPplInner(VP.v);fillAv()}}
+  catch(x){b.disabled=false;const s=$('#vcst');if(s)s.textContent=errMsg(x)}});
