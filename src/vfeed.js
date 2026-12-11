@@ -21,7 +21,7 @@ function fSort(L,m){const by={new:(a,b)=>b.at-a.at,views:(a,b)=>b.views-a.views|
 /* fliken Feed */
 async function feedPage(startKey){
   root.innerHTML=header()+`<main class="g"><div class="wrap"><p class="muted" id="fdl">Laddar flödet…</p></div></main>`;bindHeader();
-  try{const[f]=await Promise.all([rpc('feed_list',{p_team:CUR.id}),VD&&VD.team===CUR.id?null:vLoad()]);FD=f;FD.team=CUR.id;for(const e of FD.exercises){e.anim=xNorm(e.anim);e.data=e.data||{}}}
+  try{const[f]=await Promise.all([rpc('feed_list',{p_team:CUR.id}),VD&&VD.team===CUR.id?null:vLoad(),ME?mnLoad():null]);FD=f;FD.team=CUR.id;for(const e of FD.exercises){e.anim=xNorm(e.anim);e.data=e.data||{}}}
   catch(e){const p=$('#fdl');if(p)p.textContent='Kunde inte läsa flödet. '+errMsg(e);return}
   if(!/^#feed/.test(location.hash))return;
   const L=[...VD.videos.filter(v=>v.status==='ready').map(fiVideo),
@@ -29,7 +29,13 @@ async function feedPage(startKey){
     ...FD.exercises.map(fiEx)];
   if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, kombinationer och övningar att synas.<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video</a></p></div></div></main>`;bindHeader();return}
   const m=FSORT.some(s=>s[0]===ls.get('kv-fsort'))?ls.get('kv-fsort'):'new';
-  vfOpen(fSort(L,m),startKey,{mode:'feed',sort:m,close:'#',label:'Feed – svep upp för nästa'});
+  /* olästa taggningar: kommentaren visas ovanpå inlägget; när man kommer in i appen ligger de taggade inläggen först */
+  const U=MN&&MN.team===CUR.id?MN.list.filter(x=>!x.seen):[];
+  for(const it of L){const ms=U.filter(x=>x.kind===it.k&&String(x.item_id)===String(it.id));if(ms.length)it.mn=ms}
+  let list=fSort(L,m);
+  if(FMNFIRST){FMNFIRST=false;const tg=list.filter(it=>it.mn).sort((a,b)=>String(b.mn[0].created_at).localeCompare(String(a.mn[0].created_at)));
+    if(tg.length){list=[...tg,...list.filter(it=>!it.mn)];if(!startKey)startKey=tg[0].key}}
+  vfOpen(list,startKey,{mode:'feed',sort:m,close:'#',label:'Feed – svep upp för nästa'});
   if(FOPENC&&FOPENC===startKey){FOPENC=null;const i=FV.list.findIndex(x=>x.key===startKey);if(i>=0)setTimeout(()=>{if(FV&&FV.list[i]&&FV.list[i].key===startKey)vfComOpen(i)},350)}
 }
 /* videosidans "Spela i flöde" */
@@ -57,7 +63,7 @@ function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${e
       <button type="button" class="vfbtn vflike" data-like="${i}" aria-pressed="${it.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">${FIC.heart}</span><b>${it.likes}</b></button>
       <button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>
       <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a></div>
-    <div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`}
+    ${it.mn?mnOver(it,i):''}<div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`}
 
 function vfOpen(list,startKey,opt){
   const i0=Math.max(0,list.findIndex(it=>it.key===startKey));
@@ -84,7 +90,7 @@ function vfOpen(list,startKey,opt){
   F.slides.forEach(s=>F.io.observe(s));
   F.scroller.addEventListener('scroll',()=>{if(!F.moved&&F.scroller.scrollTop>20){F.moved=true;const h=$('#vfhint');if(h)h.classList.add('gone')}},{passive:true});
   /* ett tryck = paus/spela, dubbeltryck = gilla (som TikTok) */
-  F.scroller.onclick=e=>{const lb=e.target.closest('[data-like]');if(lb)return vfLike(lb);const cb=e.target.closest('[data-com]');if(cb)return vfComOpen(+cb.dataset.com);
+  F.scroller.onclick=e=>{const mo=e.target.closest('.vfmn');if(mo){mnOverClick(e,mo);return}const lb=e.target.closest('[data-like]');if(lb)return vfLike(lb);const cb=e.target.closest('[data-com]');if(cb)return vfComOpen(+cb.dataset.com);
     const op=e.target.closest('[data-open]');if(op){VFROM=location.hash;return}
     if(e.target.closest('a,button')||!e.target.closest('.vftap'))return;
     const now=Date.now();if(F.tapT&&now-F.tapT<300){clearTimeout(F.tapTm);F.tapT=0;vfBurst(e);const c=vfCur();if(c&&!c.v.liked)vfLike(c.sl.querySelector('[data-like]'));return}
@@ -184,7 +190,7 @@ function vfStop(){const F=FV;if(!F||!F.el)return;const el=F.el,sl=F.slides[F.i];
   else{el.pause();el.removeAttribute('src');try{el.load()}catch(e){}}
   if(sl){sl.classList.remove('on','paused');const b=sl.querySelector('.vfbar i');if(b)b.style.width='0'}
   F.el=null}
-async function vfActivate(i){const F=FV;if(!F||F.i===i||!F.slides[i])return;vfStop();F.i=i;const it=F.list[i],v=it.o,sl=F.slides[i],box=sl.querySelector('.vfm');
+async function vfActivate(i){const F=FV;if(!F||F.i===i||!F.slides[i])return;vfStop();F.i=i;const it=F.list[i],v=it.o,sl=F.slides[i],box=sl.querySelector('.vfm');if(it.mn)mnSeenItem(it);
   sl.classList.add('on');vfHash(it);
   const err=t=>{const p=sl.querySelector('.vferr');if(p){p.hidden=false;p.textContent=t}};
   if(it.k!=='v'){const el=vfAnimEl(it,sl);F.el=el;el.play()}

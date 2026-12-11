@@ -868,4 +868,19 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .stmn .mnrow:last-child{border-bottom:0}
 .stmn .mnrow p{margin:4px 0 0;font-size:14px;color:#3a4552}
 .stmn .lnk{background:none;border:0;cursor:pointer;font:inherit}
+/* taggning som overlay i flödet */
+.vfmn{position:absolute;left:12px;right:84px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:4;background:rgba(18,22,28,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;border-radius:16px;padding:12px 14px 10px;box-shadow:0 8px 28px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);animation:vfmnin .35s ease-out both;transition:opacity .2s,transform .2s}
+.vfmn.gone{opacity:0;transform:translateY(8px)}
+@keyframes vfmnin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.vfmnh{display:flex;align-items:center;gap:10px;padding-right:26px}
+.vfmnh b{display:block;font-size:14px}.vfmnh span{font-size:12px;opacity:.8}
+.vfmn p{margin:8px 0 8px;font-size:15px;line-height:1.35;max-height:6.8em;overflow:auto;white-space:pre-wrap}
+.vfmn .mtag{color:#7cc4ff}
+.vfmnx{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:14px;cursor:pointer}
+.vfmnb{display:flex;gap:8px}
+.vfmnb button{border:0;border-radius:999px;background:#fff;color:#000;font:600 13px var(--fb);padding:7px 14px;cursor:pointer}
+.vfmnb button+button{background:rgba(255,255,255,.18);color:#fff}
+.vfeed.csopen .vfmn{display:none}
+@media (prefers-reduced-motion:reduce){.vfmn{animation:none}}
+.vfeed:has(.vfi.on .vfmn) .vfhint{display:none}
 </style>

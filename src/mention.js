@@ -1,5 +1,5 @@
 /* ---------- @-taggning i kommentarer ---------- */
-let PPL=null,FOPENC=null,MN=null;
+let PPL=null,FOPENC=null,MN=null,FMNFIRST=false;
 const pName=p=>[p&&p.first_name,p&&p.last_name].filter(Boolean).join(' ').trim();
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 async function pplLoad(){if(PPL&&PPL.team===CUR.id)return PPL.list;const L=await rpc('team_people',{p_team:CUR.id});PPL={team:CUR.id,list:L||[]};return PPL.list}
@@ -51,3 +51,17 @@ function mnBind(){const s=$('#st-mn');if(!s)return;
   s.onclick=async e=>{const all=e.target.closest('#mnall'),r=e.target.closest('[data-mn]');
     if(all){MN.list.forEach(m=>m.seen=true);DATA.mnew=0;mnBadge();s.remove();try{await rpc('mentions_seen',{p_team:CUR.id})}catch(x){}return}
     if(r){const id=+r.dataset.mn,m=MN.list.find(x=>x.id===id);if(m&&!m.seen){m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);rpc('mentions_seen',{p_team:CUR.id,p_ids:[id]}).catch(()=>{})}}}}
+/* taggning som overlay på inlägget i flödet */
+function mnOver(it,i){const m=it.mn[0],n=it.mn.length;
+  return `<div class="vfmn" data-i="${i}" role="note" aria-label="${esc((pName(m.by)||'Någon')+' taggade dig')}">
+    <button type="button" class="vfmnx" data-mnx aria-label="Stäng">✕</button>
+    <div class="vfmnh">${avHTML(m.by||{},'sm')}<div><b>${esc(pName(m.by)||'Någon')}</b><span>taggade dig${n>1?` · +${n-1} till`:''}</span></div></div>
+    <p>${mBody(m.body,[{first_name:ME&&ME.profile&&ME.profile.first_name,last_name:ME&&ME.profile&&ME.profile.last_name}])}</p>
+    <div class="vfmnb"><button type="button" data-mnr>Svara</button>${it.k==='v'&&m.at!=null?`<button type="button" data-mnat="${m.at}">▶ ${fmtDur(m.at)}</button>`:''}</div></div>`}
+function mnOverClick(e,mo){e.stopPropagation();const i=+mo.dataset.i;
+  if(e.target.closest('[data-mnx]')){mo.classList.add('gone');setTimeout(()=>mo.remove(),220);return}
+  if(e.target.closest('[data-mnr]')){mo.remove();vfComOpen(i);return}
+  const a=e.target.closest('[data-mnat]');if(a&&FV&&FV.i===i){vfComJump(+a.dataset.mnat)}}
+function mnSeenItem(it){const ids=it.mn.filter(m=>!m.seen).map(m=>m.id);if(!ids.length||!CUR)return;
+  it.mn.forEach(m=>m.seen=true);if(MN)MN.list.forEach(m=>{if(ids.includes(m.id))m.seen=true});
+  DATA.mnew=Math.max(0,(DATA.mnew||0)-ids.length);mnBadge();rpc('mentions_seen',{p_team:CUR.id,p_ids:ids}).catch(()=>{})}

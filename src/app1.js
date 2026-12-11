@@ -642,9 +642,9 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   /* Feed är startsidan när man kommer in (inloggad, utan adress). Den som inte har sett guiden ännu landar på Start, där guiden körs. */
   if(ME&&ROLE&&!ED&&!LANDED){LANDED=true;if(!h){
-    if(ls.get(tourKey())){history.replaceState(null,'','#feed');return feedPage(null)}
+    if(ls.get(tourKey())){history.replaceState(null,'','#feed');FMNFIRST=true;return feedPage(null)}
     /* ny enhet: fråga servern om guiden redan är sedd i stället för att visa Start i onödan */
-    return rpc('tour_get').then(seen=>{if(location.hash)return;if(seen){ls.set(tourKey(),'1');history.replaceState(null,'','#feed');return feedPage(null)}route()}).catch(()=>{if(!location.hash)route()})}}
+    return rpc('tour_get').then(seen=>{if(location.hash)return;if(seen){ls.set(tourKey(),'1');history.replaceState(null,'','#feed');FMNFIRST=true;return feedPage(null)}route()}).catch(()=>{if(!location.hash)route()})}}
   if(XE&&h!=='ovning-edit'){xStopEd();XE=null}
   if(PE&&h!=='pass-edit')PE=null;
   if(h==='klubben'&&ME&&isAdminAny()&&!ED)return clubPage();
