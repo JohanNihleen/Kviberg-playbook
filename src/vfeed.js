@@ -54,7 +54,8 @@ function vfMedia(el){
   el.addEventListener('timeupdate',()=>{const F=FV,c=vfCur();if(!c||F.el!==el)return;const t=el.currentTime,d=el.duration||c.v.duration_s||1;
     const b=c.sl.querySelector('.vfbar i');if(b)b.style.width=Math.min(100,100*t/d).toFixed(2)+'%';
     F.max=Math.max(F.max,t);if(Date.now()-F.sent>10000)vfSendPos()});
-  el.addEventListener('ended',()=>{const F=FV;if(!F||F.el!==el)return;vfSendPos(true);F.view=null;if(F.i<F.slides.length-1)vfGo(F.i+1);else{el.currentTime=0}});
+  /* som TikTok: en färdig video börjar om. Varven räknas som samma visning, så statistiken inte blåses upp. */
+  el.addEventListener('ended',()=>{const F=FV;if(!F||F.el!==el)return;vfSendPos(true);el.currentTime=0;const p=el.play();if(p&&p.catch)p.catch(()=>{})});
 }
 function vfStop(){const F=FV;if(!F||!F.el)return;const el=F.el,sl=F.slides[F.i];vfSendPos(true);F.view=null;F.max=0;F.lastMax=0;
   if(el.ytP){try{el.ytP.destroy()}catch(e){}el.remove()}
