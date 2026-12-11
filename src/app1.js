@@ -5,7 +5,7 @@ const SB_BASE='https://rqmiagzfetlrnztrttmz.supabase.co';
 const SB_URL=SB_BASE+'/rest/v1/rpc/';
 const FN_URL=SB_BASE+'/functions/v1/interpret';
 const SB_KEY='sb_publishable_vFrBWXU9j7dFyqNNWy4xUA_yZYderdM';
-let DATA={tactics:[],glossary:'',pending:0};
+let DATA={tactics:[],glossary:'',pending:0},LANDED=false;
 async function rpc(fn,args){
   const h={apikey:SB_KEY,'Content-Type':'application/json'},tk=await token();if(tk)h.Authorization='Bearer '+tk;
   const r=await fetch(SB_URL+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})});
@@ -640,6 +640,8 @@ const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt=""
 function route(){
   stopView();vLeave();xLeave();
   const h=decodeURIComponent(location.hash.slice(1));
+  /* Feed är startsidan när man kommer in (inloggad, utan adress). Den som inte har sett guiden ännu landar på Start, där guiden körs. */
+  if(ME&&ROLE&&!ED&&!LANDED){LANDED=true;if(!h&&ls.get(tourKey())){history.replaceState(null,'','#feed');return feedPage(null)}}
   if(XE&&h!=='ovning-edit'){xStopEd();XE=null}
   if(PE&&h!=='pass-edit')PE=null;
   if(h==='klubben'&&ME&&isAdminAny()&&!ED)return clubPage();
