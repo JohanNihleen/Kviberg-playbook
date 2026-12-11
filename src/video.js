@@ -71,7 +71,7 @@ function renderVideos(msg){
   const list=D.videos.filter(v=>(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)));
   const quota=D.quota_gb*1073741824,pct=quota?Math.min(100,Math.round(100*D.used_bytes/quota)):100;
   const nt=NOTE;NOTE='';
-  $('#vp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Videor</h1><p class="muted" style="margin:6px 0 0">Matcher och träningar för ${esc(CUR.name)}.</p></div>
+  $('#vp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Videor</h1><p class="muted" style="margin:6px 0 0">Matcher och träningar för ${esc(CUR.name)}.</p>${list.some(v=>v.status==='ready')?`<a class="btn pri vfgo" href="#vflode">▶ Spela i flöde</a>`:''}</div>
   ${D.can_upload?`<div class="vup"><a class="btn pri" href="#videor-ny">+ Lägg till videor</a><div class="vq"><div class="vqb${pct>=90?' full':''}"><i style="width:${pct}%"></i></div><span>Lagring: ${fmtBytes(D.used_bytes)} av ${D.quota_gb} GB</span></div></div>`:''}</div>
   <div class="filters"><input type="text" id="vq" placeholder="Sök på titel eller motståndare" value="${esc(VS.q)}" aria-label="Sök video"><div class="chips">${[['','Alla'],['match','Match'],['training','Träning'],['exercise','Övning'],['other','Övrigt']].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${VS.kind===k}">${l}</button>`).join('')}</div></div>
   <div class="cards">${list.map(vCard).join('')||`<div class="empty">${D.videos.length?'Inga videor matchar.':'Inga videor än'+(D.can_upload?' – lägg till lagets första med “+ Lägg till videor”.':'.')}</div>`}</div><div class="status" id="vst" role="status">${esc(msg||'')}</div>`;
@@ -90,7 +90,7 @@ async function vThumbs(){document.querySelectorAll('[data-yt]').forEach(e=>{if(!
 async function vRemove(v){if(!v.yt)try{await SB.storage.from('videos').remove([v.path,thumbPath(v)])}catch(e){}await rpc('video_delete',{p_id:v.id})}
 
 /* ---------- spelare ---------- */
-function vLeave(){if(VP){vSendPos(true);if(VP.raf)cancelAnimationFrame(VP.raf);if(VP.ro)VP.ro.disconnect();VP=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function vLeave(){vfLeave();if(VP){vSendPos(true);if(VP.raf)cancelAnimationFrame(VP.raf);if(VP.ro)VP.ro.disconnect();VP=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 async function videoPlay(arg){
   const[id,atS]=String(arg).split('@'),at0=atS!=null&&isFinite(+atS)?+atS:null;
   if(!VD||VD.team!==CUR.id||!VD.videos.some(v=>v.id===id)){try{await vLoad()}catch(e){NOTE='Kunde inte öppna videon. '+errMsg(e);location.hash='#videor';return}}
@@ -100,7 +100,8 @@ async function videoPlay(arg){
   if(!v){NOTE='Videon finns inte (längre) i '+CUR.name+'.';location.hash='#videor';return}
   const mgr=isMgr(),own=v.team_id===CUR.id,canLink=v.can_manage&&own;
   VP={v,view:null,max:0,lastMax:0,sent:0,A:null,B:null,ended:false,fps:30,com:[],cat:null,dr:[],drawing:null,shown:null,lastT:0,raf:0,H:562.5};
-  root.innerHTML=header()+`<main class="g"><div class="wrap"><a class="back" href="#videor">← Videor</a>
+  const fromF=VFROM===v.id;VFROM=null;
+  root.innerHTML=header()+`<main class="g"><div class="wrap"><a class="back" href="${fromF?'#vf-'+esc(v.id):'#videor'}">${fromF?'← Tillbaka till flödet':'← Videor'}</a>
   <div class="vplayer">${v.yt?'<div id="vv" class="ytv"></div>':'<video id="vv" controls playsinline preload="metadata"></video>'}<svg class="vdraw" id="vdraw" aria-hidden="true"></svg><div class="vdnote" id="vdnote" hidden></div></div>
   <div class="vdbar" id="vdbar" hidden></div>
   <div class="vmk" id="vmk" aria-label="Markeringar i videon"></div>

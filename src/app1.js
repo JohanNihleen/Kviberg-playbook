@@ -652,6 +652,7 @@ function route(){
   if(ME&&h==='pass-edit'&&PE&&trMgr())return peRender();
   if(ME&&h==='videor')return videoPage();
   if(ME&&h==='videor-ny')return uploadPage();
+  if(ME&&(h==='vflode'||h.startsWith('vf-')))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);
   if(ME&&h.startsWith('v-'))return videoPlay(h.slice(2));
   if(ME&&h==='ovningar'&&xCanBank())return xBankPage();
   if(ME&&h==='ovning-edit'&&XE)return xRenderEditor();
