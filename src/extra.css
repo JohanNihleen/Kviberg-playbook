@@ -1247,6 +1247,20 @@ html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.
 .thseg label:has(input:checked){background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 0 0 1px var(--line)}
 html[data-design=match] .thseg label:has(input:checked){background:var(--card)}
 .thseg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:1px}
+
+/* framvideo: video i stället för en tom plan */
+.frvc{position:relative}
+.frvmain .scrub,.frvmain .ctrl,.frvmain .vctl,.frvmain #vtl,.frvmain #xvtl,.frvmain #sch{display:none!important}
+.frvmain .vpick .roles,.frvmain #tl,.frvmain #xtl{display:none!important}
+.frvth{position:absolute;inset:0;display:grid;place-items:center;background:#111;overflow:hidden}
+.frvth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frvth .vbig{position:relative;z-index:1}
+.frvth .vtags{position:absolute;left:8px;top:8px;z-index:1}
+.stage.frvon>.courtwrap{display:none!important}
+.frv{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.frv iframe,.frv video,.frv img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
+.frvcap{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;margin:8px 2px 0;font-size:14px}
+.frvcap a{font-weight:600}
 /* ===== Design "Matchdag" – valbar under Min profil (html[data-design=match]).
    Smal sportrubrik (Barlow Condensed) + Inter, varm ljus grund, vita kort, svävande mörk bottenmeny med Feed i mitten.
    Planen i kombinationer/övningar (.courtwrap, .cimg, svg) rörs INTE. ===== */

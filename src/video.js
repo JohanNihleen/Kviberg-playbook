@@ -192,7 +192,7 @@ function vMarks(){const box=$('#vmk');if(!box||!VP)return;const D=VP.v.duration_
 /* kopplade kombinationer och övningar */
 async function vExLoad(){const P=VP;if(!P)return;try{const L=await rpc('video_exlinks',{p_video:P.v.id,p_team:CUR.id});if(VP!==P)return;P.v.ex=L;vLinksUI();vMarks()}catch(e){}}
 async function vExBank(){const P=VP;try{if(!XB||XB.team!==CUR.id)await xLoad();if(VP===P)vLinksUI(...(P.lm||[]))}catch(e){}}
-function vLinksUI(msg,lnk){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,canLink=v.can_manage&&v.team_id===CUR.id,ex=v.ex||[],canNew=canLink&&canEdit();VP.lm=msg?[msg,lnk]:null;
+function vLinksUI(msg,lnk){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,canLink=v.can_manage&&v.team_id===CUR.id,ex=v.ex||[],canNew=canLink&&canEdit();VP.lm=msg?[msg,lnk]:null;if(msg)FRV=null;
   const own=DATA.tactics.slice().sort((a,b)=>(a.type===b.type?0:a.type==='off'?-1:1)||a.name.localeCompare(b.name,'sv'));
   const bank=XB&&XB.team===CUR.id?XB.exercises.slice().sort((a,b)=>a.name.localeCompare(b.name,'sv')):[];
   if(canLink&&!(XB&&XB.team===CUR.id)&&!VP.xbReq){VP.xbReq=1;vExBank()}
@@ -563,6 +563,7 @@ async function clubVideoUsage(){try{const u=await rpc('club_video_usage',{p_club
 
 /* ---------- kombinationsvyn: videor där vi kör den här ---------- */
 async function tVideos(t0){if(!ME||!ROLE||ROLE==='view'||!CUR||t0.from_lib)return;
+  {const P0=VW;frvView('t',t0.id,tEmpty(t0),'.tv .stage',()=>VW===P0)}
   const box=$('#tvid');if(!box)return;const P=VW;
   let L;try{L=await rpc('tactic_videos',{p_team:CUR.id,p_tteam:t0.src_team||CUR.id,p_tid:t0.src_id||t0.id})}catch(e){return}
   if(VW!==P||!L.length||!box.isConnected)return;
@@ -572,6 +573,7 @@ async function tVideos(t0){if(!ME||!ROLE||ROLE==='view'||!CUR||t0.from_lib)retur
 
 /* ---------- övningsvyn: videor där vi kör den här ---------- */
 async function xVideos(e){if(!ME||!ROLE||ROLE==='view'||!CUR)return;
+  {const P0=XV;frvView('x',e.id,xEmpty(e),'.tv .stage',()=>XV===P0)}
   const box=$('#xvid');if(!box)return;const P=XV;
   let L;try{L=await rpc('exercise_videos',{p_team:CUR.id,p_ex:e.id})}catch(er){return}
   if(XV!==P||!L.length||!box.isConnected)return;
@@ -696,3 +698,40 @@ async function imgUpload(F,meta,N){
     if(row){try{await SB.storage.from('videos').remove([row.path])}catch(x){}try{await rpc('video_delete',{p_id:row.id})}catch(x){}}
     UP=null;upRender();VD=null;throw{canceled,code:e&&e.code,err:e};
   }}
+
+/* ---------- framvideo: saknar kombinationen/övningen ritad plan men har en kopplad video, så är det videon som visas ---------- */
+let FRV=null,FRVP=null;
+const tEmpty=t=>!!t&&!(t.clips||[]).length&&!(t.branch&&(t.branch.alts||[]).some(a=>(a.clips||[]).length));
+const xEmpty=e=>!!e&&!(e.anim&&(e.anim.pcs||[]).length);
+async function frvLoad(force){if(!ME||!CUR||!ROLE||ROLE==='view')return null;
+  if(!force&&FRV&&FRV.team===CUR.id&&Date.now()-FRV.at<60e3)return FRV;
+  if(FRVP)return FRVP;const team=CUR.id;
+  FRVP=rpc('front_videos',{p_team:team}).then(d=>{FRV={team,at:Date.now(),t:(d&&d.t)||{},x:(d&&d.x)||{}};return FRV}).catch(()=>FRV).finally(()=>{FRVP=null});
+  return FRVP}
+const frvGet=(k,id)=>FRV&&FRV.team===CUR.id&&FRV[k][id]||null;
+const frvImgPath=v=>v.media==='image'?v.path:v.thumb?thumbPath(v):null;
+function frvThumb(v){const p=frvImgPath(v);return `<div class="frvth"${v.yt?` data-yt="${esc(v.yt)}"`:p?` data-thumb="${esc(p)}"`:''}>${v.media==='image'?'':'<span class="vbig" aria-hidden="true">▶</span>'}<span class="vtags"><span class="tag vyt">${v.media==='image'?'Bild':'Video'}</span></span></div>`}
+/* korten i listorna: byt den tomma planen mot videons miniatyr */
+function frvCards(){if(!FRV||FRV.team!==CUR.id)return;let n=0;
+  root.querySelectorAll('.card[data-tid]:not([data-frv])').forEach(a=>{a.dataset.frv='';const t=DATA.tactics.find(x=>x.id===a.dataset.tid),v=frvGet('t',a.dataset.tid);
+    if(!v||!tEmpty(t))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvThumb(v));n++;
+    const m=a.querySelector('.cmeta');if(m)m.textContent='Video · ingen plan ritad än'});
+  root.querySelectorAll('a.xcard:not([data-frv])').forEach(a=>{a.dataset.frv='';const id=(a.getAttribute('href')||'').replace('#o-',''),v=frvGet('x',id);
+    const e=XB&&XB.exercises&&XB.exercises.find(x=>x.id===id);if(!v||!e||!xEmpty(e))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvThumb(v));n++});
+  if(n)vThumbs()}
+let FRVT=0;
+new MutationObserver(ms=>{if(FRVT||!ME||!CUR)return;if(!ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!(n instanceof SVGElement))))return;FRVT=setTimeout(async()=>{FRVT=0;
+  if(!root.querySelector('.card[data-tid]:not([data-frv]),a.xcard:not([data-frv])'))return;
+  const ts=[...root.querySelectorAll('.card[data-tid]')].some(a=>tEmpty(DATA.tactics.find(x=>x.id===a.dataset.tid)));
+  const xs=XB&&[...root.querySelectorAll('a.xcard')].some(a=>xEmpty(XB.exercises.find(x=>'#o-'+x.id===a.getAttribute('href'))));
+  if(!ts&&!xs){root.querySelectorAll('.card[data-tid],a.xcard').forEach(a=>a.dataset.frv='');return}
+  await frvLoad();frvCards()},120)}).observe(root,{childList:true,subtree:true});
+/* vyn: videon tar planens plats */
+async function frvView(k,id,isEmpty,wrapSel,isCur){if(!isEmpty)return;const F=await frvLoad();if(!F||!isCur())return;const v=frvGet(k,id);if(!v)return;
+  const st=document.querySelector(wrapSel);if(!st||st.querySelector('.frv'))return;
+  const at=v.at!=null?Math.floor(v.at):0,img=v.media==='image';
+  st.classList.add('frvon');const mn=st.closest('main');if(mn)mn.classList.add('frvmain');
+  st.insertAdjacentHTML('afterbegin',`<div class="frv">${v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?rel=0&playsinline=1&modestbranding=1${at?'&start='+at:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:img?'<img class="frvm" alt="">':'<video class="frvm" controls playsinline preload="metadata"></video>'}</div>
+  <p class="frvcap"><span>${img?'Bild':'Video'}: <a href="#v-${esc(v.id)}${at?'@'+at:''}">${esc(v.title)}</a></span><span class="muted">Ingen plan ritad än – ${img?'bilden':'videon'} visas i stället.</span></p>`);
+  if(v.yt)return;const p=frvImgPath(v),u=await signed([v.path].concat(p&&p!==v.path?[p]:[]));const m=st.querySelector('.frvm');if(!m||!u[v.path])return;
+  if(img){m.alt=v.title;m.src=u[v.path]}else{if(p&&u[p])m.poster=u[p];m.src=u[v.path]+(at?'#t='+at:'')}}
