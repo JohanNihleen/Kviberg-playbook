@@ -191,17 +191,22 @@ function vMarks(){const box=$('#vmk');if(!box||!VP)return;const D=VP.v.duration_
   box.innerHTML=m.map(x=>`<button type="button" class="vm ${x.k}" data-at="${x.at}" style="left:${pos(x.at)}%" title="${esc(x.t)}" aria-label="${esc(x.t)}"></button>`).join('')}
 /* kopplade kombinationer och övningar */
 async function vExLoad(){const P=VP;if(!P)return;try{const L=await rpc('video_exlinks',{p_video:P.v.id,p_team:CUR.id});if(VP!==P)return;P.v.ex=L;vLinksUI();vMarks()}catch(e){}}
-async function vExBank(){const P=VP;try{if(!XB||XB.team!==CUR.id)await xLoad();if(VP===P)vLinksUI()}catch(e){}}
-function vLinksUI(msg){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,canLink=v.can_manage&&v.team_id===CUR.id,ex=v.ex||[];
+async function vExBank(){const P=VP;try{if(!XB||XB.team!==CUR.id)await xLoad();if(VP===P)vLinksUI(...(P.lm||[]))}catch(e){}}
+function vLinksUI(msg,lnk){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,canLink=v.can_manage&&v.team_id===CUR.id,ex=v.ex||[],canNew=canLink&&canEdit();VP.lm=msg?[msg,lnk]:null;
   const own=DATA.tactics.slice().sort((a,b)=>(a.type===b.type?0:a.type==='off'?-1:1)||a.name.localeCompare(b.name,'sv'));
   const bank=XB&&XB.team===CUR.id?XB.exercises.slice().sort((a,b)=>a.name.localeCompare(b.name,'sv')):[];
   if(canLink&&!(XB&&XB.team===CUR.id)&&!VP.xbReq){VP.xbReq=1;vExBank()}
   const all=[...v.links.map(l=>({...l,k:'t'})),...ex.map(l=>({...l,k:'x'}))].sort((a,b)=>(a.at==null?-1:a.at)-(b.at==null?-1:b.at));
   box.hidden=!all.length&&!canLink;
   box.innerHTML=`<h3>Kombinationer och övningar i videon</h3>${all.length?`<div class="vlk">${all.map(l=>`<div class="vl ${l.k}">${l.at!=null?`<button class="vts" data-at="${l.at}" aria-label="Hoppa till ${fmtDur(l.at)}">${fmtDur(l.at)}</button>`:'<span class="vts none">–</span>'}<span class="vlk2">${l.k==='x'?'Övning':'Kombination'}</span><span class="vln">${esc(l.name||'')}</span><a class="btn sm" href="${l.k==='x'?'#to-'+esc(l.eid):'#t-'+esc(l.tid)}">Visa</a>${canLink?`<button class="btn sm" data-${l.k==='x'?'xdel':'ldel'}="${l.id}" aria-label="Ta bort kopplingen till ${esc(l.name||'')}">✕</button>`:''}</div>`).join('')}</div>`:'<p class="muted">Inga kombinationer eller övningar kopplade än.</p>'}
-  ${canLink?(own.length||bank.length?`<div class="vladd"><select id="vlsel" aria-label="Välj kombination eller övning"><option value="">Välj kombination eller övning…</option>${['off','def'].map(ty=>{const g=own.filter(t=>t.type===ty);return g.length?`<optgroup label="${ty==='off'?'Anfall':'Försvar'}">${g.map(t=>`<option value="t:${esc(t.id)}">${esc(t.name)}${t.src_team?' ('+esc(t.src_team_name||'')+')':''}</option>`).join('')}</optgroup>`:''}).join('')}${bank.length?`<optgroup label="Övningar">${bank.map(e=>`<option value="x:${esc(e.id)}">${esc(e.name)}</option>`).join('')}</optgroup>`:''}</select><label class="chk"><input type="checkbox" id="vlat" checked> vid <b id="vlcat">${fmtDur(($('#vv')||{}).currentTime||0)}</b></label><button class="btn sm pri" id="vladd">Koppla</button></div><p class="fine">Spela fram till där ni kör kombinationen eller övningen och tryck “Koppla”. Den syns då också under “Videor där vi kör den här”.</p>`:'<p class="fine">Laget har inga kombinationer eller övningar att koppla än.</p>'):''}
-  <div class="status" id="vlst" role="status">${esc(msg||'')}</div>`;
+  ${canLink?(own.length||bank.length||canNew?`<div class="vladd"><select id="vlsel" aria-label="Välj kombination eller övning"><option value="">Välj kombination eller övning…</option>${['off','def'].map(ty=>{const g=own.filter(t=>t.type===ty);return g.length?`<optgroup label="${ty==='off'?'Anfall':'Försvar'}">${g.map(t=>`<option value="t:${esc(t.id)}">${esc(t.name)}${t.src_team?' ('+esc(t.src_team_name||'')+')':''}</option>`).join('')}</optgroup>`:''}).join('')}${bank.length?`<optgroup label="Övningar">${bank.map(e=>`<option value="x:${esc(e.id)}">${esc(e.name)}</option>`).join('')}</optgroup>`:''}${canNew?'<optgroup label="Skapa ny"><option value="n:t">＋ Ny kombination…</option><option value="n:x">＋ Ny övning…</option></optgroup>':''}</select><label class="chk"><input type="checkbox" id="vlat" checked> vid <b id="vlcat">${fmtDur(($('#vv')||{}).currentTime||0)}</b></label><button class="btn sm pri" id="vladd">Koppla</button></div><p class="fine">Spela fram till där ni kör kombinationen eller övningen och tryck “Koppla”. Den syns då också under “Videor där vi kör den här”.${canNew?' Finns den inte än? Välj “Ny kombination” eller “Ny övning” längst ner i listan.':''}</p>${canNew?`<div class="vlnew" id="vlnew" hidden><h4 id="vlnh">Ny kombination</h4><label class="f" for="vlnn">Namn</label><input type="text" id="vlnn" maxlength="80" placeholder="T.ex. Kryss CB–RB"><div class="row2" id="vlnts"><div><label class="f" for="vlnt">Typ</label><select id="vlnt"><option value="off">Anfall</option><option value="def">Försvar</option></select></div><div><label class="f" for="vlns">Försvarssystem</label><select id="vlns">${Object.keys(SYS).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div></div><p class="fine" id="vlnf"></p><div class="lrow"><button class="btn sm pri" id="vlnok">Skapa och koppla</button><button class="btn sm" id="vlnno">Avbryt</button></div></div>`:''}`:'<p class="fine">Laget har inga kombinationer eller övningar att koppla än.</p>'):''}
+  <div class="status" id="vlst" role="status">${esc(msg||'')}${lnk?` <a href="${esc(lnk[0])}">${esc(lnk[1])}</a>`:''}</div>`;
+  const sel=$('#vlsel');if(sel&&canNew)sel.onchange=()=>{const k=sel.value.startsWith('n:')?sel.value.slice(2):null,f=$('#vlnew');f.hidden=!k;if(!k)return;$('#vlst').textContent='';
+    $('#vlnh').textContent=k==='t'?'Ny kombination':'Ny övning';$('#vlnts').hidden=k!=='t';$('#vlnn').placeholder=k==='t'?'T.ex. Kryss CB–RB':'T.ex. Passningsfyrkant';
+    $('#vlnf').textContent=(k==='t'?'Kombinationen hamnar under Kombinationer':'Övningen hamnar i Övningsbanken')+' med videon kopplad. Uppställningen kan du rita senare.';$('#vlnn').focus()};
   box.onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
+    if(e.target.id==='vlnno'){$('#vlsel').value='';$('#vlnew').hidden=true;return}
+    if(e.target.id==='vlnok'||(e.target.id==='vladd'&&$('#vlsel').value.startsWith('n:'))){if($('#vlnew').hidden){$('#vlsel').onchange();return}return vNewLink($('#vlsel').value.slice(2))}
     const d=e.target.closest('[data-ldel]');if(d){try{await rpc('video_link_delete',{p_id:+d.dataset.ldel});v.links=v.links.filter(l=>l.id!==+d.dataset.ldel);vLinksUI('Kopplingen är borttagen.');vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}return}
     const x=e.target.closest('[data-xdel]');if(x){try{await rpc('video_exlink_delete',{p_id:+x.dataset.xdel});v.ex=(v.ex||[]).filter(l=>l.id!==+x.dataset.xdel);vLinksUI('Kopplingen är borttagen.');vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}return}
     if(e.target.id==='vladd'){const val=$('#vlsel').value;if(!val){$('#vlst').textContent='Välj en kombination eller övning.';return}
@@ -210,6 +215,18 @@ function vLinksUI(msg){const box=$('#vlinks');if(!box||!VP)return;const v=VP.v,c
         else{const x=XB.exercises.find(q=>q.id===id);await rpc('video_exlink_add',{p_video:v.id,p_ex:id,p_at:at});v.ex=await rpc('video_exlinks',{p_video:v.id,p_team:CUR.id});vLinksUI(`${x?x.name:'Övningen'} är kopplad${at!=null?' vid '+fmtDur(at):''}.`)}
         vMarks()}catch(er){$('#vlst').textContent=errMsg(er)}}};
 }
+/* skapa en ny kombination eller övning direkt från videon och koppla den */
+async function vNewLink(k){const P=VP;if(!P)return;const v=P.v,name=($('#vlnn').value||'').trim(),el=$('#vv'),at=$('#vlat')&&$('#vlat').checked&&el?el.currentTime:null,st=$('#vlst'),b=$('#vlnok');
+  if(!name){st.textContent='Ge den ett namn först.';$('#vlnn').focus();return}
+  b.disabled=true;st.textContent='Skapar…';const when=at!=null?' vid '+fmtDur(at):'';
+  try{if(k==='t'){const t=blankTactic(name,$('#vlnt').value,$('#vlns').value);const r=await saveTactic(t);if(!r.ok)throw{msg:r.msg};
+      await rpc('video_link_add',{p_video:v.id,p_tteam:CUR.id,p_tid:t.id,p_at:at});v.links=await rpc('video_links',{p_video:v.id,p_team:CUR.id});
+      if(VP===P)vLinksUI(`Kombinationen ${name} är skapad och kopplad${when}. Den finns nu under Kombinationer.`,['#t-'+t.id,'Öppna den'])}
+    else{const id=await rpc('ex_save',{p_team:CUR.id,p_id:null,p_name:name,p_data:{},p_anim:xNorm({}),p_draft:false});XB=null;P.xbReq=0;
+      await rpc('video_exlink_add',{p_video:v.id,p_ex:id,p_at:at});v.ex=await rpc('video_exlinks',{p_video:v.id,p_team:CUR.id});
+      if(VP===P)vLinksUI(`Övningen ${name} är skapad och kopplad${when}. Den finns nu i Övningsbanken.`,['#o-'+id,'Öppna den'])}
+    if(VP===P)vMarks()}
+  catch(er){const s2=$('#vlst');if(s2)s2.textContent=er&&er.msg||errMsg(er);const b2=$('#vlnok');if(b2)b2.disabled=false}}
 /* kommentarer */
 async function vComments(){const box=$('#vcom');if(!box||!VP)return;const P=VP;
   try{P.com=await rpc('video_comments',{p_video:P.v.id,p_team:CUR.id})}catch(e){if(VP===P)box.innerHTML='<h3>Kommentarer</h3><p class="muted">Kunde inte läsa kommentarerna.</p>';return}

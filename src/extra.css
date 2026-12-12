@@ -409,6 +409,7 @@ input[type=date]{border:1.5px solid var(--line);background:var(--bg);color:var(-
 .vladd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .vladd select{flex:1 1 200px;width:auto}
 .vladd .chk{margin:0}
+.vlnew{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.vlnew h4{margin:0 0 4px;font-size:15px}.vlnew .lrow{display:flex;gap:8px;margin-top:10px}.vlnew .row2[hidden]{display:none}
 .vcin{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
 .vcin>div{flex:1;min-width:0}
 .vcin textarea{margin-bottom:8px}
