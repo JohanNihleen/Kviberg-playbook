@@ -62,10 +62,16 @@ async function trAi(id){if(!ME||TRAI.has(id))return;TRAI.add(id);
 async function trAiFill(){if(!ME||!trMgr()||!TR)return;
   const L=[...TR.sessions,...TR.templates].filter(s=>s.can_edit&&!trDesc(s)&&(s.blocks||[]).length&&!TRAI.has(s.id)).slice(0,6);
   for(const s of L)await trAi(s.id)}
+/* miniatyr av passet: delarna uppifrån och ned med bild och en stapel för tiden */
+function trMini(s){const G=trGroups(s.blocks);if(!G.length)return'';const mx=Math.max(1,...G.map(trGMin)),N=4;
+  const row=g=>{const b=g[0],r=trBlk(b),m=trGMin(g);
+    const pic=r.e?xThumb(r.e.anim):r.t?tacThumb(r.t):r.vid?'<span class="tmv" aria-hidden="true">▶</span>':'<span class="tmx" aria-hidden="true"></span>';
+    return `<span class="tmr${g.length>1?' par':''}"><span class="tmp">${pic}</span><span class="tml"><i style="width:${m?Math.max(18,Math.round(m/mx*100)):40}%"></i><i></i></span></span>`};
+  return `<span class="trmini" aria-hidden="true">${G.slice(0,N).map(row).join('')}${G.length>N?`<span class="tmm">+${G.length-N} till</span>`:''}</span>`}
 function trCard(s){
-  return `<a class="card trcard" href="#p-${esc(s.id)}"><div class="cbody"><div class="trd">${esc(s.template?'Mall':trDay(s.day))}${s.start?' · '+esc(s.start):''}</div><h3>${esc(s.title||(s.template?'Mall utan namn':'Träning'))}</h3>${trDesc(s)?`<p class="trcd">${esc(trDesc(s))}</p>`:''}
+  return `<a class="card trcard${(s.blocks||[]).length?' hasmini':''}" href="#p-${esc(s.id)}"><div class="cbody"><div class="trd">${esc(s.template?'Mall':trDay(s.day))}${s.start?' · '+esc(s.start):''}</div><h3>${esc(s.title||(s.template?'Mall utan namn':'Träning'))}</h3>${trDesc(s)?`<p class="trcd">${esc(trDesc(s))}</p>`:''}
   <div>${!s.template&&!s.published?'<span class="tag draft">Utkast – syns bara för tränare</span>':''}${ME&&s.published&&!s.seen?'<span class="tag vnew">Ny</span>':''}${s.template&&s.src_team_name?`<span class="tag">Från ${esc(s.src_team_name)}</span>`:''}</div>
-  <div class="cmeta">${esc([s.place,trTotal(s)?trTotal(s)+' min':'',trGroups(s.blocks).length+(trGroups(s.blocks).length===1?' del':' delar')].filter(Boolean).join(' · '))}</div></div></a>`;
+  <div class="cmeta">${esc([s.place,trTotal(s)?trTotal(s)+' min':'',trGroups(s.blocks).length+(trGroups(s.blocks).length===1?' del':' delar')].filter(Boolean).join(' · '))}</div></div>${trMini(s)}</a>`;
 }
 function trRender(){
   const m=trMgr(),today=trToday(),nt=NOTE;NOTE='';

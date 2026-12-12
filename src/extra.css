@@ -1310,6 +1310,23 @@ html[data-design=match] .gearb{background:var(--card);border-color:transparent;b
 .chcardp{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 8px 8px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--bg))}
 .chcardp[hidden]{display:none}
 .chcardp .hpt{flex:1}.chcardp .hpt small{color:var(--muted)}.chcardp .hpic{background:var(--panel);color:var(--ink)}
+
+/* passkort: text till vänster, miniatyr av passet till höger */
+.trcard.hasmini{flex-direction:row;align-items:stretch}
+.trcard.hasmini .cbody{flex:1;min-width:0}
+.trmini{flex:none;width:112px;margin:12px 12px 12px 0;padding:7px;border-radius:10px;background:var(--panel);display:flex;flex-direction:column;gap:5px;align-self:center}
+.tmr{display:flex;align-items:center;gap:6px;min-height:0}
+.tmp{flex:none;width:44px;height:33px;border-radius:5px;overflow:hidden;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.tmp svg{width:100%;height:100%;display:block}
+.tmr.par .tmp{box-shadow:0 0 0 1px rgba(0,0,0,.06),3px 3px 0 -1px #fff,3px 3px 0 0 rgba(0,0,0,.12)}
+.tmv{width:100%;height:100%;display:grid;place-items:center;background:#1b2430;color:#fff;font-size:12px}
+.tmx{width:60%;height:3px;border-radius:2px;background:var(--line);box-shadow:0 7px 0 var(--line),0 -7px 0 var(--line)}
+.tml{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tml i{display:block;height:5px;border-radius:3px;background:var(--red);opacity:.85}
+.tml i+i{width:70%;height:4px;background:var(--line);opacity:1}
+.tmm{font-size:11px;font-weight:600;color:var(--muted);text-align:center;line-height:1}
+@media (max-width:420px){.trmini{width:96px;margin:10px 10px 10px 0;padding:6px}.tmp{width:38px;height:28px}}
+html[data-design=match] .trmini{border-radius:6px}
 /* helskärm, liggande mobil: planen tar all plats, lodrät tidslinje i en list till höger, övrigt under menyn */
 .fsrt{display:none}
 @media (orientation:landscape) and (max-height:560px){
