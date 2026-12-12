@@ -1544,22 +1544,32 @@ html[data-design=match]:not(.mob) .tnav a{color:var(--muted);border:0;border-rad
 html[data-design=match]:not(.mob) .tnav a:hover{color:var(--ink);background:var(--card)}
 html[data-design=match]:not(.mob) .tnav a[aria-current]{color:var(--bg);background:var(--ink)}
 html[data-design=match]:not(.mob) .tnav a:focus-visible{outline-color:var(--ink)}
-/* mobil: svävande mörk bottenmeny, Feed som röd rund knapp i mitten */
-html.mob[data-design=match] .tnav{left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px));padding:0 4px;border:0;border-radius:24px;background:var(--mnav);color:rgba(255,255,255,.62);box-shadow:0 10px 30px rgba(0,0,0,.28)}
-html.mob[data-design=match] .top .tnav .wrap{min-height:62px}
+/* mobil: svävande bottenmeny, Feed som röd rund knapp i mitten (båda designerna) */
+html.mob .tnav{left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px));padding:0 4px;border:0;border-radius:24px}
+html.mob .top .tnav .wrap{min-height:62px}
+html.mob .tnav a.tfeed{flex:0 0 64px}
+html.mob .tnav a.tfeed .nic{width:54px;height:54px;padding:13px;margin-top:-38px;border-radius:50%;background:var(--red);color:var(--on,#fff);box-shadow:0 0 0 5px var(--bg),0 8px 18px color-mix(in srgb,var(--red) 40%,transparent);stroke-width:2}
+html.mob .tnav a.tfeed .nl{margin-top:9px}
+html.mob .tnav a.tfeed .nic circle{display:none}
+html.mob .tnav a.tfeed .nic path{transform:translateX(1px)}
+html.mob .tnav a.tfeed .bdg{top:-34px;right:calc(50% - 30px);border-color:var(--bg)}
+html.mob:not(.chon) body:has(.tnav){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.mob body:has(.tnav) #upbar{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* Matchdag: mörk */
+html.mob[data-design=match] .tnav{background:var(--mnav);color:rgba(255,255,255,.62);box-shadow:0 10px 30px rgba(0,0,0,.28)}
 html.mob[data-design=match] .tnav a,html.mob[data-design=match] .tnav .tmore summary{color:rgba(255,255,255,.62);font-weight:600}
 html.mob[data-design=match] .tnav a[aria-current],html.mob[data-design=match] .tnav .tmore summary[aria-current],html.mob[data-design=match] .tnav .tmore[open] summary{color:#fff}
 html.mob[data-design=match] .tnav a .bdg,html.mob[data-design=match] .tnav .tmore summary .bdg{border-color:var(--mnav)}
-html.mob[data-design=match] .tnav a.tfeed{flex:0 0 64px}
-html.mob[data-design=match] .tnav a.tfeed .nic{width:54px;height:54px;padding:13px;margin-top:-28px;border-radius:50%;background:var(--red);color:var(--on);box-shadow:0 0 0 5px var(--bg),0 8px 18px color-mix(in srgb,var(--red) 40%,transparent);stroke-width:2}
-html.mob[data-design=match] .tnav a.tfeed .nl{margin-top:2px}
-html.mob[data-design=match] .tnav a.tfeed .nic circle{display:none}
-html.mob[data-design=match] .tnav a.tfeed .nic path{transform:translateX(1px)}
-html.mob[data-design=match] .tnav a.tfeed .bdg{top:-26px;right:calc(50% - 30px);border-color:var(--bg)}
+html.mob[data-design=match] .tnav a.tfeed .bdg{border-color:var(--bg)}
 html.mob[data-design=match] .tnav .tmore .amenu{background:var(--card)}
 html.mob[data-design=match] .tnav .tmore .amenu a{color:var(--ink)}
-html.mob[data-design=match] body:has(.tnav){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-html.mob[data-design=match] body:has(.tnav) #upbar{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* Klassisk: Liquid Glass – genomskinligt frostat glas med ljuskant */
+html.mob:not([data-design=match]) .tnav{background:linear-gradient(180deg,light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1)),light-dark(rgba(255,255,255,.12),rgba(255,255,255,0)) 70%),light-dark(rgba(246,246,248,.5),rgba(28,28,30,.55));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));box-shadow:0 12px 32px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.18)),inset 0 -1px 0 light-dark(rgba(0,0,0,.04),rgba(0,0,0,.3))}
+html.mob:not([data-design=match]) .tnav a,html.mob:not([data-design=match]) .tnav .tmore summary{color:light-dark(rgba(20,20,20,.62),rgba(255,255,255,.66));font-weight:600}
+html.mob:not([data-design=match]) .tnav a[aria-current],html.mob:not([data-design=match]) .tnav .tmore summary[aria-current],html.mob:not([data-design=match]) .tnav .tmore[open] summary{color:var(--redt,var(--red))}
+html.mob:not([data-design=match]) .tnav a .bdg,html.mob:not([data-design=match]) .tnav .tmore summary .bdg{border-color:light-dark(#fff,#2a2a2c)}
+html.mob:not([data-design=match]) .tnav a.tfeed .nic{box-shadow:0 0 0 5px light-dark(rgba(255,255,255,.85),rgba(40,40,42,.85)),0 0 0 6px light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08)),0 8px 18px color-mix(in srgb,var(--red) 40%,transparent)}
+html.mob:not([data-design=match]) .tnav .tmore .amenu{background:light-dark(rgba(255,255,255,.82),rgba(36,36,38,.85));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid light-dark(rgba(255,255,255,.8),rgba(255,255,255,.12));border-radius:16px}
 /* knappar, chips, fält */
 html[data-design=match] .btn{border-radius:14px}
 html[data-design=match] .btn.sm{border-radius:11px}
