@@ -162,7 +162,7 @@ function vfComClose(){const F=FV;if(!F||!F.cs)return;const i=F.cs.i;F.cs=null;co
   setTimeout(()=>{if(!FV||!FV.cs)cs.hidden=true},250);const b=F.slides[i]&&F.slides[i].querySelector('[data-com]');if(b)b.focus({preventScroll:true})}
 
 function vfGo(i){const F=FV;if(!F||i<0||i>=F.slides.length)return;F.slides[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-function vfSnd(){const b=$('#vfsnd');if(!b||!FV)return;b.textContent=FV.muted?'🔇 Ljud av':'🔊 Ljud på';b.setAttribute('aria-label',FV.muted?'Slå på ljudet':'Stäng av ljudet');b.classList.toggle('off',FV.muted)}
+function vfSnd(){const b=$('#vfsnd');if(!b||!FV)return;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${FV.muted?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;b.title=FV.muted?'Ljud av':'Ljud på';b.setAttribute('aria-label',FV.muted?'Slå på ljudet':'Stäng av ljudet');b.classList.toggle('off',FV.muted)}
 function vfApplyMute(){const F=FV;if(!F||!F.el||F.el.anim)return;if(F.el.ytP){F.muted?F.el.ytP.mute():F.el.ytP.unMute()}else F.el.muted=F.muted}
 function vfToggle(){const F=FV;if(!F||!F.el)return;if(F.el.paused){const p=F.el.play();if(p&&p.catch)p.catch(()=>{})}else F.el.pause()}
 function vfCur(){const F=FV;return F&&F.i>=0?{v:F.list[F.i],sl:F.slides[F.i]}:null}

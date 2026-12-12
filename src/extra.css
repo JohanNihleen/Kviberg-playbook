@@ -793,8 +793,8 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfkind{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.22);text-shadow:none}
 .vfkind.kt{background:#3383b4}.vfkind.kx{background:#2f8f5b}.vfkind.kv{background:var(--red)}
 .av.vflogo{background:#fff;padding:5px;box-sizing:border-box}.av.vflogo img{object-fit:contain;width:100%;height:100%}
-.vfsort{position:relative;flex:1;display:flex;justify-content:center}
-.vfsort>button{border:0;background:rgba(0,0,0,.35);color:#fff;font:700 15px var(--fb);padding:8px 14px;border-radius:999px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.vfsort{position:relative;flex:1;min-width:0;display:flex;justify-content:center}
+.vfsort>button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border:0;background:rgba(0,0,0,.35);color:#fff;font:700 15px var(--fb);padding:8px 14px;border-radius:999px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .vfsort>button span{font-size:11px;opacity:.85}
 .vfsm{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#fff;border-radius:12px;padding:6px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;flex-direction:column}
 .vfsm[hidden]{display:none}
@@ -840,7 +840,9 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vftop>*{pointer-events:auto}
 .vfx{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:17px}
 .vfh{flex:1;text-align:center;font-size:13px;font-weight:600;opacity:.85}
-.vfsnd{border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:600 12px var(--fb);padding:8px 11px;cursor:pointer}
+.vfsnd{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.vfsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vfsnd svg path:first-child{fill:currentColor}
 .vfsnd.off{background:#fff;color:#000}
 .vfx:focus-visible,.vfsnd:focus-visible,.vfnav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .vfnav{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
