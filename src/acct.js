@@ -53,8 +53,8 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Nyheter'],['traning','#traning','Träning'],['home','#kombinationer','Kombinationer']]:[];const it=[];
-  if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['videor','#videor','Media']];
-  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['home','#kombinationer','Kombinationer']);
+  if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed',DATA.vnew||0,'nytt i flödet'],['videor','#videor','Media']];
+  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed',DATA.vnew||0,'nytt i flödet'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['home','#kombinationer','Kombinationer']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   if(ROLE)it.push(['videor','#videor','Media',DATA.vnew||0,'nytt i Media']);
   return it}

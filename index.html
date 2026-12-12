@@ -1310,6 +1310,9 @@ html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))
 .chf.has .chsend:active{transform:scale(.92)}
 .chctx{border-left:3px solid var(--red);border-radius:8px}
 .chro{background:var(--bg)}
+/* bottenmenyn: Chatt, Feed och Träning visar bara en liten röd plupp (Nyheter och Media visar antal) */
+html:not(.mob) .tnav a[data-nav=feed] .bdg{display:none}
+html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.mob .tnav .tmore summary .bdg{font-size:0;min-width:0;width:11px;height:11px;padding:0;top:5px;right:calc(50% - 15px);border:2px solid var(--bg);box-sizing:content-box}
 </style>
 </head>
 <body>
@@ -2116,8 +2119,8 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Nyheter'],['traning','#traning','Träning'],['home','#kombinationer','Kombinationer']]:[];const it=[];
-  if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['videor','#videor','Media']];
-  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['home','#kombinationer','Kombinationer']);
+  if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed',DATA.vnew||0,'nytt i flödet'],['videor','#videor','Media']];
+  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed',DATA.vnew||0,'nytt i flödet'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['home','#kombinationer','Kombinationer']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   if(ROLE)it.push(['videor','#videor','Media',DATA.vnew||0,'nytt i Media']);
   return it}
@@ -2600,8 +2603,10 @@ async function videoPage(){
   if(location.hash==='#videor')renderVideos();
 }
 async function vLoad(){VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id;DATA.vnew=VD.videos.filter(v=>v.status==='ready'&&!v.seen).length;vBadge()}
-function vBadge(){const a=document.querySelector('.tnav a[data-nav=videor]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.vnew||0;
-  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya videor');navMore()}
+function vBadge(){const n=DATA.vnew||0;
+  for(const k of ['videor','feed']){const a=document.querySelector(`.tnav a[data-nav=${k}]`);if(!a)continue;let b=a.querySelector('.bdg');
+    if(!n){if(b)b.remove();continue}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(k==='feed'?' nytt i flödet':' nya videor'))}
+  navMore()}
 function vSeenTxt(t){const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const d=Math.max(0,Math.round((n-a)/864e5));
   return d===0?'Du tittade idag':d===1?'Du tittade igår':'Du tittade för '+d+' dagar sedan'}
 function vCard(v){

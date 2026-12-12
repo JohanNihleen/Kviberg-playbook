@@ -61,8 +61,10 @@ async function videoPage(){
   if(location.hash==='#videor')renderVideos();
 }
 async function vLoad(){VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id;DATA.vnew=VD.videos.filter(v=>v.status==='ready'&&!v.seen).length;vBadge()}
-function vBadge(){const a=document.querySelector('.tnav a[data-nav=videor]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.vnew||0;
-  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya videor');navMore()}
+function vBadge(){const n=DATA.vnew||0;
+  for(const k of ['videor','feed']){const a=document.querySelector(`.tnav a[data-nav=${k}]`);if(!a)continue;let b=a.querySelector('.bdg');
+    if(!n){if(b)b.remove();continue}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(k==='feed'?' nytt i flödet':' nya videor'))}
+  navMore()}
 function vSeenTxt(t){const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const d=Math.max(0,Math.round((n-a)/864e5));
   return d===0?'Du tittade idag':d===1?'Du tittade igår':'Du tittade för '+d+' dagar sedan'}
 function vCard(v){
