@@ -19,7 +19,7 @@ async function vTagPeople(v,ids){const P=await rpc('video_people_add',{p_video:v
   const n=(PPL&&PPL.list||[]).filter(p=>ids.includes(p.id)).map(pName);return n.length?n.join(', ')+(n.length>1?' är taggade':' är taggad')+' i videon.':'Taggad i videon.'}
 function vPplInner(v){const me=ME&&ME.profile&&ME.profile.id,L=v.people||[];if(!L.length)return '';
   return `<span class="fine">Med i videon:</span>${L.map(p=>`<span class="vpp">${avHTML(p,'sm')}${esc(pName(p))}${v.can_manage||p.id===me?`<button type="button" class="vppx" data-unpp="${esc(p.id)}" aria-label="Ta bort ${esc(pName(p))} från videon">✕</button>`:''}</span>`).join('')}`}
-async function mNotifyP(video){if(!video)return;try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src:'p',video})})}catch(e){}}
+async function mNotifyP(video){if(!video)return;pushSend('people',video);try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src:'p',video})})}catch(e){}}
 /* @-väljare på ett textfält */
 function mAttach(inp,tr='@',src=null){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1,tr,src};
   const host=inp.parentElement;host.classList.add('mhost');

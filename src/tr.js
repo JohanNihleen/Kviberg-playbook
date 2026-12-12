@@ -156,7 +156,7 @@ async function trSessionPage(id){
   const body=x=>({template:!!x.template,published:!!x.published,day:x.day||null,start:x.start||null,place:x.place||'',title:x.title||'',note:x.note||'',blocks:x.blocks||[]});
   const u=$('#truse');if(u)u.onclick=()=>peOpen({...clone(s),id:null,template:false,published:false,day:trToday()});
   const ed=$('#tred');if(ed)ed.onclick=()=>peOpen(clone(s));
-  const pb=$('#trpub');if(pb)pb.onclick=async()=>{pb.disabled=true;st('Sparar…');try{await rpc('tr_save',{p_team:CUR.id,p_id:s.id,p_body:body({...s,published:!s.published})});s.published=!s.published;NOTE=s.published?'Passet är publicerat – laget ser det nu.':'Passet är ett utkast igen.';trSessionPage(s.id)}catch(e){pb.disabled=false;st(errMsg(e))}};
+  const pb=$('#trpub');if(pb)pb.onclick=async()=>{pb.disabled=true;st('Sparar…');try{await rpc('tr_save',{p_team:CUR.id,p_id:s.id,p_body:body({...s,published:!s.published})});s.published=!s.published;if(s.published)pushSend('pass',s.id);NOTE=s.published?'Passet är publicerat – laget ser det nu.':'Passet är ett utkast igen.';trSessionPage(s.id)}catch(e){pb.disabled=false;st(errMsg(e))}};
   const cp=$('#trcp');if(cp)cp.onclick=()=>peOpen({...clone(s),id:null,published:false,day:'',title:s.title});
   const tp=$('#trtpl');if(tp)tp.onclick=async()=>{tp.disabled=true;st('Sparar mallen…');try{await rpc('tr_save',{p_team:CUR.id,p_id:null,p_body:body({...s,template:true,published:false,day:null})});TR=null;NOTE='Passet är sparat som mall i klubben.';TS.tab='mall';location.hash='#traning'}catch(e){tp.disabled=false;st(errMsg(e))}};
   root.querySelectorAll('[data-to]').forEach(b=>b.onclick=async()=>{b.closest('details').open=false;const t=others.find(x=>x.id===b.dataset.to);st('Kopierar…');
@@ -319,7 +319,7 @@ function peRender(){
     if(blocks.length>60){st('Ett pass kan ha högst 60 övningar och grupper sammanlagt.');return}
     root.querySelectorAll('.act2 button').forEach(b=>b.disabled=true);st('Sparar…');
     try{const id=await rpc('tr_save',{p_team:CUR.id,p_id:s.id||null,p_body:{template:!!s.template,published:!!pub,day:s.day||null,start:s.start||null,place:s.place||'',title:s.title||'',note:s.note||'',blocks}});
-      PE=null;TR=null;if(!String(s.note||'').trim())TRAI.delete(id),trAi(id);NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
+      PE=null;TR=null;if(pub&&!s.template)pushSend('pass',id);if(!String(s.note||'').trim())TRAI.delete(id),trAi(id);NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
     catch(e){root.querySelectorAll('.act2 button').forEach(b=>b.disabled=false);st(errMsg(e))}};
   const sv=$('#pesave');if(sv)sv.onclick=()=>save(false);
   const dr=$('#pedraft');if(dr)dr.onclick=()=>save(false);

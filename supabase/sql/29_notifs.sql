@@ -31,9 +31,11 @@ begin
           'by',(select jsonb_build_object('first_name',p.first_name,'last_name',p.last_name,'avatar_path',p.avatar_path) from public.profiles p where p.id=m.user_id),
           'new',true) x
       from public.chat_convs c
-      cross join lateral (select count(*)::int n from public.chat_messages mm where mm.conv_id=c.id and mm.deleted_at is null and mm.user_id is distinct from u and not mm.sys
+      -- bara chattar där man nämnts med @ i ett oläst meddelande
+      cross join lateral (select count(*)::int n, max(mm.id) mid from public.chat_messages mm where mm.conv_id=c.id and mm.deleted_at is null and mm.user_id is distinct from u and not mm.sys
+            and u = any(coalesce(mm.mentions,'{}'::uuid[]))
             and mm.created_at>coalesce((select rd.read_at from public.chat_reads rd where rd.conv_id=c.id and rd.user_id=u),now()-interval '7 days')) q
-      cross join lateral (select * from public.chat_messages mm where mm.conv_id=c.id and not mm.sys and mm.user_id is distinct from u order by mm.id desc limit 1) m
+      cross join lateral (select * from public.chat_messages mm where mm.id=q.mid) m
       where c.team_id=p_team and q.n>0 and public.chat_can_read(c.id)
         and (c.kind in ('team','rel') or exists(select 1 from public.chat_members cm where cm.conv_id=c.id and cm.user_id=u))
       union all

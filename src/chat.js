@@ -232,7 +232,7 @@ async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)r
   if(!body&&!extra)return;V.sending=true;const btn=$('.chsend');if(btn)btn.disabled=true;
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
-    else{const ms=mCollect(inp);await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null}
+    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;if(ms.length)pushSend('chat',mid)}
     inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
   catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}

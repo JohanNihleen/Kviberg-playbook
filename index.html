@@ -1347,6 +1347,28 @@ html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.
 .nfe{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .nfe .nic{display:block;width:34px;height:34px;opacity:.5}
 .nfft{text-align:center;font-size:13px;margin-top:14px}
+/* push */
+.nftop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nftop h1{margin-bottom:8px}
+.nfpc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--panel);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.nfpc>div{flex:1 1 220px}
+.nfpc b{display:block;font-size:15px}
+.nfpc p{margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
+.nfpc.ok{background:color-mix(in srgb,#2f7d4f 12%,var(--bg))}
+.nfpst{flex-basis:100%;margin:0;font-size:13.5px;color:var(--muted)}
+.nfpst:empty{display:none}
+.nfps h3{font:700 12px var(--fb);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 6px}
+.nfpdev{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border-radius:14px;padding:12px 14px}
+.nfpdev b,.nfpt b{display:block;font-size:15px}
+.nfpdev span,.nfpt small{display:block;font-size:13px;color:var(--muted)}
+.nfpt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.nfpt input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.nfpt input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.nfpt input:checked{background:var(--red)}
+.nfpt input:checked::after{transform:translateX(18px)}
+.nfpt input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.nfps #pstest{margin-top:14px}
+.nfps .nfpst{margin-top:10px}
 </style>
 </head>
 <body>
@@ -2804,7 +2826,7 @@ function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com
   $('#vcsend').onclick=async()=>{const b=tx.value.trim();if(!b){$('#vcst').textContent='Skriv något först.';tx.focus();return}
     const only=mOnlyTags(tx);if(only){$('#vcst').textContent='Taggar…';try{const msg=await vTagPeople(VP.v,only);tx.value='';mReset(tx);VP.cat=null;const pp=$('#vppl');if(pp){pp.innerHTML=vPplInner(VP.v);fillAv()}$('#vcst').textContent=msg}catch(e){$('#vcst').textContent=errMsg(e)}return}
     const v=$('#vv'),at=VP.cat!=null?VP.cat:v?v.currentTime:0;$('#vcst').textContent='Skickar…';
-    try{const ids=mCollect(tx);const cid=await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b,p_mentions:ids.length?ids:null});mNotify('v',cid,ids);VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
+    try{const ids=mCollect(tx);const cid=await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b,p_mentions:ids.length?ids:null});mNotify('v',cid,ids);pushSend('comment','v:'+cid);VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
   box.querySelector('.vcl')&&(box.querySelector('.vcl').onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
     const a=e.target.closest('[data-ca]');if(!a)return;const li=a.closest('[data-cid]'),id=+li.dataset.cid,c=VP.com.find(x=>x.id===id);
     if(a.dataset.ca==='del'){if(!a.dataset.ok){a.dataset.ok=1;a.textContent='Säker?';return}try{await rpc('video_comment_delete',{p_id:id});VP.com=VP.com.filter(x=>x.id!==id);VP.v.comments=VP.com.length;vComRender('Kommentaren är borttagen.');vMarks()}catch(er){$('#vcst').textContent=errMsg(er)}return}
@@ -3082,7 +3104,7 @@ async function vUpload(F,meta,N){
     await tusUpload(blob,row.path,blob.type&&/^video\//.test(blob.type)?blob.type:'video/mp4');
     if(UP.cancel)throw new Error('canceled');
     UP.phase='fin';upRender();
-    await rpc('video_ready',{p_id:row.id,p_duration:Math.min(dur,7260)});
+    await rpc('video_ready',{p_id:row.id,p_duration:Math.min(dur,7260)});pushSend('media',row.id);
     if(meta&&meta.people&&meta.people.length)mNotifyP(row.id);
     if(N&&N.on){try{note=(note?note+' ':'')+sentTxt(await vNotify(row.id,N.msg))}catch(e){note=(note?note+' ':'')+'Mejlet till laget skickades inte: '+errMsg(e)}}
     if(opfs)await opfs.rm();
@@ -3248,7 +3270,7 @@ async function imgUpload(F,meta,N){
     const{error}=await SB.storage.from('videos').upload(row.path,blob,{contentType:'image/jpeg'});if(error)throw error;
     if(UP.cancel)throw new Error('canceled');
     UP.pct=1;UP.done=blob.size;UP.phase='fin';upRender();
-    await rpc('video_ready',{p_id:row.id});
+    await rpc('video_ready',{p_id:row.id});pushSend('media',row.id);
     if(meta.people&&meta.people.length)mNotifyP(row.id);
     if(N&&N.on){try{note=sentTxt(await vNotify(row.id,N.msg))}catch(e){note='Mejlet till laget skickades inte: '+errMsg(e)}}
     UP=null;upRender();VD=null;return{id:row.id,note};
@@ -3278,7 +3300,7 @@ async function vTagPeople(v,ids){const P=await rpc('video_people_add',{p_video:v
   const n=(PPL&&PPL.list||[]).filter(p=>ids.includes(p.id)).map(pName);return n.length?n.join(', ')+(n.length>1?' är taggade':' är taggad')+' i videon.':'Taggad i videon.'}
 function vPplInner(v){const me=ME&&ME.profile&&ME.profile.id,L=v.people||[];if(!L.length)return '';
   return `<span class="fine">Med i videon:</span>${L.map(p=>`<span class="vpp">${avHTML(p,'sm')}${esc(pName(p))}${v.can_manage||p.id===me?`<button type="button" class="vppx" data-unpp="${esc(p.id)}" aria-label="Ta bort ${esc(pName(p))} från videon">✕</button>`:''}</span>`).join('')}`}
-async function mNotifyP(video){if(!video)return;try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src:'p',video})})}catch(e){}}
+async function mNotifyP(video){if(!video)return;pushSend('people',video);try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src:'p',video})})}catch(e){}}
 /* @-väljare på ett textfält */
 function mAttach(inp,tr='@',src=null){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1,tr,src};
   const host=inp.parentElement;host.classList.add('mhost');
@@ -3492,7 +3514,7 @@ async function vfComSend(){const F=FV;if(!F||!F.cs)return;const inp=$('#vfcsi'),
   if(it.k==='v'){const only=mOnlyTags(inp);if(only){btn.disabled=true;try{const msg=await vTagPeople(it.o,only);inp.value='';mReset(inp);const w=F.slides[c.i]&&F.slides[c.i].querySelector('.vfwith');if(w)w.innerHTML=fWith(it);vfComRender(msg)}catch(e){vfComRender(errMsg(e))}finally{btn.disabled=false}return}}
   const ids=mCollect(inp),pm=ids.length?ids:null;
   try{const cid=it.k==='v'?await rpc('video_comment_add',{p_video:it.id,p_team:CUR.id,p_at:at,p_body:body,p_mentions:pm}):await rpc('feed_comment_add',{p_team:CUR.id,p_kind:it.k,p_id:it.id,p_body:body,p_mentions:pm});
-    mNotify(it.k==='v'?'v':'f',cid,ids);mReset(inp);
+    mNotify(it.k==='v'?'v':'f',cid,ids);pushSend('comment',(it.k==='v'?'v':'f')+':'+cid);mReset(inp);
     const C=await fComList(it);if(F.cs!==c)return;c.com=C;c.at=null;it.last=Date.now();inp.value='';$('#vfcsat').hidden=true;vfComRender();const l=$('#vfcsl');l.scrollTop=l.scrollHeight}
   catch(e){if(F.cs===c)vfComRender(errMsg(e))}finally{btn.disabled=false}}
 async function vfComDel(b){const F=FV;if(!F||!F.cs)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Säker?';return}
@@ -3797,7 +3819,7 @@ async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)r
   if(!body&&!extra)return;V.sending=true;const btn=$('.chsend');if(btn)btn.disabled=true;
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
-    else{const ms=mCollect(inp);await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null}
+    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;if(ms.length)pushSend('chat',mid)}
     inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
   catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}
@@ -3881,7 +3903,7 @@ function nfSec(t){const a=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear
 const NFW={v:'videon',t:'kombinationen',x:'övningen'};
 function nfText(x){const by=x.by?esc(pName(x.by)||'Någon'):'',q=s=>s?`<span class="nfq">${esc(s)}</span>`:'';
   switch(x.k){
-    case 'chat':return {t:`<b>${esc(x.title||'Chatt')}</b>`,s:(x.by&&x.ckind!=='dm'?esc(x.by.first_name||'')+': ':'')+esc(x.body||''),m:x.n>1?x.n+' olästa':'1 oläst'};
+    case 'chat':return {t:`<b>${by||'Någon'}</b> nämnde dig i <b>${esc(x.ckind==='dm'?'er privata chatt':x.title||'chatten')}</b>`,s:q(x.body),m:x.n>1?x.n+' omnämnanden':''};
     case 'pass':{const d=x.day?new Date(x.day+'T12:00').toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'}):'';
       return {t:`${by?`<b>${by}</b> lade ut ett pass: `:'Nytt pass: '}<b>${esc(x.title)}</b>`,s:esc([d,x.time,x.place].filter(Boolean).join(' · '))}}
     case 'media':{const n=x.n||1,img=n-(x.vids||0);
@@ -3897,7 +3919,8 @@ function nfRow(x,i){const g=nfGroup(x),T=nfText(x);
   return `<a class="nfr${x.new?' new':''}" href="${esc(nfHref(x))}" data-nf="${i}"><span class="nfav">${av}${x.by?`<span class="nfk k${g}">${navIc(NFK[g][0])}</span>`:''}</span>
     <span class="nft"><span class="nfl">${T.t}</span>${T.s?`<span class="nfs">${T.s}</span>`:''}<span class="nfm">${esc(nfAgo(x.at))}${T.m?' · '+esc(T.m):''}</span></span>${x.new?'<i class="nfdot" aria-label="Ny"></i>':''}</a>`}
 async function notifPage(){
-  root.innerHTML=header()+`<main class="g"><div class="wrap nfw"><h1>Notiser</h1><div id="nfbody"><p class="muted">Hämtar…</p></div></div></main>`;bindHeader();
+  root.innerHTML=header()+`<main class="g"><div class="wrap nfw"><div class="nftop"><h1>Notiser</h1><button type="button" class="btn sm" id="nfset">Inställningar</button></div><div id="nfpush"></div><div id="nfbody"><p class="muted">Hämtar…</p></div></div></main>`;bindHeader();
+  $('#nfset').onclick=()=>pushSettings();pushCard();
   if(!NF||NF.team!==CUR.id||Date.now()-NF.at>5e3)await nfLoad();
   if(location.hash!=='#notiser')return;
   nfRender();
@@ -3918,6 +3941,61 @@ function nfRender(){const b=$('#nfbody');if(!b)return;
     const r=e.target.closest('[data-nf]');if(!r)return;const x=NF.items[+r.dataset.nf];if(!x)return;
     if(x.k==='mention'&&x.new&&x._m){x._m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);if(MN)MN.list.forEach(m=>{if(String(m.id)===String(x.id))m.seen=true});mnBadge();mnSeenRpc([x._m])}
     x.new=false;if(NF)NF.at=0}}
+/* ---------- pushnotiser ---------- */
+const PUSH_URL=SB_BASE+'/functions/v1/push';
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
+const pushIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let PUSHREG=null;
+if('serviceWorker' in navigator&&isSecureContext){
+  navigator.serviceWorker.register('sw.js').then(r=>{PUSHREG=r}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const h=e.data&&e.data.kvNav;if(typeof h==='string'&&h.startsWith('#')&&location.hash!==h)location.hash=h})}
+async function pushCall(o){const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(await token()||SB_KEY)},body:JSON.stringify(o)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'push_failed');return d}
+/* berätta för servern att något hänt; den räknar själv ut vilka som ska få push (tyst, i bakgrunden) */
+function pushSend(kind,ref){if(!ME||ref==null||ref==='')return;pushCall({a:'send',kind,ref:String(ref)}).catch(()=>{})}
+async function pushSub(){if(!pushOk())return null;const r=PUSHREG||await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushEnable(){
+  if(!pushOk())throw new Error('Den här webbläsaren stöder inte pushnotiser.');
+  const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(perm!=='granted')throw new Error(perm==='denied'?'Notiser är blockerade. Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar.':'Du behöver tillåta notiser för att få push.');
+  const reg=PUSHREG||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const{key}=await pushCall({a:'key'});
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==key){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const j=sub.toJSON();await rpc('push_sub_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)});
+  return sub}
+async function pushDisable(){const s=await pushSub();if(!s)return;try{await rpc('push_sub_del',{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}
+/* kort överst i notiscentret */
+async function pushCard(){const el=$('#nfpush');if(!el)return;
+  if(!pushOk()){
+    el.innerHTML=pushIOS()&&!pushStandalone()?`<div class="nfpc"><b>Få notiser i mobilen</b><p>På iPhone fungerar push när appen ligger på hemskärmen: tryck på <b>Dela</b> <span aria-hidden="true">⬆︎</span> i Safari, välj <b>Lägg till på hemskärmen</b> och öppna e-Playbook därifrån. Aktivera sedan här.</p></div>`:'';return}
+  const s=await pushSub().catch(()=>null);
+  if(s&&Notification.permission==='granted'){el.innerHTML='';rpc('push_sub_save',(j=>({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)}))(s.toJSON())).catch(()=>{});return}
+  if(Notification.permission==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är blockerade</b><p>Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar för att få push.</p></div>';return}
+  el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>När någon nämner dig i chatten, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
+  $('#nfpon').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#nfpst').textContent='Aktiverar…';
+    try{await pushEnable();el.innerHTML='<div class="nfpc ok"><b>Push är på för den här enheten</b><p>Ändra vad du får notiser om under Inställningar.</p></div>'}catch(x){b.disabled=false;$('#nfpst').textContent=x.message||errMsg(x)}}}
+/* inställningar (blad) */
+async function pushSettings(){
+  const has=pushOk()&&!!(await pushSub().catch(()=>null))&&Notification.permission==='granted';
+  let P={chat:true,pass:true,media:true,tag:true,devices:0};try{P=await rpc('push_prefs_get')}catch(e){}
+  const rel=ROLE==='relative';
+  const T=[['chat','Chatt','När någon nämner dig med @ i en chatt'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
+  const body=`<div class="nfps">
+    <div class="nfpdev"><div><b>Den här enheten</b><span>${has?'Push är på':pushOk()?'Push är av':pushIOS()&&!pushStandalone()?'Lägg appen på hemskärmen först':'Stöds inte i den här webbläsaren'}</span></div>${pushOk()?`<button type="button" class="btn sm${has?'':' pri'}" id="psdev">${has?'Stäng av':'Aktivera'}</button>`:''}</div>
+    <h3>Skicka push om</h3>${T.map(([k,l,d])=>`<label class="nfpt"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-pk="${k}"${P[k]?' checked':''}></label>`).join('')}
+    ${has?'<button type="button" class="btn sm" id="pstest">Skicka en testnotis</button>':''}<p class="nfpst" id="psst" role="status"></p></div>`;
+  chSheet('Notisinställningar',body);
+  const w=$('.chsheet'),st=t=>{const p=w.querySelector('#psst');if(p)p.textContent=t};
+  w.querySelectorAll('[data-pk]').forEach(c=>c.onchange=async()=>{const o={};w.querySelectorAll('[data-pk]').forEach(x=>o[x.dataset.pk]=x.checked);
+    try{await rpc('push_prefs_set',{p:o});st('Sparat.')}catch(e){st(errMsg(e))}});
+  const dv=w.querySelector('#psdev');if(dv)dv.onclick=async()=>{dv.disabled=true;st(has?'Stänger av…':'Aktiverar…');
+    try{if(has)await pushDisable();else await pushEnable();chSheetClose();pushSettings();pushCard()}catch(x){dv.disabled=false;st(x.message||errMsg(x))}};
+  const ts=w.querySelector('#pstest');if(ts)ts.onclick=async()=>{ts.disabled=true;st('Skickar…');
+    try{const d=await pushCall({a:'test'});st(d.sent?'Skickat – notisen ska komma inom några sekunder.':'Ingen enhet tog emot notisen. Prova att stänga av och aktivera igen.')}catch(x){st(x.message||errMsg(x))}finally{ts.disabled=false}}}
 
 /* ================= ÖVNINGAR: motor, bank, visning, editor, utskrift =================
    anim v2 = {v:2, court:'half'|'full', pcs:[{id,k:'p'|'gk'|'cone'|'ball',c,lab,at,h}], markers:[{t,note}], clips:[{id,p,t,s,d,to,via}]}
@@ -4874,7 +4952,7 @@ async function trSessionPage(id){
   const body=x=>({template:!!x.template,published:!!x.published,day:x.day||null,start:x.start||null,place:x.place||'',title:x.title||'',note:x.note||'',blocks:x.blocks||[]});
   const u=$('#truse');if(u)u.onclick=()=>peOpen({...clone(s),id:null,template:false,published:false,day:trToday()});
   const ed=$('#tred');if(ed)ed.onclick=()=>peOpen(clone(s));
-  const pb=$('#trpub');if(pb)pb.onclick=async()=>{pb.disabled=true;st('Sparar…');try{await rpc('tr_save',{p_team:CUR.id,p_id:s.id,p_body:body({...s,published:!s.published})});s.published=!s.published;NOTE=s.published?'Passet är publicerat – laget ser det nu.':'Passet är ett utkast igen.';trSessionPage(s.id)}catch(e){pb.disabled=false;st(errMsg(e))}};
+  const pb=$('#trpub');if(pb)pb.onclick=async()=>{pb.disabled=true;st('Sparar…');try{await rpc('tr_save',{p_team:CUR.id,p_id:s.id,p_body:body({...s,published:!s.published})});s.published=!s.published;if(s.published)pushSend('pass',s.id);NOTE=s.published?'Passet är publicerat – laget ser det nu.':'Passet är ett utkast igen.';trSessionPage(s.id)}catch(e){pb.disabled=false;st(errMsg(e))}};
   const cp=$('#trcp');if(cp)cp.onclick=()=>peOpen({...clone(s),id:null,published:false,day:'',title:s.title});
   const tp=$('#trtpl');if(tp)tp.onclick=async()=>{tp.disabled=true;st('Sparar mallen…');try{await rpc('tr_save',{p_team:CUR.id,p_id:null,p_body:body({...s,template:true,published:false,day:null})});TR=null;NOTE='Passet är sparat som mall i klubben.';TS.tab='mall';location.hash='#traning'}catch(e){tp.disabled=false;st(errMsg(e))}};
   root.querySelectorAll('[data-to]').forEach(b=>b.onclick=async()=>{b.closest('details').open=false;const t=others.find(x=>x.id===b.dataset.to);st('Kopierar…');
@@ -5037,7 +5115,7 @@ function peRender(){
     if(blocks.length>60){st('Ett pass kan ha högst 60 övningar och grupper sammanlagt.');return}
     root.querySelectorAll('.act2 button').forEach(b=>b.disabled=true);st('Sparar…');
     try{const id=await rpc('tr_save',{p_team:CUR.id,p_id:s.id||null,p_body:{template:!!s.template,published:!!pub,day:s.day||null,start:s.start||null,place:s.place||'',title:s.title||'',note:s.note||'',blocks}});
-      PE=null;TR=null;if(!String(s.note||'').trim())TRAI.delete(id),trAi(id);NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
+      PE=null;TR=null;if(pub&&!s.template)pushSend('pass',id);if(!String(s.note||'').trim())TRAI.delete(id),trAi(id);NOTE=s.template?'Mallen är sparad.':pub?'Passet är publicerat – laget ser det nu.':'Passet är sparat som utkast – bara tränare ser det.';location.hash='#p-'+id}
     catch(e){root.querySelectorAll('.act2 button').forEach(b=>b.disabled=false);st(errMsg(e))}};
   const sv=$('#pesave');if(sv)sv.onclick=()=>save(false);
   const dr=$('#pedraft');if(dr)dr.onclick=()=>save(false);

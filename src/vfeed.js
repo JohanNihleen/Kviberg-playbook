@@ -151,7 +151,7 @@ async function vfComSend(){const F=FV;if(!F||!F.cs)return;const inp=$('#vfcsi'),
   if(it.k==='v'){const only=mOnlyTags(inp);if(only){btn.disabled=true;try{const msg=await vTagPeople(it.o,only);inp.value='';mReset(inp);const w=F.slides[c.i]&&F.slides[c.i].querySelector('.vfwith');if(w)w.innerHTML=fWith(it);vfComRender(msg)}catch(e){vfComRender(errMsg(e))}finally{btn.disabled=false}return}}
   const ids=mCollect(inp),pm=ids.length?ids:null;
   try{const cid=it.k==='v'?await rpc('video_comment_add',{p_video:it.id,p_team:CUR.id,p_at:at,p_body:body,p_mentions:pm}):await rpc('feed_comment_add',{p_team:CUR.id,p_kind:it.k,p_id:it.id,p_body:body,p_mentions:pm});
-    mNotify(it.k==='v'?'v':'f',cid,ids);mReset(inp);
+    mNotify(it.k==='v'?'v':'f',cid,ids);pushSend('comment',(it.k==='v'?'v':'f')+':'+cid);mReset(inp);
     const C=await fComList(it);if(F.cs!==c)return;c.com=C;c.at=null;it.last=Date.now();inp.value='';$('#vfcsat').hidden=true;vfComRender();const l=$('#vfcsl');l.scrollTop=l.scrollHeight}
   catch(e){if(F.cs===c)vfComRender(errMsg(e))}finally{btn.disabled=false}}
 async function vfComDel(b){const F=FV;if(!F||!F.cs)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Säker?';return}

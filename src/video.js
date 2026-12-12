@@ -226,7 +226,7 @@ function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com
   $('#vcsend').onclick=async()=>{const b=tx.value.trim();if(!b){$('#vcst').textContent='Skriv något först.';tx.focus();return}
     const only=mOnlyTags(tx);if(only){$('#vcst').textContent='Taggar…';try{const msg=await vTagPeople(VP.v,only);tx.value='';mReset(tx);VP.cat=null;const pp=$('#vppl');if(pp){pp.innerHTML=vPplInner(VP.v);fillAv()}$('#vcst').textContent=msg}catch(e){$('#vcst').textContent=errMsg(e)}return}
     const v=$('#vv'),at=VP.cat!=null?VP.cat:v?v.currentTime:0;$('#vcst').textContent='Skickar…';
-    try{const ids=mCollect(tx);const cid=await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b,p_mentions:ids.length?ids:null});mNotify('v',cid,ids);VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
+    try{const ids=mCollect(tx);const cid=await rpc('video_comment_add',{p_video:VP.v.id,p_team:CUR.id,p_at:at,p_body:b,p_mentions:ids.length?ids:null});mNotify('v',cid,ids);pushSend('comment','v:'+cid);VP.cat=null;await vComments();const s=$('#vcst');if(s)s.textContent='Kommentaren är sparad.'}catch(e){$('#vcst').textContent=errMsg(e)}};
   box.querySelector('.vcl')&&(box.querySelector('.vcl').onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
     const a=e.target.closest('[data-ca]');if(!a)return;const li=a.closest('[data-cid]'),id=+li.dataset.cid,c=VP.com.find(x=>x.id===id);
     if(a.dataset.ca==='del'){if(!a.dataset.ok){a.dataset.ok=1;a.textContent='Säker?';return}try{await rpc('video_comment_delete',{p_id:id});VP.com=VP.com.filter(x=>x.id!==id);VP.v.comments=VP.com.length;vComRender('Kommentaren är borttagen.');vMarks()}catch(er){$('#vcst').textContent=errMsg(er)}return}
@@ -504,7 +504,7 @@ async function vUpload(F,meta,N){
     await tusUpload(blob,row.path,blob.type&&/^video\//.test(blob.type)?blob.type:'video/mp4');
     if(UP.cancel)throw new Error('canceled');
     UP.phase='fin';upRender();
-    await rpc('video_ready',{p_id:row.id,p_duration:Math.min(dur,7260)});
+    await rpc('video_ready',{p_id:row.id,p_duration:Math.min(dur,7260)});pushSend('media',row.id);
     if(meta&&meta.people&&meta.people.length)mNotifyP(row.id);
     if(N&&N.on){try{note=(note?note+' ':'')+sentTxt(await vNotify(row.id,N.msg))}catch(e){note=(note?note+' ':'')+'Mejlet till laget skickades inte: '+errMsg(e)}}
     if(opfs)await opfs.rm();
@@ -670,7 +670,7 @@ async function imgUpload(F,meta,N){
     const{error}=await SB.storage.from('videos').upload(row.path,blob,{contentType:'image/jpeg'});if(error)throw error;
     if(UP.cancel)throw new Error('canceled');
     UP.pct=1;UP.done=blob.size;UP.phase='fin';upRender();
-    await rpc('video_ready',{p_id:row.id});
+    await rpc('video_ready',{p_id:row.id});pushSend('media',row.id);
     if(meta.people&&meta.people.length)mNotifyP(row.id);
     if(N&&N.on){try{note=sentTxt(await vNotify(row.id,N.msg))}catch(e){note='Mejlet till laget skickades inte: '+errMsg(e)}}
     UP=null;upRender();VD=null;return{id:row.id,note};

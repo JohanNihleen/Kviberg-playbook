@@ -36,7 +36,7 @@ function nfSec(t){const a=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear
 const NFW={v:'videon',t:'kombinationen',x:'övningen'};
 function nfText(x){const by=x.by?esc(pName(x.by)||'Någon'):'',q=s=>s?`<span class="nfq">${esc(s)}</span>`:'';
   switch(x.k){
-    case 'chat':return {t:`<b>${esc(x.title||'Chatt')}</b>`,s:(x.by&&x.ckind!=='dm'?esc(x.by.first_name||'')+': ':'')+esc(x.body||''),m:x.n>1?x.n+' olästa':'1 oläst'};
+    case 'chat':return {t:`<b>${by||'Någon'}</b> nämnde dig i <b>${esc(x.ckind==='dm'?'er privata chatt':x.title||'chatten')}</b>`,s:q(x.body),m:x.n>1?x.n+' omnämnanden':''};
     case 'pass':{const d=x.day?new Date(x.day+'T12:00').toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'}):'';
       return {t:`${by?`<b>${by}</b> lade ut ett pass: `:'Nytt pass: '}<b>${esc(x.title)}</b>`,s:esc([d,x.time,x.place].filter(Boolean).join(' · '))}}
     case 'media':{const n=x.n||1,img=n-(x.vids||0);
@@ -52,7 +52,8 @@ function nfRow(x,i){const g=nfGroup(x),T=nfText(x);
   return `<a class="nfr${x.new?' new':''}" href="${esc(nfHref(x))}" data-nf="${i}"><span class="nfav">${av}${x.by?`<span class="nfk k${g}">${navIc(NFK[g][0])}</span>`:''}</span>
     <span class="nft"><span class="nfl">${T.t}</span>${T.s?`<span class="nfs">${T.s}</span>`:''}<span class="nfm">${esc(nfAgo(x.at))}${T.m?' · '+esc(T.m):''}</span></span>${x.new?'<i class="nfdot" aria-label="Ny"></i>':''}</a>`}
 async function notifPage(){
-  root.innerHTML=header()+`<main class="g"><div class="wrap nfw"><h1>Notiser</h1><div id="nfbody"><p class="muted">Hämtar…</p></div></div></main>`;bindHeader();
+  root.innerHTML=header()+`<main class="g"><div class="wrap nfw"><div class="nftop"><h1>Notiser</h1><button type="button" class="btn sm" id="nfset">Inställningar</button></div><div id="nfpush"></div><div id="nfbody"><p class="muted">Hämtar…</p></div></div></main>`;bindHeader();
+  $('#nfset').onclick=()=>pushSettings();pushCard();
   if(!NF||NF.team!==CUR.id||Date.now()-NF.at>5e3)await nfLoad();
   if(location.hash!=='#notiser')return;
   nfRender();
@@ -73,3 +74,58 @@ function nfRender(){const b=$('#nfbody');if(!b)return;
     const r=e.target.closest('[data-nf]');if(!r)return;const x=NF.items[+r.dataset.nf];if(!x)return;
     if(x.k==='mention'&&x.new&&x._m){x._m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);if(MN)MN.list.forEach(m=>{if(String(m.id)===String(x.id))m.seen=true});mnBadge();mnSeenRpc([x._m])}
     x.new=false;if(NF)NF.at=0}}
+/* ---------- pushnotiser ---------- */
+const PUSH_URL=SB_BASE+'/functions/v1/push';
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
+const pushIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let PUSHREG=null;
+if('serviceWorker' in navigator&&isSecureContext){
+  navigator.serviceWorker.register('sw.js').then(r=>{PUSHREG=r}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{const h=e.data&&e.data.kvNav;if(typeof h==='string'&&h.startsWith('#')&&location.hash!==h)location.hash=h})}
+async function pushCall(o){const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(await token()||SB_KEY)},body:JSON.stringify(o)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'push_failed');return d}
+/* berätta för servern att något hänt; den räknar själv ut vilka som ska få push (tyst, i bakgrunden) */
+function pushSend(kind,ref){if(!ME||ref==null||ref==='')return;pushCall({a:'send',kind,ref:String(ref)}).catch(()=>{})}
+async function pushSub(){if(!pushOk())return null;const r=PUSHREG||await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushEnable(){
+  if(!pushOk())throw new Error('Den här webbläsaren stöder inte pushnotiser.');
+  const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(perm!=='granted')throw new Error(perm==='denied'?'Notiser är blockerade. Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar.':'Du behöver tillåta notiser för att få push.');
+  const reg=PUSHREG||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const{key}=await pushCall({a:'key'});
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==key){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const j=sub.toJSON();await rpc('push_sub_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)});
+  return sub}
+async function pushDisable(){const s=await pushSub();if(!s)return;try{await rpc('push_sub_del',{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}
+/* kort överst i notiscentret */
+async function pushCard(){const el=$('#nfpush');if(!el)return;
+  if(!pushOk()){
+    el.innerHTML=pushIOS()&&!pushStandalone()?`<div class="nfpc"><b>Få notiser i mobilen</b><p>På iPhone fungerar push när appen ligger på hemskärmen: tryck på <b>Dela</b> <span aria-hidden="true">⬆︎</span> i Safari, välj <b>Lägg till på hemskärmen</b> och öppna e-Playbook därifrån. Aktivera sedan här.</p></div>`:'';return}
+  const s=await pushSub().catch(()=>null);
+  if(s&&Notification.permission==='granted'){el.innerHTML='';rpc('push_sub_save',(j=>({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)}))(s.toJSON())).catch(()=>{});return}
+  if(Notification.permission==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är blockerade</b><p>Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar för att få push.</p></div>';return}
+  el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>När någon nämner dig i chatten, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
+  $('#nfpon').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#nfpst').textContent='Aktiverar…';
+    try{await pushEnable();el.innerHTML='<div class="nfpc ok"><b>Push är på för den här enheten</b><p>Ändra vad du får notiser om under Inställningar.</p></div>'}catch(x){b.disabled=false;$('#nfpst').textContent=x.message||errMsg(x)}}}
+/* inställningar (blad) */
+async function pushSettings(){
+  const has=pushOk()&&!!(await pushSub().catch(()=>null))&&Notification.permission==='granted';
+  let P={chat:true,pass:true,media:true,tag:true,devices:0};try{P=await rpc('push_prefs_get')}catch(e){}
+  const rel=ROLE==='relative';
+  const T=[['chat','Chatt','När någon nämner dig med @ i en chatt'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
+  const body=`<div class="nfps">
+    <div class="nfpdev"><div><b>Den här enheten</b><span>${has?'Push är på':pushOk()?'Push är av':pushIOS()&&!pushStandalone()?'Lägg appen på hemskärmen först':'Stöds inte i den här webbläsaren'}</span></div>${pushOk()?`<button type="button" class="btn sm${has?'':' pri'}" id="psdev">${has?'Stäng av':'Aktivera'}</button>`:''}</div>
+    <h3>Skicka push om</h3>${T.map(([k,l,d])=>`<label class="nfpt"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-pk="${k}"${P[k]?' checked':''}></label>`).join('')}
+    ${has?'<button type="button" class="btn sm" id="pstest">Skicka en testnotis</button>':''}<p class="nfpst" id="psst" role="status"></p></div>`;
+  chSheet('Notisinställningar',body);
+  const w=$('.chsheet'),st=t=>{const p=w.querySelector('#psst');if(p)p.textContent=t};
+  w.querySelectorAll('[data-pk]').forEach(c=>c.onchange=async()=>{const o={};w.querySelectorAll('[data-pk]').forEach(x=>o[x.dataset.pk]=x.checked);
+    try{await rpc('push_prefs_set',{p:o});st('Sparat.')}catch(e){st(errMsg(e))}});
+  const dv=w.querySelector('#psdev');if(dv)dv.onclick=async()=>{dv.disabled=true;st(has?'Stänger av…':'Aktiverar…');
+    try{if(has)await pushDisable();else await pushEnable();chSheetClose();pushSettings();pushCard()}catch(x){dv.disabled=false;st(x.message||errMsg(x))}};
+  const ts=w.querySelector('#pstest');if(ts)ts.onclick=async()=>{ts.disabled=true;st('Skickar…');
+    try{const d=await pushCall({a:'test'});st(d.sent?'Skickat – notisen ska komma inom några sekunder.':'Ingen enhet tog emot notisen. Prova att stänga av och aktivera igen.')}catch(x){st(x.message||errMsg(x))}finally{ts.disabled=false}}}
