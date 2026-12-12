@@ -52,11 +52,29 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 
 /* ---------- sidhuvud ---------- */
 function navItems(){
-  if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE==='relative')return[['feed','#feed','Feed'],['videor','#videor','Media'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden']];
-  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden']);
+  if(!ME)return ROLE?[['start','#','Nyheter'],['traning','#traning','Träning'],['home','#kombinationer','Kombinationer']]:[];const it=[];
+  if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['videor','#videor','Media']];
+  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media'],['home','#kombinationer','Kombinationer']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
+/* ikoner för menyn (syns i bottenmenyn på mobil) */
+const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/>',
+  chatt:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  feed:'<path d="M9 6.5l9.5 5.5L9 17.5z" fill="currentColor"/>',
+  traning:'<circle cx="12" cy="14" r="7"/><path d="M12 10.5V14l2.2 2.2M10 3h4M12 3v4"/>',
+  videor:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/>',
+  home:'<circle cx="6" cy="18" r="2.2"/><path d="M8 16l8-8M12 8h4v4M15 16.5l3.5 3.5M18.5 16.5L15 20"/>',
+  ovningar:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/>',
+  mer:'<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>'};
+const navIc=k=>`<svg class="nic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]||''}</svg>`;
+/* huvudmenyn: överst på dator; på mobil en bottenmeny med Feed som stor knapp i mitten och resten under "Mer" */
+function navHTML(it,cur){
+  const A=([k,h,l,b,bl],cls='')=>`<a href="${h}" data-nav="${k}"${cls?` class="${cls}"`:''}${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="nl">${esc(l)}</span>${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`;
+  const fi=it.findIndex(x=>x[0]==='feed');
+  if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
+  const L=it.slice(0,fi),R=it.slice(fi+1),more=R.length>2?R.slice(2):[],main=more.length?R.slice(0,2):R;
+  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${navIc(k)}${esc(l)}</a>`).join('')}</div></details>`:'';
+  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
 /* administration ligger i kontomenyn */
 function acctItems(){const it=[];
   if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',(DATA.pending||0)+(DATA.reports||0),'väntar på dig']);
@@ -76,7 +94,7 @@ function header(){
   const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE&&ROLE!=='relative'?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED||XE||PE?[]:navItems();
-  const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
+  const nav=it.length>1?navHTML(it,cur):'';
   return `<header class="top g${nav?' hasnav':''}"><div class="wrap"><div class="tl"><a class="brand" href="#">${crest({logo:TEAM.logo,name:TEAM.name})}<span class="bn">${esc(TEAM.name)}</span>${!ME&&TEAM.team?` <span>${esc(TEAM.team)}</span>`:''}</a>${tp}</div><div class="who">${who}</div></div>${nav}</header>`;
 }
 function bindHeader(){

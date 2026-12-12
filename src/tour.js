@@ -5,7 +5,7 @@ function tourSteps(){
   const m=canManage(),coach=canEdit(),lag=(CUR&&CUR.name)||'laget',act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const S=[];
   S.push({t:'Välkommen till e-Playbook!',logo:1,b:`<p>e-Playbook är <b>${esc(lag)}</b>${/s$/i.test(lag)?'':/[A-ZÅÄÖ0-9]$/.test(lag)?':s':'s'} egen playbook. Här samlas allt ni behöver för att utvecklas tillsammans: kombinationer, träningar och videor på ett ställe.</p><p>Syftet är enkelt: att alla ska veta sitt jobb och komma till träning och match förberedda. För din utveckling och kärlek till sporten.</p><p class="tmut">Guiden tar under en minut.</p>`});
-  S.push({sel:'.tnav a[data-nav=start]',t:'Start – det senaste i laget',b:`<p>Här ser du kommande träningar, nya videor, nya kombinationer${m?' och nya övningar':''}. Röda siffror visar vad som är nytt sedan sist.</p>`});
+  S.push({sel:'.tnav a[data-nav=start]',t:'Nyheter – det senaste i laget',b:`<p>Här ser du kommande träningar, nya videor, nya kombinationer${m?' och nya övningar':''}. Röda siffror visar vad som är nytt sedan sist.</p>`});
   if(ME)S.push({sel:'.tnav a[data-nav=feed]',t:'Feed – allt i ett flöde',b:'<p>Lagets videor, kombinationer och övningar en i taget, som på TikTok. Svep upp för nästa, tryck för paus och dubbeltryck för att gilla.</p><p>Sortera på senaste, mest visade, senast kommenterade eller flest gillar.</p>'});
   S.push({sel:'.tnav a[data-nav=home]',t:'Kombinationer',b:`<p>Lagets anfall och försvar, animerade rörelse för rörelse. Välj din position under <b>Jag är</b>, så ser du exakt vad du ska göra och när.</p><p>Spela upp i lugn fart eller stega fram en rörelse i taget.</p>${coach?'<p class="tco"><b>Som tränare</b> skapar du nya kombinationer. Beskriv dem i text, så bygger Playbook AI animationen åt dig.</p>':''}`});
   S.push({sel:'.tnav a[data-nav=traning]',t:'Träning',b:`<p>Lagets träningspass: när, var och vad ni ska göra. Öppna ett pass för att se upplägget och hur varje övning går till.</p>${m?'<p class="tco"><b>Som tränare</b> bygger du pass av övningar och kombinationer, delar in i stationer, sparar mallar och skriver ut.</p>':''}`});
@@ -40,7 +40,8 @@ function tourStart(){
 function tourGo(d){if(!TOUR)return;const n=TOUR.i+d;if(n<0)return;if(n>=TOUR.steps.length)return tourEnd(true);TOUR.i=n;tourShow()}
 function tourShow(){
   const T=TOUR,s=T.steps[T.i],n=T.steps.length,c=T.el.querySelector('.tcard');
-  const tgt=s.sel&&document.querySelector(s.sel);
+  let tgt=s.sel&&document.querySelector(s.sel);
+  if(tgt&&!tgt.getClientRects().length)tgt=document.querySelector('.tnav .tmore summary'); /* gömd under Mer i bottenmenyn */
   if(tgt)tgt.scrollIntoView({block:'nearest',inline:'center'});
   c.innerHTML=`${s.logo?`<img class="tlogo" src="${esc(TEAM.logo||'logo.png')}" alt="">`:''}<div class="tprog" aria-label="Steg ${T.i+1} av ${n}">${T.steps.map((_,k)=>`<i${k===T.i?' class="on"':k<T.i?' class="done"':''}></i>`).join('')}</div>
   <h2 id="tourh">${esc(s.t)}</h2><div class="tbody">${s.b}</div>
@@ -53,13 +54,14 @@ function tourShow(){
 function tourPos(){
   if(!TOUR)return;
   const T=TOUR,s=T.steps[T.i],sp=T.el.querySelector('.tspot'),c=T.el.querySelector('.tcard');
-  const tgt=s.sel&&document.querySelector(s.sel);
+  let tgt=s.sel&&document.querySelector(s.sel);
+  if(tgt&&!tgt.getClientRects().length)tgt=document.querySelector('.tnav .tmore summary'); /* gömd under Mer i bottenmenyn */
   c.style.left=c.style.top='';
   if(!tgt){T.el.classList.add('free');return}
   T.el.classList.remove('free');
   const r=tgt.getBoundingClientRect(),p=6;
   Object.assign(sp.style,{left:(r.left-p)+'px',top:(r.top-p)+'px',width:(r.width+2*p)+'px',height:(r.height+2*p)+'px'});
-  if(MOB)return; /* mobil: kortet ligger som ett ark nedtill (css) */
+  if(MOB){T.el.classList.toggle('ttop',r.top>innerHeight*.55);return} /* mobil: kortet nedtill, eller upptill om målet sitter i bottenmenyn (css) */
   const cw=c.offsetWidth,ch=c.offsetHeight,W=innerWidth,H=innerHeight;
   let top=r.bottom+p+14;if(top+ch>H-12)top=Math.max(12,r.top-p-14-ch);
   const left=Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12);
