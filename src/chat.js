@@ -21,7 +21,7 @@ function chPrev(l){if(!l)return'<i>Inga meddelanden än</i>';if(l.deleted)return
   const t=l.body?esc(l.body):l.img?'📷 Bild':l.card?'🔗 Delat innehåll':'';return(who?`<b>${esc(who)}:</b> `:'')+t}
 async function chLoad(){CH=await rpc('chat_list',{p_team:CUR.id});CH.team=CUR.id;DATA.cnew=CH.convs.reduce((n,c)=>n+(c.unread|0),0);chBadge();chOrphans();return CH}
 function chBadge(){const a=document.querySelector('.tnav a[data-nav=chatt]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.cnew||0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n>99?'99+':n;b.setAttribute('aria-label',n+' olästa meddelanden')}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n>99?'99+':n;b.setAttribute('aria-label',n+' olästa meddelanden');navMore()}
 /* bilder från borttagna meddelanden städas bort av en tränare (lagring får bara tas bort av rätt person) */
 async function chOrphans(){if(!CH||!chMgr()||!CH.orphans||!CH.orphans.length||chOrphans.run)return;chOrphans.run=1;const P=CH.orphans.slice();CH.orphans=[];
   try{await SB.storage.from('chat').remove(P);await rpc('chat_orphans_done',{p_paths:P})}catch(e){}finally{chOrphans.run=0}}

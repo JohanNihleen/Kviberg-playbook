@@ -30,7 +30,7 @@ async function trLoad(){
 const trReady=()=>TR&&CUR&&TR.team===CUR.id;
 async function trEnsure(){if(!trReady())await trLoad()}
 function trBadge(){const a=document.querySelector('.tnav a[data-nav=traning]');if(!a)return;let b=a.querySelector('.bdg');const n=ME?DATA.tnew||0:0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya pass')}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya pass');navMore()}
 function trLoading(t){root.innerHTML=header()+`<main class="g"><div class="wrap"><div id="trp"><p class="muted">${esc(t)}</p></div></div></main>`;bindHeader()}
 function trBlk(b){
   if(b.k==='ex'){const e=TR&&TR.ex.get(b.ref);return e?{e,name:e.name}:{name:'Borttagen övning',gone:1}}

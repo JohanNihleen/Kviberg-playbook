@@ -56,7 +56,7 @@ async function mNotify(src,id,ids){if(!ids||!ids.length||!id)return;
 /* mina taggningar: märke på Start och lista på startsidan */
 async function mnLoad(){if(!ME||!CUR)return;const team=CUR.id;try{const L=await rpc('mentions_list',{p_team:team});if(!CUR||CUR.id!==team)return;MN={team,list:L||[]};DATA.mnew=MN.list.filter(m=>!m.seen).length;mnBadge()}catch(e){}}
 function mnBadge(){const a=document.querySelector('.tnav a[data-nav=start]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.mnew||0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny taggning':' nya taggningar'))}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny taggning':' nya taggningar'));navMore()}
 const MNW={v:'videon',t:'kombinationen',x:'övningen'};
 function mnHTML(){if(!ME||!MN||MN.team!==CUR.id)return '';const L=MN.list.filter(m=>!m.seen).slice(0,8);if(!L.length)return '';
   return `<section class="stsec stmn" id="st-mn"><div class="sthd"><h2>Du har blivit taggad (${L.length})</h2><button type="button" class="stall lnk" id="mnall">Markera som lästa</button></div><div class="panel hi">${L.map(m=>`<a class="mnrow" href="#${m.src==='p'?'feed':'feedc'}-${esc(m.kind)}-${esc(m.item_id)}" data-mn="${esc(m.id)}">${avHTML(m.by||{},'sm')}<div class="mt"><b>${esc(pName(m.by)||'Någon')}</b> <span class="muted">taggade dig ${m.src==='p'?'i':'på'} ${MNW[m.kind]||'inlägget'}${m.title?` <b>${esc(m.title)}</b>`:''} · ${esc(fmtDay(m.created_at))}</span>${m.body?`<p>${esc(String(m.body).slice(0,160))}</p>`:''}</div></a>`).join('')}</div></section>`}

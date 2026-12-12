@@ -60,21 +60,28 @@ function navItems(){
 /* ikoner för menyn (syns i bottenmenyn på mobil) */
 const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/>',
   chatt:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
-  feed:'<path d="M9 6.5l9.5 5.5L9 17.5z" fill="currentColor"/>',
+  feed:'<circle cx="12" cy="12" r="9.5"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/>',
   traning:'<circle cx="12" cy="14" r="7"/><path d="M12 10.5V14l2.2 2.2M10 3h4M12 3v4"/>',
   videor:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/>',
   home:'<circle cx="6" cy="18" r="2.2"/><path d="M8 16l8-8M12 8h4v4M15 16.5l3.5 3.5M18.5 16.5L15 20"/>',
   ovningar:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/>',
-  mer:'<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>'};
+  mer:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'};
 const navIc=k=>`<svg class="nic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]||''}</svg>`;
-/* huvudmenyn: överst på dator; på mobil en bottenmeny med Feed som stor knapp i mitten och resten under "Mer" */
+/* huvudmenyn: överst på dator; på mobil en bottenmeny (ljus, ikon + text) med Feed i mitten, lika många platser
+   på var sida och resten under "Mer" */
 function navHTML(it,cur){
   const A=([k,h,l,b,bl],cls='')=>`<a href="${h}" data-nav="${k}"${cls?` class="${cls}"`:''}${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="nl">${esc(l)}</span>${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`;
   const fi=it.findIndex(x=>x[0]==='feed');
   if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
-  const L=it.slice(0,fi),R=it.slice(fi+1),more=R.length>2?R.slice(2):[],main=more.length?R.slice(0,2):R;
-  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${navIc(k)}${esc(l)}</a>`).join('')}</div></details>`:'';
+  const L=it.slice(0,fi),R=it.slice(fi+1),cut=R.length>L.length?Math.max(0,L.length-1):R.length,main=R.slice(0,cut),more=R.slice(cut);
+  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(l)}</span></a>`).join('')}</div></details>`:'';
   return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
+/* Mer-knappen visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
+function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)return;let n=0;
+  document.querySelectorAll('.tnav a.nx').forEach(a=>{const b=a.querySelector('.bdg'),m=document.querySelector(`.tmm a[data-navm="${a.dataset.nav}"]`);let mb=m&&m.querySelector('.bdg');
+    if(b){n+=parseInt(b.textContent)||0;if(m){if(!mb){mb=document.createElement('span');mb.className='bdg';m.appendChild(mb)}mb.textContent=b.textContent}}else if(mb)mb.remove()});
+  let sb=s.querySelector('.bdg');if(!n){if(sb)sb.remove();return}
+  if(!sb){sb=document.createElement('span');sb.className='bdg';sb.setAttribute('aria-hidden','true');s.appendChild(sb)}sb.textContent=n>99?'99+':n}
 /* administration ligger i kontomenyn */
 function acctItems(){const it=[];
   if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',(DATA.pending||0)+(DATA.reports||0),'väntar på dig']);
@@ -102,6 +109,7 @@ function bindHeader(){
   const tb=$('#tourbtn');if(tb)tb.onclick=()=>{tb.closest('details').open=false;tourStart()};
   root.querySelectorAll('.tpm [data-team]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;if(b.dataset.team!==CUR.id)switchTeam(b.dataset.team)});
   root.querySelectorAll('.amenu a').forEach(a=>a.onclick=()=>{const d=a.closest('details');if(d)d.open=false});
+  navMore();
   const na=root.querySelector('.tnav a[aria-current]');if(na){const n=na.parentElement;n.scrollLeft=na.offsetLeft-(n.clientWidth-na.offsetWidth)/2}
   fillAv();
 }

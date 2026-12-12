@@ -1184,30 +1184,28 @@ main.chmain{padding:0!important;display:flex;flex-direction:column;min-height:0}
 .tnav .nic{display:none}
 .tnav .tg{display:contents}
 .tnav .tmore{display:none}
-html.mob .tnav{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:#111;border-top:1px solid #2a2a2a;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
-html.mob .top .tnav .wrap{display:flex;align-items:stretch;gap:0;overflow:visible;padding:0;margin:0;max-width:none;width:100%;min-height:62px}
-html.mob .tnav .tg{display:flex;flex:1;min-width:0}
-html.mob .tnav a,html.mob .tnav .tmore summary{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 7px;font-size:10.5px;font-weight:700;line-height:1.1;color:rgba(255,255,255,.62);border:0;border-radius:0;background:none;position:relative;min-height:0;cursor:pointer}
-html.mob .tnav .nic{display:block;width:24px;height:24px;flex:none}
+/* mobil: ljus bottenmeny – ikon över text, grått, aktiv i lagets färg, röd siffra uppe till höger på ikonen */
+html.mob .tnav{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--bg);color:var(--muted);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.05)}
+html.mob .top .tnav .wrap{display:flex;align-items:stretch;gap:0;overflow:visible;padding:0;margin:0;max-width:none;width:100%;min-height:64px}
+html.mob .tnav .tg{display:flex;flex:1 1 0;min-width:0}
+html.mob .tnav a,html.mob .tnav .tmore summary{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 2px 7px;font-size:12.5px;font-weight:500;line-height:1.1;color:var(--muted);border:0;border-radius:0;background:none;position:relative;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.mob .tnav .nic{display:block;width:28px;height:28px;flex:none;stroke-width:2.1}
 html.mob .tnav .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html.mob .tnav a[aria-current],html.mob .tnav .tmore summary[aria-current],html.mob .tnav .tmore[open] summary{color:#fff}
-html.mob .tnav a[aria-current]::before,html.mob .tnav .tmore summary[aria-current]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
-html.mob .tnav a .bdg{position:absolute;top:4px;left:calc(50% + 5px);margin:0}
+html.mob .tnav a[aria-current],html.mob .tnav .tmore summary[aria-current],html.mob .tnav .tmore[open] summary{color:var(--redt,var(--red))}
+html.mob .tnav a[aria-current] .nic{stroke-width:2.5}
+html.mob .tnav a .bdg,html.mob .tnav .tmore summary .bdg{position:absolute;top:3px;left:calc(50% + 6px);margin:0;min-width:22px;height:22px;font-size:12.5px;background:#d9434f;color:#fff;border:2px solid var(--bg)}
 html.mob .tnav a.nx{display:none}
-html.mob .tnav .tmore{display:flex;flex:1;min-width:0;position:relative}
+html.mob .tnav .tmore{display:flex;flex:1 1 0;min-width:0;position:relative}
 html.mob .tnav .tmore .amenu{top:auto;bottom:calc(100% + 10px);right:6px;min-width:220px}
-html.mob .tnav .tmore .amenu a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;font-weight:600;color:var(--ink);padding:12px 14px;border-radius:8px}
+html.mob .tnav .tmore .amenu a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;font-weight:600;color:var(--ink);padding:12px 14px;border-radius:8px}
 html.mob .tnav .tmore .amenu a .nic{width:22px;height:22px;color:var(--muted)}
+html.mob .tnav .tmore .amenu a .bdg{position:static;margin-left:auto;border:0}
 html.mob .tnav .tmore .amenu a[aria-current]{color:var(--redt,var(--red))}
-html.mob .tnav .tmore .amenu a::before{display:none}
-html.mob .tnav a.tfeed{flex:none;width:78px;color:#fff;justify-content:flex-end}
-html.mob .tnav a.tfeed .nic{width:58px;height:58px;padding:15px 13px 15px 16px;margin-top:-28px;border-radius:50%;background:var(--red);color:var(--on);box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 4px #111}
-html.mob .tnav a.tfeed::before{display:none}
-html.mob .tnav a:focus-visible,html.mob .tnav .tmore summary:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-html.mob body:has(.tnav){padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+html.mob .tnav a:focus-visible,html.mob .tnav .tmore summary:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+html.mob body:has(.tnav){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.mob.chon .tnav{display:none}
 html.mob.chon body{padding-bottom:0}
-html.mob body:has(.tnav) #upbar{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+html.mob body:has(.tnav) #upbar{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))!important;bottom:auto;left:8px!important;right:8px;border-radius:16px;padding-bottom:18px}
 </style>
 </head>
@@ -2025,21 +2023,28 @@ function navItems(){
 /* ikoner för menyn (syns i bottenmenyn på mobil) */
 const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/>',
   chatt:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
-  feed:'<path d="M9 6.5l9.5 5.5L9 17.5z" fill="currentColor"/>',
+  feed:'<circle cx="12" cy="12" r="9.5"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor"/>',
   traning:'<circle cx="12" cy="14" r="7"/><path d="M12 10.5V14l2.2 2.2M10 3h4M12 3v4"/>',
   videor:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/>',
   home:'<circle cx="6" cy="18" r="2.2"/><path d="M8 16l8-8M12 8h4v4M15 16.5l3.5 3.5M18.5 16.5L15 20"/>',
   ovningar:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/>',
-  mer:'<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>'};
+  mer:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'};
 const navIc=k=>`<svg class="nic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]||''}</svg>`;
-/* huvudmenyn: överst på dator; på mobil en bottenmeny med Feed som stor knapp i mitten och resten under "Mer" */
+/* huvudmenyn: överst på dator; på mobil en bottenmeny (ljus, ikon + text) med Feed i mitten, lika många platser
+   på var sida och resten under "Mer" */
 function navHTML(it,cur){
   const A=([k,h,l,b,bl],cls='')=>`<a href="${h}" data-nav="${k}"${cls?` class="${cls}"`:''}${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="nl">${esc(l)}</span>${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`;
   const fi=it.findIndex(x=>x[0]==='feed');
   if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
-  const L=it.slice(0,fi),R=it.slice(fi+1),more=R.length>2?R.slice(2):[],main=more.length?R.slice(0,2):R;
-  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${navIc(k)}${esc(l)}</a>`).join('')}</div></details>`:'';
+  const L=it.slice(0,fi),R=it.slice(fi+1),cut=R.length>L.length?Math.max(0,L.length-1):R.length,main=R.slice(0,cut),more=R.slice(cut);
+  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(l)}</span></a>`).join('')}</div></details>`:'';
   return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
+/* Mer-knappen visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
+function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)return;let n=0;
+  document.querySelectorAll('.tnav a.nx').forEach(a=>{const b=a.querySelector('.bdg'),m=document.querySelector(`.tmm a[data-navm="${a.dataset.nav}"]`);let mb=m&&m.querySelector('.bdg');
+    if(b){n+=parseInt(b.textContent)||0;if(m){if(!mb){mb=document.createElement('span');mb.className='bdg';m.appendChild(mb)}mb.textContent=b.textContent}}else if(mb)mb.remove()});
+  let sb=s.querySelector('.bdg');if(!n){if(sb)sb.remove();return}
+  if(!sb){sb=document.createElement('span');sb.className='bdg';sb.setAttribute('aria-hidden','true');s.appendChild(sb)}sb.textContent=n>99?'99+':n}
 /* administration ligger i kontomenyn */
 function acctItems(){const it=[];
   if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',(DATA.pending||0)+(DATA.reports||0),'väntar på dig']);
@@ -2067,6 +2072,7 @@ function bindHeader(){
   const tb=$('#tourbtn');if(tb)tb.onclick=()=>{tb.closest('details').open=false;tourStart()};
   root.querySelectorAll('.tpm [data-team]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;if(b.dataset.team!==CUR.id)switchTeam(b.dataset.team)});
   root.querySelectorAll('.amenu a').forEach(a=>a.onclick=()=>{const d=a.closest('details');if(d)d.open=false});
+  navMore();
   const na=root.querySelector('.tnav a[aria-current]');if(na){const n=na.parentElement;n.scrollLeft=na.offsetLeft-(n.clientWidth-na.offsetWidth)/2}
   fillAv();
 }
@@ -2468,7 +2474,7 @@ async function videoPage(){
 }
 async function vLoad(){VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id;DATA.vnew=VD.videos.filter(v=>v.status==='ready'&&!v.seen).length;vBadge()}
 function vBadge(){const a=document.querySelector('.tnav a[data-nav=videor]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.vnew||0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya videor')}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya videor');navMore()}
 function vSeenTxt(t){const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setHours(0,0,0,0);const d=Math.max(0,Math.round((n-a)/864e5));
   return d===0?'Du tittade idag':d===1?'Du tittade igår':'Du tittade för '+d+' dagar sedan'}
 function vCard(v){
@@ -3141,7 +3147,7 @@ async function mNotify(src,id,ids){if(!ids||!ids.length||!id)return;
 /* mina taggningar: märke på Start och lista på startsidan */
 async function mnLoad(){if(!ME||!CUR)return;const team=CUR.id;try{const L=await rpc('mentions_list',{p_team:team});if(!CUR||CUR.id!==team)return;MN={team,list:L||[]};DATA.mnew=MN.list.filter(m=>!m.seen).length;mnBadge()}catch(e){}}
 function mnBadge(){const a=document.querySelector('.tnav a[data-nav=start]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.mnew||0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny taggning':' nya taggningar'))}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny taggning':' nya taggningar'));navMore()}
 const MNW={v:'videon',t:'kombinationen',x:'övningen'};
 function mnHTML(){if(!ME||!MN||MN.team!==CUR.id)return '';const L=MN.list.filter(m=>!m.seen).slice(0,8);if(!L.length)return '';
   return `<section class="stsec stmn" id="st-mn"><div class="sthd"><h2>Du har blivit taggad (${L.length})</h2><button type="button" class="stall lnk" id="mnall">Markera som lästa</button></div><div class="panel hi">${L.map(m=>`<a class="mnrow" href="#${m.src==='p'?'feed':'feedc'}-${esc(m.kind)}-${esc(m.item_id)}" data-mn="${esc(m.id)}">${avHTML(m.by||{},'sm')}<div class="mt"><b>${esc(pName(m.by)||'Någon')}</b> <span class="muted">taggade dig ${m.src==='p'?'i':'på'} ${MNW[m.kind]||'inlägget'}${m.title?` <b>${esc(m.title)}</b>`:''} · ${esc(fmtDay(m.created_at))}</span>${m.body?`<p>${esc(String(m.body).slice(0,160))}</p>`:''}</div></a>`).join('')}</div></section>`}
@@ -3411,7 +3417,7 @@ function chPrev(l){if(!l)return'<i>Inga meddelanden än</i>';if(l.deleted)return
   const t=l.body?esc(l.body):l.img?'📷 Bild':l.card?'🔗 Delat innehåll':'';return(who?`<b>${esc(who)}:</b> `:'')+t}
 async function chLoad(){CH=await rpc('chat_list',{p_team:CUR.id});CH.team=CUR.id;DATA.cnew=CH.convs.reduce((n,c)=>n+(c.unread|0),0);chBadge();chOrphans();return CH}
 function chBadge(){const a=document.querySelector('.tnav a[data-nav=chatt]');if(!a)return;let b=a.querySelector('.bdg');const n=DATA.cnew||0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n>99?'99+':n;b.setAttribute('aria-label',n+' olästa meddelanden')}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n>99?'99+':n;b.setAttribute('aria-label',n+' olästa meddelanden');navMore()}
 /* bilder från borttagna meddelanden städas bort av en tränare (lagring får bara tas bort av rätt person) */
 async function chOrphans(){if(!CH||!chMgr()||!CH.orphans||!CH.orphans.length||chOrphans.run)return;chOrphans.run=1;const P=CH.orphans.slice();CH.orphans=[];
   try{await SB.storage.from('chat').remove(P);await rpc('chat_orphans_done',{p_paths:P})}catch(e){}finally{chOrphans.run=0}}
@@ -4487,7 +4493,7 @@ async function trLoad(){
 const trReady=()=>TR&&CUR&&TR.team===CUR.id;
 async function trEnsure(){if(!trReady())await trLoad()}
 function trBadge(){const a=document.querySelector('.tnav a[data-nav=traning]');if(!a)return;let b=a.querySelector('.bdg');const n=ME?DATA.tnew||0:0;
-  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya pass')}
+  if(!n){if(b)b.remove();return navMore()}if(!b){b=document.createElement('span');b.className='bdg';a.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+' nya pass');navMore()}
 function trLoading(t){root.innerHTML=header()+`<main class="g"><div class="wrap"><div id="trp"><p class="muted">${esc(t)}</p></div></div></main>`;bindHeader()}
 function trBlk(b){
   if(b.k==='ex'){const e=TR&&TR.ex.get(b.ref);return e?{e,name:e.name}:{name:'Borttagen övning',gone:1}}
