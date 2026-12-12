@@ -932,14 +932,14 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfinfo h2{margin:0 0 4px;font:600 15px/1.3 var(--fb);color:#fff}
 .vfdesc{margin:0 0 4px;font-size:14px;line-height:1.35;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vfmeta{margin:0;font-size:13px;opacity:.8}
-.vfact{position:absolute;right:8px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px;width:64px}
+.vfact{position:absolute;right:8px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;width:60px}
 .vfwho{margin-bottom:4px}
-.vfwho .av.vfav{width:48px;height:48px;font-size:17px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.vfbtn{border:0;background:none;color:#fff;font:700 13px var(--fb);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:0;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
-.vfbtn .vfic{width:40px;height:40px;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
-.vfbtn svg{width:36px;height:36px;fill:#fff;transition:fill .15s}
-.vfopen svg{width:30px;height:30px}
-.vfopen b{font-size:12px}
+.vfwho .av.vfav{width:42px;height:42px;font-size:15px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.vfbtn{border:0;background:none;color:#fff;font:700 12px var(--fb);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:0;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+.vfbtn .vfic{width:34px;height:34px;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.vfbtn svg{width:30px;height:30px;fill:#fff;transition:fill .15s}
+.vfopen svg{width:25px;height:25px}
+.vfopen b{font-size:11px}
 .vflike[aria-pressed=true] svg{fill:#fe2c55}
 .vflike.pop .vfic{animation:vfpop .4s ease-out}
 .vfbtn:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
@@ -998,9 +998,9 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vferr{position:absolute;left:20px;right:20px;top:45%;z-index:4;text-align:center;background:rgba(0,0,0,.7);padding:12px;border-radius:10px;margin:0}
 .vftop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
 .vftop>*{pointer-events:auto}
-.vfx{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:20px}
+.vfx{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:17px}
 .vfh{flex:1;text-align:center;font-size:13px;font-weight:600;opacity:.85}
-.vfsnd{border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:600 13px var(--fb);padding:9px 12px;cursor:pointer}
+.vfsnd{border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:600 12px var(--fb);padding:8px 11px;cursor:pointer}
 .vfsnd.off{background:#fff;color:#000}
 .vfx:focus-visible,.vfsnd:focus-visible,.vfnav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .vfnav{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
@@ -1013,8 +1013,8 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 @keyframes vfh{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.vfhint{animation:none}.vfpp{transition:none}}
 /* Feed: plusknapp för att lägga till video */
-.vfadd{width:40px;height:40px;flex:none;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;margin:0 3px;text-decoration:none}
-.vfadd svg{width:22px;height:22px}
+.vfadd{width:34px;height:34px;flex:none;border-radius:10px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.35);text-decoration:none}
+.vfadd svg{width:19px;height:19px}
 .vfadd:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* @-taggning */
 .mhost{position:relative}
@@ -3370,7 +3370,8 @@ function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${e
     <div class="vfact"><span class="vfwho" title="${esc(it.k==='t'?'Kombination i '+(it.by||''):(it.k==='x'?'Skapad av ':it.o.yt?'Länkad av ':'Uppladdad av ')+(it.by||''))}">${fAv(it)}</span>
       <button type="button" class="vfbtn vflike" data-like="${i}" aria-pressed="${it.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">${FIC.heart}</span><b>${it.likes}</b></button>
       ${ROLE==='relative'?'':`<button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>`}
-      <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${it.k==='v'&&isImg(it.o)?'bilden':{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a></div>
+      <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${it.k==='v'&&isImg(it.o)?'bilden':{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a>
+      ${ROLE==='relative'||!VD||VD.can_upload===false?'':'<a class="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a>'}</div>
     ${it.mn?mnOver(it,i):''}<div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`}
 
 function vfOpen(list,startKey,opt){
@@ -3380,7 +3381,7 @@ function vfOpen(list,startKey,opt){
   root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"${VD&&VD.can_upload===false?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}</div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
@@ -3407,7 +3408,7 @@ function vfOpen(list,startKey,opt){
   $('#vfcsi').onfocus=()=>{if(F.cs&&F.cs.v.k==='v'&&F.cs.at==null&&F.el){F.cs.at=F.el.currentTime||0;const p=$('#vfcsat');p.hidden=false;p.textContent='Kommentaren sparas vid '+fmtDur(F.cs.at)+' i videon'}};
   mAttach($('#vfcsi'));
   $('#vfcsf').onsubmit=e=>{e.preventDefault();vfComSend()};
-  $('#vfadd').onclick=()=>{UFROM=location.hash};
+  $('#vfs').addEventListener('click',e=>{if(e.target.closest('.vfadd'))UFROM=location.hash});
   const sn=$('#vfsnd');if(sn)sn.onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
   const sb=$('#vfsb');if(sb){const sm=$('#vfsm'),tg=o=>{sm.hidden=!o;sb.setAttribute('aria-expanded',o)};
     sb.onclick=()=>tg(sm.hidden);

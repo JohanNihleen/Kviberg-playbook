@@ -772,14 +772,14 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfinfo h2{margin:0 0 4px;font:600 15px/1.3 var(--fb);color:#fff}
 .vfdesc{margin:0 0 4px;font-size:14px;line-height:1.35;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vfmeta{margin:0;font-size:13px;opacity:.8}
-.vfact{position:absolute;right:8px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px;width:64px}
+.vfact{position:absolute;right:8px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;width:60px}
 .vfwho{margin-bottom:4px}
-.vfwho .av.vfav{width:48px;height:48px;font-size:17px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.vfbtn{border:0;background:none;color:#fff;font:700 13px var(--fb);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:0;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
-.vfbtn .vfic{width:40px;height:40px;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
-.vfbtn svg{width:36px;height:36px;fill:#fff;transition:fill .15s}
-.vfopen svg{width:30px;height:30px}
-.vfopen b{font-size:12px}
+.vfwho .av.vfav{width:42px;height:42px;font-size:15px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.vfbtn{border:0;background:none;color:#fff;font:700 12px var(--fb);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:0;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.6);-webkit-tap-highlight-color:transparent}
+.vfbtn .vfic{width:34px;height:34px;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.vfbtn svg{width:30px;height:30px;fill:#fff;transition:fill .15s}
+.vfopen svg{width:25px;height:25px}
+.vfopen b{font-size:11px}
 .vflike[aria-pressed=true] svg{fill:#fe2c55}
 .vflike.pop .vfic{animation:vfpop .4s ease-out}
 .vfbtn:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
@@ -838,9 +838,9 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vferr{position:absolute;left:20px;right:20px;top:45%;z-index:4;text-align:center;background:rgba(0,0,0,.7);padding:12px;border-radius:10px;margin:0}
 .vftop{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
 .vftop>*{pointer-events:auto}
-.vfx{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:20px}
+.vfx{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:17px}
 .vfh{flex:1;text-align:center;font-size:13px;font-weight:600;opacity:.85}
-.vfsnd{border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:600 13px var(--fb);padding:9px 12px;cursor:pointer}
+.vfsnd{border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:600 12px var(--fb);padding:8px 11px;cursor:pointer}
 .vfsnd.off{background:#fff;color:#000}
 .vfx:focus-visible,.vfsnd:focus-visible,.vfnav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .vfnav{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:10px}
@@ -853,8 +853,8 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 @keyframes vfh{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.vfhint{animation:none}.vfpp{transition:none}}
 /* Feed: plusknapp för att lägga till video */
-.vfadd{width:40px;height:40px;flex:none;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;margin:0 3px;text-decoration:none}
-.vfadd svg{width:22px;height:22px}
+.vfadd{width:34px;height:34px;flex:none;border-radius:10px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.35);text-decoration:none}
+.vfadd svg{width:19px;height:19px}
 .vfadd:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* @-taggning */
 .mhost{position:relative}

@@ -64,7 +64,8 @@ function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${e
     <div class="vfact"><span class="vfwho" title="${esc(it.k==='t'?'Kombination i '+(it.by||''):(it.k==='x'?'Skapad av ':it.o.yt?'Länkad av ':'Uppladdad av ')+(it.by||''))}">${fAv(it)}</span>
       <button type="button" class="vfbtn vflike" data-like="${i}" aria-pressed="${it.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">${FIC.heart}</span><b>${it.likes}</b></button>
       ${ROLE==='relative'?'':`<button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>`}
-      <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${it.k==='v'&&isImg(it.o)?'bilden':{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a></div>
+      <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${it.k==='v'&&isImg(it.o)?'bilden':{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a>
+      ${ROLE==='relative'||!VD||VD.can_upload===false?'':'<a class="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a>'}</div>
     ${it.mn?mnOver(it,i):''}<div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`}
 
 function vfOpen(list,startKey,opt){
@@ -74,7 +75,7 @@ function vfOpen(list,startKey,opt){
   root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"${VD&&VD.can_upload===false?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}</div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
@@ -101,7 +102,7 @@ function vfOpen(list,startKey,opt){
   $('#vfcsi').onfocus=()=>{if(F.cs&&F.cs.v.k==='v'&&F.cs.at==null&&F.el){F.cs.at=F.el.currentTime||0;const p=$('#vfcsat');p.hidden=false;p.textContent='Kommentaren sparas vid '+fmtDur(F.cs.at)+' i videon'}};
   mAttach($('#vfcsi'));
   $('#vfcsf').onsubmit=e=>{e.preventDefault();vfComSend()};
-  $('#vfadd').onclick=()=>{UFROM=location.hash};
+  $('#vfs').addEventListener('click',e=>{if(e.target.closest('.vfadd'))UFROM=location.hash});
   const sn=$('#vfsnd');if(sn)sn.onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
   const sb=$('#vfsb');if(sb){const sm=$('#vfsm'),tg=o=>{sm.hidden=!o;sb.setAttribute('aria-expanded',o)};
     sb.onclick=()=>tg(sm.hidden);
