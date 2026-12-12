@@ -13,7 +13,15 @@ function chTitle(c){if(!c)return'Chatt';if(c.kind==='team')return'Lagchatt';if(c
   const me=ME.profile.id,o=(c.members||[]).find(m=>m.id!==me);return o?chWho(o):'Privat chatt'}
 function chSub(c){if(c.kind==='team')return'Tränare och spelare';if(c.kind==='rel')return'Tränare och anhöriga';if(c.kind==='group')return(c.members||[]).length+' medlemmar';return'Privat – bara ni två'}
 function chIcon(c){if(c.kind==='dm'){const me=ME.profile.id,o=(c.members||[]).find(m=>m.id!==me);return o?avHTML(o,'chav'):'<span class="av chav">?</span>'}
-  return `<span class="chic k${c.kind}" aria-hidden="true">${c.kind==='team'?'🤾':c.kind==='rel'?'👪':'👥'}</span>`}
+  return `<span class="chic k${c.kind}" aria-hidden="true">${chSvg(c.kind)}</span>`}
+const CHI={team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 14.3c2.4-.4 4.4 1 4.9 4.2"/>',
+  rel:'<path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
+  group:'<circle cx="12" cy="8.5" r="3.3"/><path d="M5.5 19.5c.7-3.4 3.2-5.2 6.5-5.2s5.8 1.8 6.5 5.2"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',send:'<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>',
+  cam:'<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.3"/>',
+  more:'<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  dm:'<path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4.5 20l1.2-4.3A7.5 7.5 0 1 1 20 12z"/>',grp:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.6-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M17 8v6M14 11h6"/>'};
+const chSvg=(k,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CHI[k]||''}</svg>`;
 function chWhen(s){if(!s)return'';const d=new Date(s),n=new Date(),a=new Date(d),b=new Date(n);a.setHours(0,0,0,0);b.setHours(0,0,0,0);const days=Math.round((b-a)/864e5);
   if(days===0)return d.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});if(days===1)return'Igår';if(days<7)return d.toLocaleDateString('sv-SE',{weekday:'short'});return d.getDate()+' '+MON[d.getMonth()]}
 function chPrev(l){if(!l)return'<i>Inga meddelanden än</i>';if(l.deleted)return'<i>Meddelandet togs bort</i>';
@@ -52,7 +60,7 @@ function chList(msg){const C=CH,me=ME.profile.id,nt=NOTE;NOTE='';
   const row=c=>`<a class="chrow${c.unread?' unr':''}" href="#c-${esc(c.id)}">${chIcon(c)}<div class="chrm"><div class="chrt1"><b>${esc(chTitle(c))}</b><span class="chtm">${esc(chWhen(c.last&&c.last.at))}</span></div><div class="chrt2"><span class="chpv">${chPrev(c.last)}</span>${c.mention?'<span class="chat" aria-label="Du är nämnd">@</span>':''}${c.unread?`<span class="bdg" aria-label="${c.unread} olästa">${c.unread>99?'99+':c.unread}</span>`:''}</div></div></a>`;
   const dmOk=C.people.some(p=>p.dm_ok),lock=C.youth&&C.role==='player'&&!C.has_coach;
   $('#chl').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<p class="muted chlead">${C.role==='relative'?'Prata med lagets tränare och andra anhöriga.':C.youth&&C.role==='player'?'Lagchatten med dina tränare och lagkamrater.':'Lagets chattar, grupper och privata samtal.'}</p>
-  ${dmOk||chCanGroup()?`<div class="chnew">${dmOk?'<button class="btn sm pri" id="chdm">+ Ny chatt</button>':''}${chCanGroup()?'<button class="btn sm" id="chgr">+ Ny grupp</button>':''}</div>`:''}
+  ${dmOk||chCanGroup()?`<div class="chnew">${dmOk?`<button class="chnb" id="chdm">${chSvg('dm',18)}Ny chatt</button>`:''}${chCanGroup()?`<button class="chnb" id="chgr">${chSvg('grp',18)}Ny grupp</button>`:''}</div>`:''}
   ${lock?'<div class="panel chlock"><b>Lagchatten är stängd just nu</b><p class="fine">Den öppnar när laget har minst en tränare.</p></div>':''}
   <div class="chls">${fixed.map(row).join('')}</div>
   ${mine.length?`<h2 class="chh">Grupper och privata chattar</h2><div class="chls">${mine.sort((a,b)=>String(b.last_at).localeCompare(String(a.last_at))).map(row).join('')}</div>`:''}
@@ -104,9 +112,9 @@ async function chatConv(id){
   document.documentElement.classList.add('chon');
   const canImg=c.can_post&&chMgr();
   root.innerHTML=header()+`<main class="g chmain"><div class="chwrap">
-    <div class="chtop"><a class="back chback" href="#chatt" aria-label="Tillbaka till Chatt">←</a>${chIcon(c)}<div class="chtt"><b>${esc(chTitle(c))}</b><small>${esc(chSub(c))}</small></div>${c.kind==='group'?'<button type="button" class="btn sm" id="chinfo" aria-label="Om gruppen">⋯</button>':''}</div>
+    <div class="chtop"><a class="chback" href="#chatt" aria-label="Tillbaka till Chatt">${chSvg('back',24)}</a>${chIcon(c)}<div class="chtt"><b>${esc(chTitle(c))}</b><small>${esc(chSub(c))}</small></div>${c.kind==='group'?`<button type="button" class="chib" id="chinfo" aria-label="Om gruppen">${chSvg('more')}</button>`:''}</div>
     <div class="chmsgs" id="chmsgs" role="log" aria-live="polite" aria-label="Meddelanden"><p class="muted chload">Laddar…</p></div>
-    ${c.can_post?`<div class="chcomp"><div class="chctx" id="chctx" hidden></div><form class="chf" id="chf">${canImg?'<label class="chimgb" title="Skicka bild" aria-label="Skicka bild"><input type="file" id="chimg" accept="image/*" hidden>📷</label>':''}<div class="mwrap chtw"><textarea id="chin" rows="1" maxlength="4000" placeholder="Skriv ett meddelande…" aria-label="Skriv ett meddelande"></textarea></div><button type="submit" class="chsend" aria-label="Skicka">↑</button></form></div>`
+    ${c.can_post?`<div class="chcomp"><div class="chctx" id="chctx" hidden></div><form class="chf" id="chf">${canImg?`<label class="chimgb" title="Skicka bild" aria-label="Skicka bild"><input type="file" id="chimg" accept="image/*" hidden>${chSvg('cam')}</label>`:''}<div class="mwrap chtw"><textarea id="chin" rows="1" maxlength="4000" placeholder="Skriv ett meddelande…" aria-label="Skriv ett meddelande"></textarea></div><button type="submit" class="chsend" aria-label="Skicka">${chSvg('send',22)}</button></form></div>`
       :`<p class="chro fine">${c.kind==='team'&&ROLE==='clubadmin'?'Du kan läsa lagchatten som klubbadmin men inte skriva i den.':c.kind==='group'&&!c.member?'Du är inte med i gruppen – du kan läsa och ta bort meddelanden som tränare.':'Du kan inte skriva här.'}</p>`}
   </div></main>`;
   bindHeader();chFit();addEventListener('resize',chFit);
@@ -115,7 +123,8 @@ async function chatConv(id){
   box.addEventListener('scroll',()=>{if(box.scrollTop<60&&CHV&&CHV.more&&!CHV.loading)chOlder()},{passive:true});
   const inp=$('#chin');
   if(inp){mAttach(inp,'@',async()=>chMentionable(CHV&&CHV.c));
-    inp.addEventListener('input',()=>chGrow(inp));
+    const sendOn=()=>$('#chf').classList.toggle('has',!!inp.value.trim());
+    inp.addEventListener('input',()=>{chGrow(inp);sendOn()});CHV.sendOn=sendOn;
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!MOB&&!e.isComposing){const pk=inp.parentElement.querySelector('.mpick');if(pk&&!pk.hidden)return;e.preventDefault();chSend()}
       if(e.key==='Escape'&&CHV&&(CHV.reply||CHV.edit)){CHV.reply=null;if(CHV.edit){CHV.edit=null;inp.value=''}chCtx()}});
     $('#chf').onsubmit=e=>{e.preventDefault();chSend()};
@@ -165,18 +174,19 @@ function chCard(k){if(!k)return'';
   const href=k.k==='v'?'#v-'+k.id:k.k==='t'?'#t-'+encodeURIComponent(k.id):'#p-'+k.id;
   const lab=k.k==='v'?(k.media==='image'?'Bild':'Video'):k.k==='t'?'Kombination':'Träningspass';
   const sub=k.k==='v'?[k.played_on?fmtDay(k.played_on):'',k.media==='image'?'':fmtDur(k.duration_s)].filter(Boolean).join(' · '):k.k==='t'?(k.call?'“'+k.call+'”':(k.type==='off'?'Anfall':'Försvar')):[k.day?fmtDay(k.day):'',k.start||'',k.place||''].filter(Boolean).join(' · ');
-  const th=k.k==='v'?(k.yt?`<span class="chcth" data-yt="${esc(k.yt)}"></span>`:k.thumb?`<span class="chcth" data-thumb="${esc(k.thumb)}"></span>`:'<span class="chcth ico">▶</span>'):`<span class="chcth ico">${k.k==='t'?'⚡':'📋'}</span>`;
+  const th=k.k==='v'?(k.yt?`<span class="chcth" data-yt="${esc(k.yt)}"></span>`:k.thumb?`<span class="chcth" data-thumb="${esc(k.thumb)}"></span>`:`<span class="chcth ico">${navIc('videor')}</span>`):`<span class="chcth ico">${navIc(k.k==='t'?'home':'traning')}</span>`;
   return `<a class="chcard" href="${href}">${th}<span class="chct"><small>${lab}</small><b>${esc(k.title||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></a>`}
 function chMsgHTML(m,prev){const me=m.mine,d=m.deleted;
   if(m.sys)return `<div class="chsys" data-id="${m.id}">${esc(m.by?chWho(m.by,true):'Någon')} ${esc(m.body)}</div>`;
   const grp=prev&&!prev.sys&&prev.by&&m.by&&prev.by.id===m.by.id&&new Date(m.at)-new Date(prev.at)<5*60e3&&chDay(prev.at)===chDay(m.at);
   const who=m.by?chWho(m.by):'Borttagen användare';
   const rp=m.reply?`<button type="button" class="chq" data-goto="${m.reply.id}"><b>${esc(m.reply.by||'Borttagen användare')}</b><span>${m.reply.deleted?'<i>Meddelandet togs bort</i>':m.reply.body?esc(m.reply.body):m.reply.img?'📷 Bild':m.reply.card?'🔗 Delat innehåll':''}</span></button>`:'';
-  const body=d?`<p class="chdel">${d==='coach'?'Borttaget av tränare':'Meddelandet togs bort'}</p>`
-    :`${rp}${m.img?`<button type="button" class="chimgw" data-img="${esc(m.img)}" aria-label="Visa bilden större"${m.w&&m.h?` style="aspect-ratio:${m.w}/${m.h}"`:''}><img alt="Bild från ${esc(who)}" data-cimg="${esc(m.img)}"></button>`:''}${chCard(m.card)}${m.body?`<p class="chtx">${chText(m.body,m.mentions)}</p>`:''}`;
-  const rx=!d&&m.reactions&&m.reactions.length?`<div class="chrx">${m.reactions.map(r=>`<button type="button" class="chr" data-rx="${esc(r.e)}" aria-pressed="${!!r.mine}" aria-label="${esc(r.e)} ${r.n}">${esc(r.e)} <b>${r.n}</b></button>`).join('')}</div>`:'';
-  return `<div class="chm${me?' me':''}${grp?' grp':''}${d?' gone':''}" data-id="${m.id}">${me||grp?'<span class="chavs"></span>':`<span class="chavs">${m.by?avHTML(m.by,'sm'):'<span class="av sm">?</span>'}</span>`}
-    <div class="chb">${me||grp?'':`<div class="chn">${esc(who)}${chRoleTag(m.by)}</div>`}<div class="chbub">${body}</div>${rx}<div class="chmeta">${chTime(m.at)}${m.edited&&!d?' · ändrad':''}${d?'':'<button type="button" class="chmore" data-act aria-label="Fler val för meddelandet">⋯</button>'}</div></div></div>`}
+  const ti=`<span class="chti">${chTime(m.at)}${m.edited&&!d?' · ändrad':''}</span>`;
+  const body=d?`<p class="chdel">${d==='coach'?'Borttaget av tränare':'Meddelandet togs bort'}${ti}</p>`
+    :`${rp}${m.img?`<button type="button" class="chimgw" data-img="${esc(m.img)}" aria-label="Visa bilden större"${m.w&&m.h?` style="aspect-ratio:${m.w}/${m.h}"`:''}><img alt="Bild från ${esc(who)}" data-cimg="${esc(m.img)}"></button>`:''}${chCard(m.card)}${m.body?`<p class="chtx">${chText(m.body,m.mentions)}${ti}</p>`:`<div class="chti blk">${chTime(m.at)}</div>`}`;
+  const rx=!d&&m.reactions&&m.reactions.length?`<div class="chrx">${m.reactions.map(r=>`<button type="button" class="chr" data-rx="${esc(r.e)}" aria-pressed="${!!r.mine}" aria-label="${esc(r.e)} ${r.n}">${esc(r.e)}${r.n>1?` <b>${r.n}</b>`:''}</button>`).join('')}</div>`:'';
+  return `<div class="chm${me?' me':''}${grp?' grp':''}${d?' gone':''}${rx?' hasrx':''}" data-id="${m.id}" data-by="${esc(m.by&&m.by.id||'')}">${me?'':`<span class="chavs">${m.by?avHTML(m.by,'sm'):'<span class="av sm">?</span>'}</span>`}
+    <div class="chb">${me||grp?'':`<div class="chn">${esc(who)}${chRoleTag(m.by)}</div>`}<div class="chrow2"><div class="chbub"${d?'':' data-bub'}>${body}</div>${d?'':`<button type="button" class="chmore" data-act aria-label="Fler val för meddelandet">${chSvg('more',18)}</button>`}</div>${rx}</div></div>`}
 function chRender(toEnd){const V=CHV,box=$('#chmsgs');if(!V||!box)return;
   if(!V.msgs.length){box.innerHTML=`<div class="chempty"><p>${V.c.kind==='dm'?'Skriv något för att starta samtalet.':'Inga meddelanden än – säg hej!'}</p><p class="fine">Meddelanden sparas i 12 månader.</p></div>`;return}
   let h=V.more?'<p class="fine chtopn">Scrolla upp för äldre meddelanden</p>':'<p class="fine chtopn">Meddelanden sparas i 12 månader.</p>',day='';
@@ -191,7 +201,8 @@ function chMsgClick(e){const V=CHV;if(!V)return;
   const q=e.target.closest('[data-goto]');if(q){const t=document.querySelector(`.chm[data-id="${q.dataset.goto}"]`);if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1400)}return}
   const im=e.target.closest('[data-img]');if(im){const s=CHURL[im.dataset.img];if(s)chLightbox(s.u);return}
   const r=e.target.closest('[data-rx]');if(r){const m=chMsgOf(r);if(m&&V.c.can_post)chReact(m,r.dataset.rx,r.getAttribute('aria-pressed')!=='true');return}
-  const a=e.target.closest('[data-act]');if(a){const m=chMsgOf(a);if(m)chActions(m,a)}}
+  const a=e.target.closest('[data-act]');if(a){const m=chMsgOf(a);if(m)chActions(m,a);return}
+  const bb=e.target.closest('[data-bub]');if(bb&&!e.target.closest('a,button')&&!(getSelection&&String(getSelection()).length)){const m=chMsgOf(bb);if(m)chActions(m,bb)}}
 const chMsgOf=el=>{const w=el.closest('.chm');return w&&CHV?CHV.msgs.find(x=>x.id===+w.dataset.id):null};
 function chLightbox(u){const w=document.createElement('div');w.className='chlb';w.innerHTML=`<img src="${esc(u)}" alt=""><button type="button" class="chsx" aria-label="Stäng">✕</button>`;
   w.onclick=()=>w.remove();document.body.appendChild(w)}
@@ -211,7 +222,7 @@ function chActions(m,anchor){const V=CHV,c=V.c,canR=c.can_post,canRep=!m.mine&&!
       try{await rpc('chat_report',{p_id:m.id});st.textContent='Tack – tränarna har fått meddelandet och tittar på det.';b.remove()}catch(x){st.textContent=errMsg(x)}}});
 }
 async function chReact(m,e,on){try{await rpc('chat_react',{p_id:m.id,p_emoji:e,p_on:on});chFetchNew(true)}catch(x){const s=$('#chst');if(s)s.textContent=errMsg(x)}}
-function chCtx(){const V=CHV,x=$('#chctx');if(!x||!V)return;const r=V.reply,ed=V.edit;
+function chCtx(){const V=CHV,x=$('#chctx');if(V&&V.sendOn)V.sendOn();if(!x||!V)return;const r=V.reply,ed=V.edit;
   if(!r&&!ed){x.hidden=true;x.innerHTML='';return}x.hidden=false;
   x.innerHTML=`<div><b>${ed?'Redigerar meddelandet':'Svarar '+esc(r.by?chWho(r.by,true):'')}</b><span>${esc(((ed||r).body||((ed||r).img?'📷 Bild':'🔗 Delat innehåll')).slice(0,120))}</span></div><button type="button" aria-label="Avbryt">✕</button>`;
   x.querySelector('button').onclick=()=>{if(V.edit)$('#chin').value='';V.reply=null;V.edit=null;chCtx()}}
