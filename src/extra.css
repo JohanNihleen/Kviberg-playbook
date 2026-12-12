@@ -1275,8 +1275,13 @@ html[data-design=match] .thseg label:has(input:checked){background:var(--card)}
 /* övningsbankens filter */
 .xfil .xsel select,.xfil .xsel input{flex:1 1 0;min-width:0}
 .xfil .chips{gap:6px}.xfil .chips .chip{min-height:34px;padding:5px 12px;font-size:14px}
+.xfil input,.xfil select{height:44px;border-radius:12px;padding:0 12px;font-size:16px}
+.xfil #xq{padding-left:40px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") no-repeat 12px 50%/18px}
+.filters.xfil select{-webkit-appearance:none;appearance:none;padding-right:34px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/18px}
+html[data-design=match] .filters.xfil #xq,html[data-design=match] .filters.xfil select{background-color:var(--card)}
 @media(max-width:640px){
   .filters.xfil{grid-template-columns:minmax(0,1fr);gap:10px}
+  .xfil .chips{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
   .xfil .xsel{flex-wrap:nowrap}
   .xfil .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(5vw,16px));padding:2px max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
   .xfil .chips::-webkit-scrollbar{display:none}

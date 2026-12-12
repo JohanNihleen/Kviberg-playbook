@@ -1436,8 +1436,13 @@ html[data-design=match] .thseg label:has(input:checked){background:var(--card)}
 /* övningsbankens filter */
 .xfil .xsel select,.xfil .xsel input{flex:1 1 0;min-width:0}
 .xfil .chips{gap:6px}.xfil .chips .chip{min-height:34px;padding:5px 12px;font-size:14px}
+.xfil input,.xfil select{height:44px;border-radius:12px;padding:0 12px;font-size:16px}
+.xfil #xq{padding-left:40px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") no-repeat 12px 50%/18px}
+.filters.xfil select{-webkit-appearance:none;appearance:none;padding-right:34px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/18px}
+html[data-design=match] .filters.xfil #xq,html[data-design=match] .filters.xfil select{background-color:var(--card)}
 @media(max-width:640px){
   .filters.xfil{grid-template-columns:minmax(0,1fr);gap:10px}
+  .xfil .chips{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
   .xfil .xsel{flex-wrap:nowrap}
   .xfil .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(5vw,16px));padding:2px max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
   .xfil .chips::-webkit-scrollbar{display:none}
@@ -4534,7 +4539,7 @@ function xView(e,preview){
   const d=e.data,a0=e.anim,mir=ls.get('kv-xmir-'+e.id)==='1'&&!preview,a=mir?xMirror(a0):a0,sim=xSim(a);
   const roles=xLanes(a);
   let role=ls.get('kv-xme-'+e.id)||null;if(!roles.some(p=>p.id===role))role=null;
-  XV={e,a,sim,tm:0,playing:false,speed:1,role,raf:0,last:null,z:1,cx:null,cy:null,preview};
+  XV={e,a,sim,tm:0,playing:false,speed:.5,role,raf:0,last:null,z:1,cx:null,cy:null,preview};
   const eq=[xEquip(a),d.equip].filter(Boolean).join(' · ');
   const nt=NOTE;NOTE='';
   root.innerHTML=header()+`<main class="g"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}
@@ -4547,7 +4552,7 @@ function xView(e,preview){
   ${roles.length?`<div class="roles"><h3>Jag är</h3><div class="chips" id="xrch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${roles.map(p=>`<button class="chip me" data-r="${esc(p.id)}" aria-pressed="${role===p.id}">${xSw(p)}${esc(p.lab||(p.k==='gk'?'MV':'?'))}</button>`).join('')}</div></div>`:''}
   <div class="vctl"><div class="scrub" id="xscrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${sim.st.map((s,i)=>`<div style="flex:${s.d}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="xknob"></i></div>
   <div class="ctrl"><button class="ib" id="xrs" aria-label="Börja om">↺</button><button class="ib" id="xpv" aria-label="Föregående rörelse">‹</button><button class="pb" id="xpp" aria-label="Spela">▶</button><button class="ib" id="xnx" aria-label="Nästa rörelse">›</button><span class="stepno" id="xsn"></span>
-  <div class="sp">${SPEEDS.map(v=>`<button data-xsp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div></div></div></div>
+  <div class="sp">${SPEEDS.map(v=>`<button data-xsp="${v}" aria-pressed="${v===.5}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div></div></div></div>
   <div class="tv"><div class="stage"><div class="courtwrap" id="xcw"><svg id="xcv" viewBox="${xVB(a)}" role="img" aria-label="${a.court==='full'?'Helplan':'Halvplan'} med övningen">${xCourt(a)}<g id="xdyn"></g></svg>
   <div class="zoomc" title="Zooma planen"><span aria-hidden="true">−</span><input type="range" class="zr" id="xzr" min="1" max="3" step="0.05" value="1" aria-label="Zooma planen"><span aria-hidden="true">+</span></div><button class="fsb" id="xfsb" type="button" aria-label="Visa planen i helskärm" title="Helskärm">${FSICON}</button></div></div>
   <aside class="side"><ol class="tl" id="xtl"></ol>
@@ -5608,13 +5613,13 @@ function openView(t0,preview,side,keepTm){
   const sim=prep(t),steps=stepList(t,sim.T);
   let role=[CUR&&CUR.position,ls.get('kv-me')].find(r=>r&&ourIds(t).includes(r))||null;
   fsDrop();
-  VW={t,t0,side,alt:ak,sim,steps,tm:keepTm||0,playing:false,until:null,speed:1,role,raf:0,last:null,preview,lastK:-1};
+  VW={t,t0,side,alt:ak,sim,steps,tm:keepTm||0,playing:false,until:null,speed:.5,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
   <div class="tvhead"><div>${preview?'':t0.from_lib?'<a class="back" href="#klubbkomb" id="bklib">← Klubbens kombinationer</a>':'<a class="back" href="#kombinationer">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${!preview&&!t0.from_lib&&!t0.draft?chShareBtn('t',t0.id,false,'btn sm tvshare'):''}${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${t0.src_team?`<p class="fine srcnote">Från <b>${esc(t0.src_team_name||'ett annat lag')}</b> – bara det laget kan ändra den.</p>`:''}${canEdit()&&!preview&&!t0.src_team?'<button class="btn" id="edit">Redigera</button>':''}${canEdit()&&!preview&&t0.src_team?'<button class="btn" id="cpy">Gör egen kopia</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div>${B?`<div class="roles alts"><h3>Avslut</h3><div class="chips" id="ach">${B.alts.map((a,i)=>`<button class="chip alt" data-alt="${i}" aria-pressed="${i===ak}">⑂ ${esc(altName(B,i))}</button>`).join('')}</div>${B.alts[ak].read?`<p class="aread"><b>När:</b> ${hl(B.alts[ak].read.replace(/^när\s+/i,''))}</p>`:''}</div>`:''}<div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div><div class="vctl">
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående rörelse">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa rörelse">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
-    <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
+    <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===.5}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
   </div></div></div>
   <div class="tv"><div class="stage">
     <div class="courtwrap"><svg id="cv" viewBox="${VB}" role="img" aria-label="Halvplan med spelare">${courtSVG()}<g id="dyn"></g><g id="vhl" pointer-events="none"></g></svg>${d3HTML()}${zoomCtl()}<button class="fsb" id="fsb" type="button" aria-label="Visa planen i helskärm" title="Helskärm">${FSICON}</button>${visTog(true)}</div>

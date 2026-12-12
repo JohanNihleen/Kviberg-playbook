@@ -275,7 +275,7 @@ function xView(e,preview){
   const d=e.data,a0=e.anim,mir=ls.get('kv-xmir-'+e.id)==='1'&&!preview,a=mir?xMirror(a0):a0,sim=xSim(a);
   const roles=xLanes(a);
   let role=ls.get('kv-xme-'+e.id)||null;if(!roles.some(p=>p.id===role))role=null;
-  XV={e,a,sim,tm:0,playing:false,speed:1,role,raf:0,last:null,z:1,cx:null,cy:null,preview};
+  XV={e,a,sim,tm:0,playing:false,speed:.5,role,raf:0,last:null,z:1,cx:null,cy:null,preview};
   const eq=[xEquip(a),d.equip].filter(Boolean).join(' · ');
   const nt=NOTE;NOTE='';
   root.innerHTML=header()+`<main class="g"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}
@@ -288,7 +288,7 @@ function xView(e,preview){
   ${roles.length?`<div class="roles"><h3>Jag är</h3><div class="chips" id="xrch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${roles.map(p=>`<button class="chip me" data-r="${esc(p.id)}" aria-pressed="${role===p.id}">${xSw(p)}${esc(p.lab||(p.k==='gk'?'MV':'?'))}</button>`).join('')}</div></div>`:''}
   <div class="vctl"><div class="scrub" id="xscrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${sim.st.map((s,i)=>`<div style="flex:${s.d}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="xknob"></i></div>
   <div class="ctrl"><button class="ib" id="xrs" aria-label="Börja om">↺</button><button class="ib" id="xpv" aria-label="Föregående rörelse">‹</button><button class="pb" id="xpp" aria-label="Spela">▶</button><button class="ib" id="xnx" aria-label="Nästa rörelse">›</button><span class="stepno" id="xsn"></span>
-  <div class="sp">${SPEEDS.map(v=>`<button data-xsp="${v}" aria-pressed="${v===1}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div></div></div></div>
+  <div class="sp">${SPEEDS.map(v=>`<button data-xsp="${v}" aria-pressed="${v===.5}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div></div></div></div>
   <div class="tv"><div class="stage"><div class="courtwrap" id="xcw"><svg id="xcv" viewBox="${xVB(a)}" role="img" aria-label="${a.court==='full'?'Helplan':'Halvplan'} med övningen">${xCourt(a)}<g id="xdyn"></g></svg>
   <div class="zoomc" title="Zooma planen"><span aria-hidden="true">−</span><input type="range" class="zr" id="xzr" min="1" max="3" step="0.05" value="1" aria-label="Zooma planen"><span aria-hidden="true">+</span></div><button class="fsb" id="xfsb" type="button" aria-label="Visa planen i helskärm" title="Helskärm">${FSICON}</button></div></div>
   <aside class="side"><ol class="tl" id="xtl"></ol>
