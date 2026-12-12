@@ -1,4 +1,4 @@
--- 29: Notiscenter. En samlad lista (senaste 30 dagarna) över det som hänt i laget för den inloggade:
+-- 29: Notiscenter. En samlad lista (senaste 14 dagarna) över det som hänt i laget för den inloggade:
 -- olästa chattar, nya pass, övningar, kombinationer, media, taggningar och kommentarer på det man själv lagt upp.
 -- "new" = man har inte öppnat posten än (samma regler som märkena i menyn); kommentarer räknas som nya
 -- tills man öppnat notiscentret. seen_at = när man senast öppnade notiscentret (styr pluppen på avataren).
@@ -13,7 +13,7 @@ alter table public.notif_state enable row level security;
 create or replace function public.notif_list(p_team uuid) returns jsonb
 language plpgsql stable security definer set search_path='' as $$
 #variable_conflict use_variable
-declare u uuid := auth.uid(); r text := public.chat_myrole(p_team); rel boolean; s timestamptz; since timestamptz := now()-interval '30 days';
+declare u uuid := auth.uid(); r text := public.chat_myrole(p_team); rel boolean; s timestamptz; since timestamptz := now()-interval '14 days';
   today date := (now() at time zone 'Europe/Stockholm')::date;
 begin
   if r is null or u is null then raise exception 'no_access'; end if;

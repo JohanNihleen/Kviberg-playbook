@@ -3932,10 +3932,10 @@ function nfRender(){const b=$('#nfbody');if(!b)return;
   const chips=Object.keys(NFK).filter(k=>have.has(k));
   const V=L.map((x,i)=>[x,i]).filter(([x])=>NFF==='all'||nfGroup(x)===NFF);
   let html=chips.length>1?`<div class="nfch" role="tablist">${['all',...chips].map(k=>`<button type="button" role="tab" data-nff="${k}" aria-selected="${k===NFF}">${k==='all'?'Alla':NFK[k][1]}</button>`).join('')}</div>`:'';
-  if(!V.length)html+=`<div class="empty nfe">${navIc('start')}<p>Inget nytt de senaste 30 dagarna.</p></div>`;
+  if(!V.length)html+=`<div class="empty nfe">${navIc('start')}<p>Inget nytt de senaste 14 dagarna.</p></div>`;
   else{let sec='';html+='<div class="panel nfl0">';
     for(const [x,i] of V){const s=nfSec(x.at);if(s!==sec){html+=`<h2 class="nfh">${s}</h2>`;sec=s}html+=nfRow(x,i)}
-    html+='</div><p class="muted nfft">Visar de senaste 30 dagarna.</p>'}
+    html+='</div><p class="muted nfft">Visar de senaste 14 dagarna.</p>'}
   b.innerHTML=html;fillAv();
   b.onclick=e=>{const c=e.target.closest('[data-nff]');if(c){NFF=c.dataset.nff;nfRender();return}
     const r=e.target.closest('[data-nf]');if(!r)return;const x=NF.items[+r.dataset.nf];if(!x)return;
