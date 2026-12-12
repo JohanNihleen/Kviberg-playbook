@@ -1212,6 +1212,12 @@ html.mob.chon .tnav{display:none}
 html.mob.chon body{padding-bottom:0}
 html.mob body:has(.tnav) #upbar{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))!important;bottom:auto;left:8px!important;right:8px;border-radius:16px;padding-bottom:18px}
+.iqseg{display:flex;gap:6px;margin-bottom:12px}
+.iqseg button{flex:1;border:1.5px solid var(--line);background:none;border-radius:999px;padding:8px 10px;font-weight:700;cursor:pointer;color:var(--ink)}
+.iqseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.iqr .qrbox{width:min(280px,78vw);margin:0 auto;padding:10px}
+.iqt{text-align:center;font-weight:700;margin:10px 0 2px}
+.iqf{text-align:center;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -2070,7 +2076,7 @@ function header(){
       tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
     else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
   const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);
-  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE&&ROLE!=='relative'?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
+  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE&&CUR&&canManage()&&!ED?'<button type="button" id="qrinv">Visa QR-kod för laginbjudan</button>':''}${ROLE&&ROLE!=='relative'?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED||XE||PE?[]:navItems();
   const nav=it.length>1?navHTML(it,cur):'';
@@ -2078,6 +2084,7 @@ function header(){
 }
 function bindHeader(){
   $('#lock').onclick=logout;
+  const qb=$('#qrinv');if(qb)qb.onclick=()=>{qb.closest('details').open=false;invQR()};
   const tb=$('#tourbtn');if(tb)tb.onclick=()=>{tb.closest('details').open=false;tourStart()};
   root.querySelectorAll('.tpm [data-team]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;if(b.dataset.team!==CUR.id)switchTeam(b.dataset.team)});
   root.querySelectorAll('.amenu a').forEach(a=>a.onclick=()=>{const d=a.closest('details');if(d)d.open=false});
@@ -2294,8 +2301,27 @@ function renderTeam(){
       st.textContent='Sparat.'}catch(x){st.textContent=errMsg(x)}};
 }
 /* QR-kod för länken till anhöriga – ritas i webbläsaren (ingen extern tjänst ser länken) */
-async function qrSVG(text){try{const m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');const qrcode=m.default||m;const q=qrcode(0,'M');q.addData(text);q.make();
-  return `<div class="qrbox">${q.createSvgTag({cellSize:6,margin:3,scalable:true})}</div><p class="fine">Låt föräldrarna skanna koden med mobilkameran.</p>`}catch(e){return'<p class="fine">QR-koden kunde inte skapas – kopiera länken i stället.</p>'}}
+async function qrSVG(text,note='Låt föräldrarna skanna koden med mobilkameran.'){try{const m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');const qrcode=m.default||m;const q=qrcode(0,'M');q.addData(text);q.make();
+  return `<div class="qrbox">${q.createSvgTag({cellSize:6,margin:3,scalable:true})}</div>${note?`<p class="fine">${esc(note)}</p>`:''}`}catch(e){return'<p class="fine">QR-koden kunde inte skapas – kopiera länken i stället.</p>'}}
+/* kontomenyn: QR-kod för lagets aktuella inbjudningslänkar – spelare, anhöriga och (för klubbadmin) tränare */
+async function invQR(kind='p'){
+  chSheet('Laginbjudan','<p class="muted">Hämtar länken…</p>');const team=CUR&&CUR.id;let A;
+  const body=()=>document.querySelector('.chsheet .chsb');
+  const load=async()=>{A=await rpc('team_admin',{p_team:team})};
+  try{await load()}catch(e){const b=body();if(b)b.innerHTML=`<p class="err">Kunde inte hämta länken. ${esc(errMsg(e))}</p>`;return}
+  const isCA=A.role==='clubadmin';
+  const url=k=>{const t=k==='p'?A.player_token:k==='r'?A.relative_token:(A.coach_token&&(!A.coach_token_expires||new Date(A.coach_token_expires)>new Date())?A.coach_token:'');return t?HERE()+'?join='+t:''};
+  const TXT={p:'Den som skannar koden med mobilkameran skapar ett konto och väntar sedan på att en tränare släpper in hen.',r:'Anhöriga som skannar koden väljer vilken spelare de hör till, och en tränare godkänner dem.',c:'Den som skannar koden blir tränare i laget direkt – visa den bara för rätt person.'};
+  const draw=async k=>{const b=body();if(!b||!CUR||CUR.id!==team)return;const u=url(k);
+    const tabs=[['p','Spelare'],A.relative_token||k==='r'?['r','Anhöriga']:null,isCA?['c','Tränare']:null].filter(Boolean);
+    const seg=tabs.length>1?`<div class="iqseg" role="group" aria-label="Vilken länk">${tabs.map(([x,l])=>`<button type="button" data-iqk="${x}" aria-pressed="${x===k}">${l}</button>`).join('')}</div>`:'';
+    if(!u){b.innerHTML=seg+(k==='c'?`<p class="fine iqf">${TXT.c}</p><p style="text-align:center"><button type="button" class="btn" data-iqnew>Skapa tränarlänk (gäller 7 dagar)</button></p>`:'<p class="fine">Laget har ingen sådan inbjudningslänk än. Skapa en under Laget.</p>')}
+    else b.innerHTML=`${seg}<div class="iqr">${await qrSVG(u,'')}</div><p class="iqt">${esc(CUR.name)}${CUR.club_name?' · '+esc(CUR.club_name):''}</p><p class="fine iqf">${TXT[k]}${k==='c'&&A.coach_token_expires?' Gäller till '+esc(new Date(A.coach_token_expires).toLocaleString('sv-SE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</p><div class="lrow"><input type="text" readonly value="${esc(u)}" aria-label="Inbjudningslänk"><button type="button" class="btn sm" data-iqcopy>Kopiera</button>${navigator.share?'<button type="button" class="btn sm" data-iqshare>Dela</button>':''}</div>`;
+    b.querySelectorAll('[data-iqk]').forEach(x=>x.onclick=()=>draw(x.dataset.iqk));
+    const nw=b.querySelector('[data-iqnew]');if(nw)nw.onclick=async()=>{nw.disabled=true;nw.textContent='Skapar…';try{await rpc('team_link_coach',{p_team:team});await load();draw('c')}catch(e){nw.disabled=false;nw.textContent='Försök igen';b.insertAdjacentHTML('beforeend',`<p class="err">${esc(errMsg(e))}</p>`)}};
+    const cp=b.querySelector('[data-iqcopy]');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(u);cp.textContent='Kopierad!'}catch(e){b.querySelector('.lrow input').select()}};
+    const sh=b.querySelector('[data-iqshare]');if(sh)sh.onclick=()=>navigator.share({title:'Gå med i '+CUR.name,url:u}).catch(()=>{})};
+  draw(kind)}
 /* tränaren väljer vilka spelare en anhörig hör till */
 async function relKids(u){const box=$('#kids-'+u);if(!box)return;box.hidden=false;box.innerHTML='<p class="muted">Laddar spelare…</p>';
   try{const R=await rpc('rel_players',{p_team:CUR.id}),m=TA.members.find(x=>x.user_id===u),mine=new Set((m&&m.kids||[]).map(k=>k.id));

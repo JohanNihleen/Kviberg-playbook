@@ -1052,4 +1052,10 @@ html.mob.chon .tnav{display:none}
 html.mob.chon body{padding-bottom:0}
 html.mob body:has(.tnav) #upbar{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))!important;bottom:auto;left:8px!important;right:8px;border-radius:16px;padding-bottom:18px}
+.iqseg{display:flex;gap:6px;margin-bottom:12px}
+.iqseg button{flex:1;border:1.5px solid var(--line);background:none;border-radius:999px;padding:8px 10px;font-weight:700;cursor:pointer;color:var(--ink)}
+.iqseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.iqr .qrbox{width:min(280px,78vw);margin:0 auto;padding:10px}
+.iqt{text-align:center;font-weight:700;margin:10px 0 2px}
+.iqf{text-align:center;margin:0 0 12px}
 </style>
