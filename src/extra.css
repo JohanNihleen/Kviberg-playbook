@@ -1297,6 +1297,19 @@ html[data-design=match] .filters.xfil #xq,html[data-design=match] .filters.xfil 
 .tvhead:has(>.gearb)>.vpick{margin-top:56px}
 .mob .tvhead:has(>.gearb)>.vpick{margin-top:0}
 html[data-design=match] .gearb{background:var(--card);border-color:transparent;border-radius:50%}
+
+/* # i chatten: väljare och kortet som läggs in */
+.hpick{max-height:320px}
+.hpick button{align-items:center}
+.hpic{flex:none;width:34px;height:34px;border-radius:10px;background:#eef3f8;display:grid;place-items:center;color:#3b4654}
+.hpic svg{width:20px;height:20px}
+.hpt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.hpt b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpt small{font-size:12.5px;color:#7a8594;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpe{margin:0;padding:10px 12px;font-size:14px;color:#7a8594}
+.chcardp{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 8px 8px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,var(--bg))}
+.chcardp[hidden]{display:none}
+.chcardp .hpt{flex:1}.chcardp .hpt small{color:var(--muted)}.chcardp .hpic{background:var(--panel);color:var(--ink)}
 /* helskärm, liggande mobil: planen tar all plats, lodrät tidslinje i en list till höger, övrigt under menyn */
 .fsrt{display:none}
 @media (orientation:landscape) and (max-height:560px){

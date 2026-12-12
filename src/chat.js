@@ -114,7 +114,7 @@ async function chatConv(id){
   root.innerHTML=header()+`<main class="g chmain"><div class="chwrap">
     <div class="chtop"><a class="chback" href="#chatt" aria-label="Tillbaka till Chatt">${chSvg('back',24)}</a>${chIcon(c)}<div class="chtt"><b>${esc(chTitle(c))}</b><small>${esc(chSub(c))}</small></div>${c.kind==='group'?`<button type="button" class="chib" id="chinfo" aria-label="Om gruppen">${chSvg('more')}</button>`:''}</div>
     <div class="chmsgs" id="chmsgs" role="log" aria-live="polite" aria-label="Meddelanden"><p class="muted chload">Laddar…</p></div>
-    ${c.can_post?`<div class="chcomp"><div class="chctx" id="chctx" hidden></div><form class="chf" id="chf">${canImg?`<label class="chimgb" title="Skicka bild" aria-label="Skicka bild"><input type="file" id="chimg" accept="image/*" hidden>${chSvg('cam')}</label>`:''}<div class="mwrap chtw"><textarea id="chin" rows="1" maxlength="4000" placeholder="Skriv ett meddelande…" aria-label="Skriv ett meddelande"></textarea></div><button type="submit" class="chsend" aria-label="Skicka">${chSvg('send',22)}</button></form></div>`
+    ${c.can_post?`<div class="chcomp"><div class="chctx" id="chctx" hidden></div><div class="chcardp" id="chcardp" hidden></div><form class="chf" id="chf">${canImg?`<label class="chimgb" title="Skicka bild" aria-label="Skicka bild"><input type="file" id="chimg" accept="image/*" hidden>${chSvg('cam')}</label>`:''}<div class="mwrap chtw"><textarea id="chin" rows="1" maxlength="4000" placeholder="Skriv… # lägger in pass, övning m.m." aria-label="Skriv ett meddelande. Skriv # för att lägga in en övning, ett pass, en kombination eller en video."></textarea></div><button type="submit" class="chsend" aria-label="Skicka">${chSvg('send',22)}</button></form></div>`
       :`<p class="chro fine">${c.kind==='team'&&ROLE==='clubadmin'?'Du kan läsa lagchatten som klubbadmin men inte skriva i den.':c.kind==='group'&&!c.member?'Du är inte med i gruppen – du kan läsa och ta bort meddelanden som tränare.':'Du kan inte skriva här.'}</p>`}
   </div></main>`;
   bindHeader();chFit();addEventListener('resize',chFit);
@@ -122,10 +122,10 @@ async function chatConv(id){
   box.addEventListener('click',chMsgClick);
   box.addEventListener('scroll',()=>{if(box.scrollTop<60&&CHV&&CHV.more&&!CHV.loading)chOlder()},{passive:true});
   const inp=$('#chin');
-  if(inp){mAttach(inp,'@',async()=>chMentionable(CHV&&CHV.c));
-    const sendOn=()=>$('#chf').classList.toggle('has',!!inp.value.trim());
+  if(inp){mAttach(inp,'@',async()=>chMentionable(CHV&&CHV.c));hAttach(inp);
+    const sendOn=()=>$('#chf').classList.toggle('has',!!inp.value.trim()||!!(CHV&&CHV.card));
     inp.addEventListener('input',()=>{chGrow(inp);sendOn()});CHV.sendOn=sendOn;
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!MOB&&!e.isComposing){const pk=inp.parentElement.querySelector('.mpick');if(pk&&!pk.hidden)return;e.preventDefault();chSend()}
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!MOB&&!e.isComposing){if([...inp.parentElement.querySelectorAll('.mpick')].some(pk=>!pk.hidden&&pk.querySelector('[data-k]')))return;e.preventDefault();chSend()}
       if(e.key==='Escape'&&CHV&&(CHV.reply||CHV.edit)){CHV.reply=null;if(CHV.edit){CHV.edit=null;inp.value=''}chCtx()}});
     $('#chf').onsubmit=e=>{e.preventDefault();chSend()};
     const fi=$('#chimg');if(fi)fi.onchange=()=>{const f=fi.files[0];fi.value='';if(f)chImage(f)}}
@@ -171,10 +171,10 @@ function chText(body,ms){let h=mBody(body,ms||[],'@');
   return h.replace(/\n/g,'<br>')}
 function chCard(k){if(!k)return'';
   if(!k.ok)return'<div class="chcard off">🔒 Delat innehåll som du inte kan se</div>';
-  const href=k.k==='v'?'#v-'+k.id:k.k==='t'?'#t-'+encodeURIComponent(k.id):'#p-'+k.id;
-  const lab=k.k==='v'?(k.media==='image'?'Bild':'Video'):k.k==='t'?'Kombination':'Träningspass';
-  const sub=k.k==='v'?[k.played_on?fmtDay(k.played_on):'',k.media==='image'?'':fmtDur(k.duration_s)].filter(Boolean).join(' · '):k.k==='t'?(k.call?'“'+k.call+'”':(k.type==='off'?'Anfall':'Försvar')):[k.day?fmtDay(k.day):'',k.start||'',k.place||''].filter(Boolean).join(' · ');
-  const th=k.k==='v'?(k.yt?`<span class="chcth" data-yt="${esc(k.yt)}"></span>`:k.thumb?`<span class="chcth" data-thumb="${esc(k.thumb)}"></span>`:`<span class="chcth ico">${navIc('videor')}</span>`):`<span class="chcth ico">${navIc(k.k==='t'?'home':'traning')}</span>`;
+  const href=k.k==='v'?'#v-'+k.id:k.k==='t'?'#t-'+encodeURIComponent(k.id):k.k==='x'?(xCanBank()?'#o-':'#to-')+k.id:'#p-'+k.id;
+  const lab=k.k==='v'?(k.media==='image'?'Bild':'Video'):k.k==='t'?'Kombination':k.k==='x'?'Övning':'Träningspass';
+  const sub=k.k==='x'?(k.cats||[]).slice(0,3).join(', '):k.k==='v'?[k.played_on?fmtDay(k.played_on):'',k.media==='image'?'':fmtDur(k.duration_s)].filter(Boolean).join(' · '):k.k==='t'?(k.call?'“'+k.call+'”':(k.type==='off'?'Anfall':'Försvar')):[k.day?fmtDay(k.day):'',k.start||'',k.place||''].filter(Boolean).join(' · ');
+  const th=k.k==='v'?(k.yt?`<span class="chcth" data-yt="${esc(k.yt)}"></span>`:k.thumb?`<span class="chcth" data-thumb="${esc(k.thumb)}"></span>`:`<span class="chcth ico">${navIc('videor')}</span>`):`<span class="chcth ico">${navIc(k.k==='t'?'home':k.k==='x'?'ovningar':'traning')}</span>`;
   return `<a class="chcard" href="${href}">${th}<span class="chct"><small>${lab}</small><b>${esc(k.title||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></a>`}
 function chMsgHTML(m,prev){const me=m.mine,d=m.deleted;
   if(m.sys)return `<div class="chsys" data-id="${m.id}">${esc(m.by?chWho(m.by,true):'Någon')} ${esc(m.body)}</div>`;
@@ -227,12 +227,47 @@ function chCtx(){const V=CHV,x=$('#chctx');if(V&&V.sendOn)V.sendOn();if(!x||!V)r
   x.innerHTML=`<div><b>${ed?'Redigerar meddelandet':'Svarar '+esc(r.by?chWho(r.by,true):'')}</b><span>${esc(((ed||r).body||((ed||r).img?'📷 Bild':'🔗 Delat innehåll')).slice(0,120))}</span></div><button type="button" aria-label="Avbryt">✕</button>`;
   x.querySelector('button').onclick=()=>{if(V.edit)$('#chin').value='';V.reply=null;V.edit=null;chCtx()}}
 
+/* ---------- # i chattfältet: lägg in en övning, ett pass, en kombination eller en video som kort ---------- */
+const CHK={t:['Kombination','home'],x:['Övning','ovningar'],p:['Pass','traning'],v:['Video','videor']};
+async function chHashItems(c){
+  const rel=ROLE==='relative'||!!c&&(c.kind==='rel'||(c.members||[]).some(m=>m.role==='relative'));const jobs=[];
+  if(!VD||VD.team!==CUR.id)jobs.push(vLoad().catch(()=>{}));
+  if(!rel){if(!trReady())jobs.push(trLoad().catch(()=>{}));if(xCanBank()&&(!XB||XB.team!==CUR.id))jobs.push(xLoad().catch(()=>{}))}
+  await Promise.all(jobs);const out=[];
+  if(!rel){
+    DATA.tactics.filter(t=>!t.draft).forEach(t=>out.push({k:'t',id:t.id,title:t.name,sub:t.call?'“'+t.call+'”':t.type==='off'?'Anfall':'Försvar'}));
+    if(xCanBank()&&XB&&XB.team===CUR.id)XB.exercises.filter(e=>!e.draft).forEach(e=>out.push({k:'x',id:e.id,title:e.name,sub:((e.data&&e.data.cats)||[]).slice(0,2).join(', ')}));
+    if(trReady())TR.sessions.filter(s=>!s.template&&s.day&&(s.published||trMgr())).sort((a,b)=>String(b.day).localeCompare(String(a.day))).forEach(s=>out.push({k:'p',id:s.id,title:s.title||'Träningspass',sub:[fmtDay(s.day),s.start||''].filter(Boolean).join(' · ')}))}
+  if(VD&&VD.team===CUR.id)VD.videos.filter(v=>v.status==='ready'&&(!rel||v.public)).forEach(v=>out.push({k:'v',id:v.id,title:v.title,sub:vMeta(v),img:isImg(v)}));
+  return out}
+function chCardSet(x){const V=CHV;if(!V)return;V.card=x||null;const el=$('#chcardp');if(!el)return;
+  el.hidden=!x;el.innerHTML=x?`<span class="hpic">${navIc(CHK[x.k][1])}</span><span class="hpt"><small>Läggs in i meddelandet · ${esc(x.img?'Bild':CHK[x.k][0])}</small><b>${esc(x.title)}</b></span><button type="button" class="chib" aria-label="Ta bort ${esc(x.title)} från meddelandet">✕</button>`:'';
+  if(x)el.querySelector('button').onclick=()=>{chCardSet(null);const i=$('#chin');if(i)i.focus()};
+  if(V.sendOn)V.sendOn()}
+function hAttach(inp){if(!inp||inp._h)return;const H=inp._h={list:[],i:0,at:-1,q:''};const host=inp.parentElement;
+  const box=document.createElement('div');box.className='mpick hpick';box.hidden=true;box.setAttribute('role','listbox');box.setAttribute('aria-label','Lägg in en övning, ett pass, en kombination eller en video');host.appendChild(box);
+  const close=()=>{box.hidden=true;H.list=[];H.at=-1};
+  const draw=()=>{box.innerHTML=H.list.length?H.list.map((x,k)=>`<button type="button" role="option" data-k="${k}" aria-selected="${k===H.i}"${k===H.i?' class="on"':''} tabindex="-1"><span class="hpic">${navIc(CHK[x.k][1])}</span><span class="hpt"><b>${esc(x.title)}</b><small>${esc(x.img?'Bild':CHK[x.k][0])}${x.sub?' · '+esc(x.sub):''}</small></span></button>`).join('')
+      :`<p class="hpe">${H.q?'Inget som matchar “'+esc(H.q)+'”.':'Sök på namnet – övningar, pass, kombinationer och media.'}</p>`;box.hidden=false};
+  const pick=k=>{const x=H.list[k];if(!x)return;const v=inp.value,c=inp.selectionStart||H.at;inp.value=v.slice(0,H.at)+v.slice(c).replace(/^ /,'');inp.setSelectionRange(H.at,H.at);close();chCardSet(x);inp.dispatchEvent(new Event('input'));inp.focus()};
+  const upd=async()=>{const v=inp.value,c=inp.selectionStart||0,b=v.slice(0,c),a=b.lastIndexOf('#');
+    if(a<0||(a>0&&!/\s/.test(b[a-1]))){close();return}const q=b.slice(a+1);if(q.length>40||/\n/.test(q)){close();return}
+    let L;try{L=await chHashItems(CHV&&CHV.c)}catch(e){close();return}if(inp.value!==v||!document.body.contains(inp))return;
+    const ql=q.toLowerCase().trim(),sc=x=>{const t=String(x.title||'').toLowerCase();return!ql?1:t.startsWith(ql)?4:t.split(/\s+/).some(w=>w.startsWith(ql))?3:t.includes(ql)?2:String(x.sub||'').toLowerCase().includes(ql)?1:0};
+    H.list=L.map(x=>[x,sc(x)]).filter(z=>z[1]>0).sort((p,r)=>r[1]-p[1]).slice(0,8).map(z=>z[0]);H.at=a;H.q=q.trim();H.i=0;draw()};
+  inp.addEventListener('input',upd);inp.addEventListener('click',upd);
+  inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}if(!H.list.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();H.i=(H.i+(e.key==='ArrowDown'?1:-1)+H.list.length)%H.list.length;draw()}
+    else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopPropagation();pick(H.i)}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)close()},150));
+  box.addEventListener('mousedown',e=>e.preventDefault());box.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pick(+b.dataset.k)})}
+
 /* ---------- skicka ---------- */
 async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)return;const body=inp.value.trim();
-  if(!body&&!extra)return;V.sending=true;const btn=$('.chsend');if(btn)btn.disabled=true;
+  if(!body&&!extra&&!(V.card&&!V.edit))return;V.sending=true;const btn=$('.chsend');if(btn)btn.disabled=true;
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
-    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;pushSend('chat',mid)}
+    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(V.card&&!extra?{p_card:{k:V.card.k,id:V.card.id}}:{}),...(extra||{})});V.reply=null;if(!extra)chCardSet(null);pushSend('chat',mid)}
     inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
   catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}
