@@ -711,14 +711,15 @@ async function frvLoad(force){if(!ME||!CUR||!ROLE||ROLE==='view')return null;
 const frvGet=(k,id)=>FRV&&FRV.team===CUR.id&&FRV[k][id]||null;
 const frvImgPath=v=>v.media==='image'?v.path:v.thumb?thumbPath(v):null;
 function frvThumb(v){const p=frvImgPath(v);return `<div class="frvth"${v.yt?` data-yt="${esc(v.yt)}"`:p?` data-thumb="${esc(p)}"`:''}>${v.media==='image'?'':'<span class="vbig" aria-hidden="true">▶</span>'}<span class="vtags"><span class="tag vyt">${v.media==='image'?'Bild':'Video'}</span></span></div>`}
-/* korten i listorna: byt den tomma planen mot videons miniatyr */
+/* korten i listorna: tom plan med en play-knapp i mitten */
+const frvPlay=v=>`<span class="frvpl" aria-hidden="true"><span class="vbig">▶</span></span><span class="frvtag"><span class="tag vyt">${v.media==='image'?'Bild':'Video'}</span></span>`;
 function frvCards(){if(!FRV||FRV.team!==CUR.id)return;let n=0;
   root.querySelectorAll('.card[data-tid]:not([data-frv])').forEach(a=>{a.dataset.frv='';const t=DATA.tactics.find(x=>x.id===a.dataset.tid),v=frvGet('t',a.dataset.tid);
-    if(!v||!tEmpty(t))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvThumb(v));n++;
+    if(!v||!tEmpty(t))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');const sv=c.querySelector('svg');if(sv)sv.innerHTML=MINICOURT;const pr=c.querySelector('.cprog');if(pr)pr.remove();c.insertAdjacentHTML('beforeend',frvPlay(v));n++;
     const m=a.querySelector('.cmeta');if(m)m.textContent='Video · ingen plan ritad än'});
   root.querySelectorAll('a.xcard:not([data-frv])').forEach(a=>{a.dataset.frv='';const id=(a.getAttribute('href')||'').replace('#o-',''),v=frvGet('x',id);
-    const e=XB&&XB.exercises&&XB.exercises.find(x=>x.id===id);if(!v||!e||!xEmpty(e))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvThumb(v));n++});
-  if(n)vThumbs()}
+    const e=XB&&XB.exercises&&XB.exercises.find(x=>x.id===id);if(!v||!e||!xEmpty(e))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvPlay(v));n++});
+  }
 let FRVT=0;
 new MutationObserver(ms=>{if(FRVT||!ME||!CUR)return;if(!ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!(n instanceof SVGElement))))return;FRVT=setTimeout(async()=>{FRVT=0;
   if(!root.querySelector('.card[data-tid]:not([data-frv]),a.xcard:not([data-frv])'))return;

@@ -1423,6 +1423,26 @@ html[data-design=match] .thseg label:has(input:checked){background:var(--card)}
 .frvcap{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;margin:8px 2px 0;font-size:14px}
 .frvcap a{font-weight:600}
 
+
+.frvpl{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+.frvpl .vbig{width:62px;height:62px;font-size:24px;background:rgba(10,30,48,.6);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.frvtag{position:absolute;left:8px;top:8px;z-index:2}
+.card:hover .frvpl .vbig{background:var(--red)}
+/* kombinationsvyn: Start och Jag är på en rad var */
+#sch,#rch{flex-wrap:nowrap}
+.roles:has(#rch){align-self:stretch;width:100%;max-width:520px}
+#rch .chip{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;text-align:center}
+#xrch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#xrch::-webkit-scrollbar{display:none}#xrch .chip{flex:none}
+/* övningsbankens filter */
+.xfil .xsel select,.xfil .xsel input{flex:1 1 0;min-width:0}
+.xfil .chips{gap:6px}.xfil .chips .chip{min-height:34px;padding:5px 12px;font-size:14px}
+@media(max-width:640px){
+  .filters.xfil{grid-template-columns:minmax(0,1fr);gap:10px}
+  .xfil .xsel{flex-wrap:nowrap}
+  .xfil .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * max(5vw,16px));padding:2px max(5vw,16px);scroll-padding-inline:max(5vw,16px)}
+  .xfil .chips::-webkit-scrollbar{display:none}
+  .xfil .chips .chip{flex:none}
+}
 /* helskärm, liggande mobil: planen tar all plats, lodrät tidslinje i en list till höger, övrigt under menyn */
 .fsrt{display:none}
 @media (orientation:landscape) and (max-height:560px){
@@ -3491,14 +3511,15 @@ async function frvLoad(force){if(!ME||!CUR||!ROLE||ROLE==='view')return null;
 const frvGet=(k,id)=>FRV&&FRV.team===CUR.id&&FRV[k][id]||null;
 const frvImgPath=v=>v.media==='image'?v.path:v.thumb?thumbPath(v):null;
 function frvThumb(v){const p=frvImgPath(v);return `<div class="frvth"${v.yt?` data-yt="${esc(v.yt)}"`:p?` data-thumb="${esc(p)}"`:''}>${v.media==='image'?'':'<span class="vbig" aria-hidden="true">▶</span>'}<span class="vtags"><span class="tag vyt">${v.media==='image'?'Bild':'Video'}</span></span></div>`}
-/* korten i listorna: byt den tomma planen mot videons miniatyr */
+/* korten i listorna: tom plan med en play-knapp i mitten */
+const frvPlay=v=>`<span class="frvpl" aria-hidden="true"><span class="vbig">▶</span></span><span class="frvtag"><span class="tag vyt">${v.media==='image'?'Bild':'Video'}</span></span>`;
 function frvCards(){if(!FRV||FRV.team!==CUR.id)return;let n=0;
   root.querySelectorAll('.card[data-tid]:not([data-frv])').forEach(a=>{a.dataset.frv='';const t=DATA.tactics.find(x=>x.id===a.dataset.tid),v=frvGet('t',a.dataset.tid);
-    if(!v||!tEmpty(t))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvThumb(v));n++;
+    if(!v||!tEmpty(t))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');const sv=c.querySelector('svg');if(sv)sv.innerHTML=MINICOURT;const pr=c.querySelector('.cprog');if(pr)pr.remove();c.insertAdjacentHTML('beforeend',frvPlay(v));n++;
     const m=a.querySelector('.cmeta');if(m)m.textContent='Video · ingen plan ritad än'});
   root.querySelectorAll('a.xcard:not([data-frv])').forEach(a=>{a.dataset.frv='';const id=(a.getAttribute('href')||'').replace('#o-',''),v=frvGet('x',id);
-    const e=XB&&XB.exercises&&XB.exercises.find(x=>x.id===id);if(!v||!e||!xEmpty(e))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvThumb(v));n++});
-  if(n)vThumbs()}
+    const e=XB&&XB.exercises&&XB.exercises.find(x=>x.id===id);if(!v||!e||!xEmpty(e))return;const c=a.querySelector('.cimg');if(!c)return;c.classList.add('frvc');c.insertAdjacentHTML('beforeend',frvPlay(v));n++});
+  }
 let FRVT=0;
 new MutationObserver(ms=>{if(FRVT||!ME||!CUR)return;if(!ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!(n instanceof SVGElement))))return;FRVT=setTimeout(async()=>{FRVT=0;
   if(!root.querySelector('.card[data-tid]:not([data-frv]),a.xcard:not([data-frv])'))return;
