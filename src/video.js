@@ -68,17 +68,17 @@ function vSeenTxt(t){const a=new Date(t),n=new Date();a.setHours(0,0,0,0);n.setH
 function vCard(v){
   if(v.status!=='ready'){const old=Date.now()-new Date(v.created_at).getTime()>3*3600e3;
     return `<div class="card vcard vfail" data-vid="${esc(v.id)}"><div class="vth"><span class="vbig">${old?'⚠︎':'⏳'}</span></div><div class="cbody"><h3>${esc(v.title)}</h3><p class="muted">${old?'Uppladdningen avbröts.':(UP&&UP.id===v.id?'Laddas upp just nu…':'Uppladdning pågår eller avbröts.')}</p>${v.can_manage&&!(UP&&UP.id===v.id)?'<button class="btn sm danger" data-act="vdel">Ta bort</button>':''}</div></div>`}
-  return `<a class="card vcard" href="#v-${esc(v.id)}" data-vid="${esc(v.id)}"><div class="vth${isImg(v)?' vimg':''}"${thAttr(v)}>${isImg(v)?'':'<span class="vbig" aria-hidden="true">▶</span>'}<span class="vtags">${isImg(v)?'<span class="tag vpic">Bild</span>':''}${v.seen_at?`<span class="tag vseen">${vSeenTxt(v.seen_at)}</span>`:!v.seen?'<span class="tag vnew">Ny</span>':''}${v.src_team_name?`<span class="tag vsrc">Från ${esc(v.src_team_name)}</span>`:''}${v.yt?'<span class="tag vyt">YouTube</span>':''}</span>${isImg(v)?'':`<span class="vdur">${fmtDur(v.duration_s)}</span>`}</div>
-  <div class="cbody"><h3>${esc(v.title)}</h3><div class="vmeta">${esc(vMeta(v))}</div>${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="cmeta"><span aria-label="${v.views} visningar">👁 ${v.views}</span> · <span aria-label="${v.likes} gillar">♥ ${v.likes}</span>${v.comments?` · <span aria-label="${v.comments} kommentarer">💬 ${v.comments}</span>`:''}${v.links&&v.links.length?` · <span>${v.links.length} ${v.links.length===1?'kombination':'kombinationer'}</span>`:''}</div></div></a>`}
+  return `<a class="card vcard" href="#v-${esc(v.id)}" data-vid="${esc(v.id)}"><div class="vth${isImg(v)?' vimg':''}"${thAttr(v)}>${isImg(v)?'':'<span class="vbig" aria-hidden="true">▶</span>'}<span class="vtags">${isImg(v)?'<span class="tag vpic">Bild</span>':''}${v.seen_at?`<span class="tag vseen">${vSeenTxt(v.seen_at)}</span>`:!v.seen?'<span class="tag vnew">Ny</span>':''}${v.src_team_name?`<span class="tag vsrc">Från ${esc(v.src_team_name)}</span>`:''}${v.yt?'<span class="tag vyt">YouTube</span>':''}${v.public&&ROLE!=='relative'?'<span class="tag vpub">Publikt</span>':''}</span>${isImg(v)?'':`<span class="vdur">${fmtDur(v.duration_s)}</span>`}</div>
+  <div class="cbody"><h3>${esc(v.title)}</h3><div class="vmeta">${esc(vMeta(v))}</div>${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="cmeta">${ROLE==='relative'?'':`<span aria-label="${v.views} visningar">👁 ${v.views}</span> · `}<span aria-label="${v.likes} gillar">♥ ${v.likes}</span>${v.comments?` · <span aria-label="${v.comments} kommentarer">💬 ${v.comments}</span>`:''}${v.links&&v.links.length?` · <span>${v.links.length} ${v.links.length===1?'kombination':'kombinationer'}</span>`:''}</div></div></a>`}
 function renderVideos(msg){
   const D=VD,q=VS.q.toLowerCase();
   const myId=ME&&ME.profile&&ME.profile.id;
   const list=D.videos.filter(v=>(!VS.media||(VS.media==='image')===isImg(v))&&(!VS.me||(v.people||[]).some(p=>p.id===myId))&&(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)));
   const quota=D.quota_gb*1073741824,pct=quota?Math.min(100,Math.round(100*D.used_bytes/quota)):100;
   const nt=NOTE;NOTE='';
-  $('#vp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Media</h1><p class="muted" style="margin:6px 0 0">Videor och bilder från matcher och träningar för ${esc(CUR.name)}.</p>${list.some(v=>v.status==='ready')?`<a class="btn pri vfgo" href="#vflode">▶ Spela i flöde</a>`:''}</div>
+  $('#vp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<div class="homehead"><div><h1>Media</h1><p class="muted" style="margin:6px 0 0">${D.relative?`Bilder och videor från ${esc(CUR.name)} som tränarna har gjort publika.`:`Videor och bilder från matcher och träningar för ${esc(CUR.name)}.`}</p>${list.some(v=>v.status==='ready')?`<a class="btn pri vfgo" href="#vflode">▶ Spela i flöde</a>`:''}</div>
   ${D.can_upload?`<div class="vup"><a class="btn pri" href="#videor-ny">+ Lägg till video eller bild</a><div class="vq"><div class="vqb${pct>=90?' full':''}"><i style="width:${pct}%"></i></div><span>Lagring: ${fmtBytes(D.used_bytes)} av ${D.quota_gb} GB</span></div></div>`:''}</div>
-  <div class="filters"><input type="text" id="vq" placeholder="Sök på titel eller motståndare" value="${esc(VS.q)}" aria-label="Sök i Media"><div class="chips" role="group" aria-label="Typ">${[['','Allt'],['video','Videor'],['image','Bilder']].map(([k,l])=>`<button class="chip" data-media="${k}" aria-pressed="${(VS.media||'')===k}">${l}</button>`).join('')}</div><div class="chips">${[['','Alla'],['match','Match'],['training','Träning'],['exercise','Övning'],['other','Övrigt']].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${VS.kind===k}">${l}</button>`).join('')}<button class="chip chme" id="vme" aria-pressed="${VS.me}"># Med mig</button></div></div>
+  <div class="filters"><input type="text" id="vq" placeholder="Sök på titel eller motståndare" value="${esc(VS.q)}" aria-label="Sök i Media"><div class="chips" role="group" aria-label="Typ">${[['','Allt'],['video','Videor'],['image','Bilder']].map(([k,l])=>`<button class="chip" data-media="${k}" aria-pressed="${(VS.media||'')===k}">${l}</button>`).join('')}</div><div class="chips">${[['','Alla'],['match','Match'],['training','Träning'],['exercise','Övning'],['other','Övrigt']].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${VS.kind===k}">${l}</button>`).join('')}${D.relative?'':`<button class="chip chme" id="vme" aria-pressed="${VS.me}"># Med mig</button>`}</div></div>
   <div class="cards">${list.map(vCard).join('')||`<div class="empty">${D.videos.length?'Inget matchar.':'Inget här än'+(D.can_upload?' – lägg till lagets första video eller bild med “+ Lägg till video eller bild”.':'.')}</div>`}</div><div class="status" id="vst" role="status">${esc(msg||'')}</div>`;
   const vp=$('#vp');
   vp.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{VS.kind=b.dataset.k;renderVideos()});
@@ -105,33 +105,33 @@ async function videoPlay(arg){
   if(!v&&!videoPlay.hop){let tm=null;try{tm=await rpc('video_home',{p_video:id})}catch(e){}
     if(tm&&tm!==CUR.id&&ME.teams.some(t=>t.id===tm&&t.status==='active')){videoPlay.hop=1;try{await openTeam(tm)}finally{videoPlay.hop=0}return}}
   if(!v){NOTE='Videon finns inte (längre) i '+CUR.name+'.';location.hash='#videor';return}
-  const mgr=isMgr(),own=v.team_id===CUR.id,canLink=v.can_manage&&own,img=isImg(v);
+  const mgr=isMgr(),own=v.team_id===CUR.id,canLink=v.can_manage&&own,img=isImg(v),REL=ROLE==='relative';
   VP={v,view:null,max:0,lastMax:0,sent:0,A:null,B:null,ended:false,fps:30,com:[],cat:null,dr:[],drawing:null,shown:null,lastT:0,raf:0,H:562.5};
   const fromF=VFROM&&/^#(feed|vf)/.test(VFROM)?VFROM:null;VFROM=null;
   root.innerHTML=header()+`<main class="g"><div class="wrap"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?'← Tillbaka till flödet':'← Media'}</a>
   <div class="vplayer${img?' vimgp':''}">${img?'<img id="vimg" alt=""><div id="vv" hidden></div>':v.yt?'<div id="vv" class="ytv"></div>':'<video id="vv" controls playsinline preload="metadata"></video>'}<svg class="vdraw" id="vdraw" aria-hidden="true"></svg><div class="vdnote" id="vdnote" hidden></div></div>
   <div class="vdbar" id="vdbar" hidden></div>
-  <div class="vmk" id="vmk" aria-label="Markeringar i videon"${img?' hidden':''}></div>
+  <div class="vmk" id="vmk" aria-label="Markeringar i videon"${img||REL?' hidden':''}></div>
   <div class="vtools" role="toolbar" aria-label="Analysverktyg"${img?' hidden':''}>
     <div class="chips" id="vspd">${[0.25,0.5,1].map(s=>`<button class="chip" data-spd="${s}" aria-pressed="${s===1}">${String(s).replace('.',',')}×</button>`).join('')}</div>
     <div class="vbtns"><button class="btn sm" data-t="-5" aria-label="Bakåt 5 sekunder">−5 s</button><button class="btn sm" data-f="-1" aria-label="En bild bakåt">‹ bild</button><button class="btn sm" data-f="1" aria-label="En bild framåt">bild ›</button><button class="btn sm" data-t="5" aria-label="Framåt 5 sekunder">+5 s</button></div>
     ${mgr?'<div class="vbtns"><button class="btn sm pri" id="vdrawb" aria-label="Rita på bilden">✎ Rita</button></div>':''}<label class="chk vdp" id="vdpw" hidden><input type="checkbox" id="vdpause"${ls.get('kv-drpause')==='0'?'':' checked'}> Pausa vid ritningar</label>${document.fullscreenEnabled?'<button class="btn sm" id="vfs" aria-label="Helskärm med ritningar">⛶ Helskärm</button>':''}
     <div class="vbtns vab"><button class="btn sm" id="vA">A</button><button class="btn sm" id="vB">B</button><button class="btn sm" id="vAB" hidden>Stoppa loop</button><span class="fine" id="vABt">Loopa ett avsnitt: sätt A och B</span></div>
   </div>
-  <section class="panel vcomtop" id="vcom"><h3>Kommentarer</h3><p class="muted">Laddar…</p></section>
-  <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="vppl" id="vppl">${vPplInner(v)}</div><p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)}${img?'':' · '+fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
-    <div class="vact"><button class="vlike" id="vlike" aria-pressed="${v.liked}" aria-label="Gilla">♥ <span>${v.likes}</span></button><span class="muted" id="vviews">👁 ${v.views} ${v.views===1?'visning':'visningar'}</span></div></div>
+  ${REL?'':'<section class="panel vcomtop" id="vcom"><h3>Kommentarer</h3><p class="muted">Laddar…</p></section>'}
+  <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}${v.public&&!REL?' <span class="tag vpub">Publikt</span>':''}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="vppl" id="vppl">${vPplInner(v)}</div><p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)}${img?'':' · '+fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
+    <div class="vact"><button class="vlike" id="vlike" aria-pressed="${v.liked}" aria-label="Gilla">♥ <span>${v.likes}</span></button>${REL?'':`<span class="muted" id="vviews">👁 ${v.views} ${v.views===1?'visning':'visningar'}</span>`}${own||REL?chShareBtn('v',v.id,v.public,'btn sm'):''}</div></div>
   ${VNOTE?`<p class="note">${esc(VNOTE)}</p>`:''}
   <div class="vcols"><div>
   <section class="panel" id="vlinks"${!v.links.length&&!canLink?' hidden':''}></section>
   </div><div>
   ${mgr?`<section class="panel" id="vstats"><h3>Vem har tittat</h3><p class="muted">Laddar…</p></section>`:''}
-  ${v.can_manage||mgr?`<section class="panel" id="vman"><h3>Hantera</h3><div class="lrow">${v.can_manage?'<button class="btn sm" id="vedit">Redigera</button>':''}${v.can_share?'<button class="btn sm" id="vshare" aria-expanded="false">Dela i klubben</button>':''}${v.can_manage&&own&&!v.notified?'<button class="btn sm" id="vmail">Mejla laget</button>':''}${mgr&&!v.yt?'<button class="btn sm" id="vdl">Ladda ner</button>':''}${v.can_manage?'<button class="btn sm danger" id="vdel">Ta bort</button>':''}${!own&&mgr?'<button class="btn sm danger" id="vunpub">Ta bort från laget</button>':''}</div><div id="vform"></div><div class="status" id="vmst" role="status"></div></section>`:''}
+  ${v.can_manage||mgr?`<section class="panel" id="vman"><h3>Hantera</h3><div class="lrow">${v.can_manage?'<button class="btn sm" id="vedit">Redigera</button>':''}${v.can_share?'<button class="btn sm" id="vshare" aria-expanded="false">Dela i klubben</button>':''}${v.can_public&&own?`<button class="btn sm" id="vpub" aria-pressed="${!!v.public}" title="Publika bilder och videor syns även för lagets anhöriga">${v.public?'🌐 Publikt – gör privat':'🔒 Privat – gör publikt'}</button>`:''}${v.can_manage&&own&&!v.notified?'<button class="btn sm" id="vmail">Mejla laget</button>':''}${mgr&&!v.yt?'<button class="btn sm" id="vdl">Ladda ner</button>':''}${v.can_manage?'<button class="btn sm danger" id="vdel">Ta bort</button>':''}${!own&&mgr?'<button class="btn sm danger" id="vunpub">Ta bort från laget</button>':''}</div><div id="vform"></div><div class="status" id="vmst" role="status"></div></section>`:''}
   </div></div>
   </div></main>`;
   bindHeader();VNOTE='';
   const el=$('#vv');if(v.yt)ytShim(el);if(img)stillShim(el);
-  vLinksUI();vExLoad();vComments();vDrawings();
+  if(!REL){vLinksUI();vExLoad();vComments();vDrawings()}
   if(!v.yt){
     const u=await signed([v.path].concat(v.thumb?[thumbPath(v)]:[]));
     if(!VP||VP.v!==v)return;
@@ -173,6 +173,8 @@ async function videoPlay(arg){
   const ed=$('#vedit');if(ed)ed.onclick=()=>vEditForm(v);
   const sh=$('#vshare');if(sh)sh.onclick=()=>vShareUI(v);
   const ml=$('#vmail');if(ml)ml.onclick=()=>vMailForm(v);
+  const pb=$('#vpub');if(pb)pb.onclick=async()=>{const on=!v.public;pb.disabled=true;$('#vmst').textContent='Sparar…';
+    try{await rpc('video_public_set',{p_video:v.id,p_on:on});v.public=on;VNOTE=on?(img?'Bilden':'Videon')+' är publik – lagets anhöriga kan nu se den.':(img?'Bilden':'Videon')+' är privat igen – bara laget ser den.';videoPlay(v.id)}catch(e){pb.disabled=false;$('#vmst').textContent=errMsg(e)}};
   const dl=$('#vdl');if(dl)dl.onclick=async()=>{try{const{data,error}=await SB.storage.from('videos').createSignedUrl(v.path,600,{download:(v.title.replace(/[^\wåäöÅÄÖ\- ]+/g,'').trim()||(img?'bild':'video'))+(img?'.jpg':'.mp4')});if(error)throw error;const a=document.createElement('a');a.href=data.signedUrl;document.body.appendChild(a);a.click();a.remove()}catch(e){$('#vmst').textContent='Kunde inte ladda ner. '+errMsg(e)}};
   const dd=$('#vdel');if(dd)dd.onclick=async()=>{if(!dd.dataset.c){dd.dataset.c=1;dd.textContent='Säker? Videon tas bort för alla';return}
     $('#vmst').textContent='Tar bort…';try{VP=null;await vRemove(v);VD.videos=VD.videos.filter(x=>x.id!==v.id);location.hash='#videor'}catch(e){$('#vmst').textContent=errMsg(e)}};
@@ -278,7 +280,7 @@ function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.va
 function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim(),...(()=>{const p=pCollect($('#vdesc'+s).value);return p?{people:p}:{}})()}}
 
 /* ---------- uppladdning: flera filer, kö som laddar upp en i taget ---------- */
-let UFROM=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null;
+let UFROM=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null,UPUB=false;
 const uqEdit=()=>UQ.filter(x=>x.st==='edit');
 async function uploadPage(){
   if(!ME||!ROLE){location.hash='#videor';return}
@@ -286,6 +288,7 @@ async function uploadPage(){
   root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?'← Tillbaka till flödet':'← Media'}</a><h1>Lägg till video eller bild</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
   if(!VD||VD.team!==CUR.id){try{VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id}catch(e){$('#vu').textContent=errMsg(e);return}}
   if(location.hash!=='#videor-ny')return;
+  if(VD.can_upload===false){$('#vu').innerHTML='<p class="note">I ungdomslag (U13 och yngre) laddar tränarna upp bilder och videor.</p>';return}
   if(!UP&&!URUN)vOpfsClean();
   renderUpload();
 }
@@ -307,6 +310,7 @@ function renderUpload(msg){
   <div class="lrow ytrow"><input type="url" id="yturl" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube-länk" value="${esc(YTF?YTF.url:'')}"><button class="btn" id="ytok">Hämta</button></div><div class="status" id="ytst0" role="status"></div><div id="ytbox"></div></section>
   <div id="vitems">${E.map(uqCard).join('')}</div>
   <section class="panel" id="vmeta"${n?'':' hidden'}>
+  ${isMgr()?`<label class="chk"><input type="checkbox" id="vpub0"${UPUB?' checked':''}> Publikt – ${n>1?'filerna':'filen'} syns även för lagets anhöriga</label>`:''}
   ${D.can_notify===false?'':`<label class="chk"><input type="checkbox" id="vmail0"${UMAIL.on?' checked':''}> Mejla laget när ${n>1?'allt är klart (ett mejl per fil)':E[0]&&E[0].img?'bilden är uppladdad':'videon är klar'}</label><textarea id="vmtx0" rows="2" maxlength="1000"${UMAIL.on?'':' hidden'} aria-label="Egen text i mejlet (valfri)" placeholder="Egen text i mejlet (valfri), t.ex. Titta på andra halvlek före torsdag.">${esc(UMAIL.msg)}</textarea>`}
   <div class="lrow" style="margin-top:16px"><button class="btn pri" id="vgo">${URUN?(n>1?`Lägg till ${n} i kön`:'Lägg till i kön'):n>1?`Ladda upp alla ${n}`:'Ladda upp'}</button></div><div class="status" id="vust" role="status">${esc(msg||'')}</div></section>`;
   renderQueue();
@@ -321,6 +325,7 @@ function renderUpload(msg){
   const yu=$('#yturl');$('#ytok').onclick=ytFetch;yu.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ytFetch()}};yu.onpaste=()=>setTimeout(()=>{if(ytParse(yu.value)&&(!YTF||ytParse(yu.value)!==YTF.id))ytFetch()},0);
   if(YTF)ytRender();
   const m0=$('#vmail0');if(m0)m0.onchange=()=>{$('#vmtx0').hidden=!m0.checked};
+  const p0=$('#vpub0');if(p0)p0.onchange=()=>{UPUB=p0.checked};
 }
 /* ---------- YouTube-länk ---------- */
 function ytFetch(){const yu=$('#yturl'),st=$('#ytst0');uqSync();const id=ytParse(yu.value);
@@ -330,7 +335,7 @@ function ytFetch(){const yu=$('#yturl'),st=$('#ytst0');uqSync();const id=ytParse
   YTF={id,url:yu.value,title:'',kind:'match',played_on:iso,opponent:'',description:'',dur:0,ok:false};ytRender()}
 function ytRender(){const box=$('#ytbox');if(!box||!YTF)return;const F=YTF;
   box.innerHTML=`<div class="vplayer ytprev"><div id="ytv0" class="ytv"></div></div><p class="fine" id="ytinfo">Hämtar videon från YouTube…</p>
-  <div id="ytform"${F.ok?'':' hidden'}>${vFields(F,'-yt')}<div class="lrow" style="margin-top:14px"><button class="btn pri" id="ytadd">Lägg till video</button><button class="btn" id="ytx">Avbryt</button></div></div><div class="status" id="ytst" role="status"></div>`;
+  <div id="ytform"${F.ok?'':' hidden'}>${vFields(F,'-yt')}${isMgr()?`<label class="chk"><input type="checkbox" id="ytpub"${UPUB?' checked':''}> Publikt – syns även för lagets anhöriga</label>`:''}<div class="lrow" style="margin-top:14px"><button class="btn pri" id="ytadd">Lägg till video</button><button class="btn" id="ytx">Avbryt</button></div></div><div class="status" id="ytst" role="status"></div>`;
   vFieldsBind('-yt');
   $('#ytx').onclick=()=>{YTF=null;box.innerHTML='';$('#yturl').value=''};
   $('#ytadd').onclick=ytAdd;
@@ -349,7 +354,7 @@ async function ytAdd(){const F=YTF,st=$('#ytst');if(!F)return;uqSync();
   if(F.dur>43200){st.textContent='Videon är för lång – max 12 timmar.';return}
   const el=$('#ytv0');if(el&&el.ytP&&!F.dur)F.dur=el.ytP.getDuration()||0;
   st.textContent='Lägger till…';$('#ytadd').disabled=true;
-  try{const id=await rpc('video_add_youtube',{p_team:CUR.id,p_meta:{title:F.title,kind:F.kind,played_on:F.played_on||'',opponent:F.kind==='match'?F.opponent:'',description:F.description,...(F.people?{people:F.people}:{})},p_yt:F.id,p_duration:F.dur||1});
+  try{const id=await rpc('video_add_youtube',{p_team:CUR.id,p_meta:{title:F.title,kind:F.kind,played_on:F.played_on||'',opponent:F.kind==='match'?F.opponent:'',description:F.description,...(isMgr()&&$('#ytpub')&&$('#ytpub').checked?{public:true}:{}),...(F.people?{people:F.people}:{})},p_yt:F.id,p_duration:F.dur||1});
     if(F.people&&F.people.length)mNotifyP(id);YTF=null;VD=null;location.hash='#v-'+id}
   catch(e){st.textContent=errMsg(e);$('#ytadd').disabled=false}}
 async function vDur(x){let dur=0;
@@ -391,8 +396,8 @@ async function vGo(){
   try{if(tc){await rpc('video_terms_accept');VTERMS=true;if(VD)VD.terms_ok=true}}catch(e){st.textContent=errMsg(e);return}
   if(!URUN)UQ=UQ.filter(x=>x.st==='edit');
   const N={on:UMAIL.on&&isMgr(),msg:(UMAIL.msg||'').trim()},team=CUR.id;
-  for(const x of E){x.st='wait';x.team=team;x.N=N;x.meta={title:x.title,kind:x.kind,played_on:x.played_on||'',opponent:x.kind==='match'?x.opponent:'',description:x.description,...(x.img?{media:'image'}:{}),...(x.people?{people:x.people}:{})}}
-  UMAIL={on:false,msg:''};
+  for(const x of E){x.st='wait';x.team=team;x.N=N;x.meta={title:x.title,kind:x.kind,played_on:x.played_on||'',opponent:x.kind==='match'?x.opponent:'',description:x.description,...(isMgr()&&UPUB?{public:true}:{}),...(x.img?{media:'image'}:{}),...(x.people?{people:x.people}:{})}}
+  UMAIL={on:false,msg:''};UPUB=false;
   renderUpload();uqRun();
 }
 function renderQueue(){const box=$('#vqueue');if(!box)return;const Q=UQ.filter(x=>x.st!=='edit');

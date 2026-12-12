@@ -901,4 +901,124 @@ html.vfon,html.vfon body{overflow:hidden;overscroll-behavior:none}
 .vfstill{display:none}
 .uqimg{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
 .vtools[hidden],.vmk[hidden]{display:none!important}
+/* ---------- Publikt + anhöriga ---------- */
+.tag.vpub{background:#1d6fd8;color:#fff}
+.rb.relative{background:light-dark(#eaf2ff,#1b2a40);border-color:light-dark(#b9d2f5,#2f4a70)}
+.vfadd[hidden]{display:none!important}
+.kidsed{margin:4px 0 12px 44px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+.kidl{display:grid;gap:6px;margin:8px 0}
+.kidl .chk{margin:0}
+.rqr{margin-top:12px}.qrbox{width:220px;max-width:100%;background:#fff;padding:6px;border-radius:10px}.qrbox svg{display:block;width:100%;height:auto}
+.mrow.rep{align-items:flex-start}.reptx{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.fine.err,b.err{color:var(--redt)}
+.tvshare{margin:6px 0 4px}
+/* ---------- Chatt: listan ---------- */
+.chlead{margin:4px 0 14px}
+.chnew{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.chh{font-size:15px;margin:22px 0 6px;font-family:var(--fb);color:var(--muted);font-weight:700}
+.chls{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.chrow{display:flex;gap:12px;align-items:center;padding:12px 14px;color:inherit;text-decoration:none;border-top:1px solid var(--line);background:var(--bg)}
+.chrow:first-child{border-top:0}.chrow:hover{background:var(--panel)}
+.chrm{flex:1;min-width:0}
+.chrt1,.chrt2{display:flex;gap:8px;align-items:center}
+.chrt1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chtm{font-size:12px;color:var(--muted);flex:none}
+.chpv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+.chrow.unr .chpv{color:var(--ink)}.chrow.unr .chtm{color:var(--redt);font-weight:700}
+.chrow .bdg{position:static;flex:none}
+.chat{flex:none;font-weight:800;color:var(--redt)}
+.chic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--panel);border:1px solid var(--line);flex:none}
+.chic.kteam{background:color-mix(in srgb,var(--red) 14%,var(--bg))}.chic.krel{background:light-dark(#eaf2ff,#1b2a40)}
+.av.chav{width:42px;height:42px;font-size:15px;flex:none}
+.chlock{margin:0 0 14px}
+.chkeep{margin:18px 0 0;text-align:center}
+/* ---------- Chatt: konversation ---------- */
+html.chon body{overflow:hidden}
+main.chmain{padding:0!important;display:flex;flex-direction:column;min-height:0}
+.chwrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:860px;width:100%;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.chtop{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+.chtop .chic,.chtop .av.chav{width:36px;height:36px;font-size:17px}
+.chback{margin:0!important;font-size:22px;text-decoration:none;padding:4px 8px 4px 0}
+.chtt{flex:1;min-width:0;display:flex;flex-direction:column}
+.chtt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chtt small{color:var(--muted);font-size:12px}
+.chmsgs{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.chload,.chtopn{text-align:center}
+.chempty{text-align:center;color:var(--muted);padding:40px 10px}
+.chday{display:flex;justify-content:center;margin:14px 0 6px}
+.chday span{font-size:12px;font-weight:700;color:var(--muted);background:var(--panel);border-radius:999px;padding:2px 10px}
+.chsys{text-align:center;font-size:12.5px;color:var(--muted);margin:8px 0}
+.chm{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.chm.grp{margin-top:2px}
+.chm.me{flex-direction:row-reverse}
+.chavs{width:30px;flex:none;display:flex}.chavs .av{width:30px;height:30px;font-size:12px}
+.chm.me .chavs{display:none}
+.chb{max-width:min(78%,560px);min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.chm.me .chb{align-items:flex-end}
+.chn{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 2px 10px}
+.chrt{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;padding:0 6px;border-radius:999px;background:var(--red);color:var(--on);vertical-align:1px}
+.chbub{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 12px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.chm.me .chbub{background:var(--red);color:var(--on);border-color:transparent}
+.chm.me .chbub a{color:inherit}
+.chm.gone .chbub{background:transparent;border-style:dashed}
+.chtx{margin:0;line-height:1.4;white-space:normal}
+.chtx a{text-decoration:underline}
+.chdel{margin:0;font-style:italic;color:var(--muted);font-size:14px}
+.chm.me.gone .chdel{color:var(--muted)}
+.chbub .mtag{font-weight:700}
+.chm.me .chbub .mtag{color:inherit;text-decoration:underline}
+.chq{display:block;width:100%;text-align:left;border:0;border-left:3px solid currentColor;background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;border-radius:6px;padding:4px 8px;margin:0 0 6px;font:inherit;font-size:13px;cursor:pointer;opacity:.9}
+.chq b{display:block;font-size:12px}.chq span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chimgw{display:block;border:0;padding:0;margin:-4px -8px 6px;background:#0002;border-radius:14px;overflow:hidden;max-width:min(320px,70vw);width:320px;cursor:zoom-in}
+.chimgw img{display:block;width:100%;height:100%;object-fit:cover}
+.chcard{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px;margin:2px 0 6px;max-width:300px}
+.chcard.off{color:var(--muted);font-size:13px;padding:8px 10px}
+.chcth{width:64px;height:44px;border-radius:8px;overflow:hidden;background:var(--panel);flex:none;display:grid;place-items:center;font-size:18px}
+.chcth img{width:100%;height:100%;object-fit:cover}
+.chct{display:flex;flex-direction:column;min-width:0}.chct b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chct small{color:var(--muted);font-size:11.5px}
+.chrx{display:flex;flex-wrap:wrap;gap:4px;margin-top:-6px;padding:0 6px;position:relative}
+.chr{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:1px 7px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chr[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.chr b{font-size:12px}
+.chmeta{font-size:11px;color:var(--muted);margin:2px 8px 0;display:flex;gap:4px;align-items:center}
+.chmore{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:2px 6px;cursor:pointer;border-radius:6px}
+.chmore:hover,.chmore:focus-visible{background:var(--panel);color:var(--ink)}
+.chm.flash .chbub{outline:3px solid color-mix(in srgb,var(--red) 50%,transparent)}
+.chcomp{border-top:1px solid var(--line);background:var(--bg);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.chctx{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:6px 10px;margin:0 0 6px;font-size:13px}
+.chctx div{flex:1;min-width:0;display:flex;flex-direction:column}.chctx span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chctx button{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted)}
+.chctx[hidden]{display:none}
+.chf{display:flex;gap:8px;align-items:flex-end}
+.chtw{flex:1;min-width:0}
+.chf textarea{width:100%;height:40px;resize:none;overflow-y:auto;border:1px solid var(--line);border-radius:20px;padding:9px 14px;font:inherit;font-size:16px;line-height:1.35;background:var(--bg);color:var(--ink);max-height:160px;display:block}
+.chsend{width:40px;height:40px;border-radius:50%;border:0;background:var(--red);color:var(--on);font-size:20px;font-weight:800;cursor:pointer;flex:none}
+.chsend:disabled{opacity:.5}
+.chimgb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;cursor:pointer;flex:none;border:1px solid var(--line)}
+.chimgb.busy{opacity:.5;pointer-events:none}
+.chro{text-align:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));margin:0;border-top:1px solid var(--line)}
+.chtoast{margin:0 0 6px;font-size:13px;color:var(--redt)}
+.chf .mpick{bottom:calc(100% + 6px);top:auto}
+/* ---------- ark (bottom sheet) ---------- */
+.chsheet{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.chsbg{position:absolute;inset:0;background:#0008}
+.chsp{position:relative;background:var(--bg);color:var(--ink);width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;box-shadow:0 -8px 40px #0005;padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:761px){.chsheet{align-items:center}.chsp{border-radius:18px}}
+.chshd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chsx{border:0;background:var(--panel);color:var(--ink);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px}
+.chsb{padding:12px 16px 16px;overflow-y:auto}
+.chpq{width:100%;margin:10px 0 8px}
+.chpl{display:flex;flex-direction:column;gap:2px}
+.chp{display:flex;gap:10px;align-items:center;padding:8px 4px;border-radius:10px;cursor:pointer}
+.chp:hover{background:var(--panel)}
+.chp>span{flex:1;min-width:0;display:flex;flex-direction:column}.chp small{color:var(--muted);font-size:12px}
+.chp input[type=checkbox]{width:20px;height:20px;flex:none}
+.chp[hidden]{display:none}
+.chsfoot{margin-top:12px;flex-wrap:wrap;gap:8px}
+.chemo{display:flex;justify-content:space-between;gap:4px;margin:0 0 10px}
+.chemo button{font-size:26px;border:0;background:var(--panel);border-radius:12px;width:44px;height:44px;cursor:pointer}
+.chact{display:flex;flex-direction:column}
+.chact button{text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:12px 6px;border-top:1px solid var(--line);cursor:pointer}
+.chact button:first-child{border-top:0}.chact button.dng{color:var(--redt)}
+.chlb{position:fixed;inset:0;z-index:320;background:#000e;display:grid;place-items:center;cursor:zoom-out}
+.chlb img{max-width:96vw;max-height:92vh;object-fit:contain}.chlb .chsx{position:absolute;top:14px;right:14px}
 </style>

@@ -623,13 +623,13 @@ function fromText(src,base){
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let VW=null,ED=null;
-function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='bad_team'||c==='no_tactic')return'Det gick inte – ladda om sidan och försök igen.';if(c==='over_quota')return'Lagets videolagring är full – ta bort gamla videor eller be klubbadmin höja kvoten.';if(c==='too_long')return'Videon är för lång – max 2 timmar.';if(c==='too_large')return'Filen är för stor – max 2 GB.';if(c==='terms')return'Bocka i texten om samtycke först.';if(c==='not_uploaded')return'Filen kom inte fram – försök igen.';if(c==='bad_quota')return'Ange ett antal GB mellan 0 och 2000.';if(c==='last_admin')return'Klubben måste ha minst en klubbadmin.';if(c==='not_in_club')return'Personen är inte med i klubben.';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_body')return'Skriv något först.';if(c==='bad_youtube')return'Det ser inte ut som en YouTube-länk.';if(c==='no_exercise')return'Övningen finns inte längre.';if(c==='no_session')return'Passet finns inte längre.';if(c==='bad_date')return'Välj ett datum för passet.';if(c==='not_owner')return'Bara den som skapade övningen, tränarna i det laget och klubbadmin kan ändra den – gör en egen kopia.';if(c==='rate_limited')return'Lugna ner dig lite – vänta en minut och försök igen.';if(c==='no_mail_key')return'Mejl är inte inställt än.';if(c==='already_sent')return'Laget har redan fått mejl om den här videon.';if(c==='mail_failed')return'Mejlet kunde inte skickas – försök igen senare.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
+function errMsg(e){const c=e&&e.code;if(c==='not_coach'||c==='no_access'||c==='not_signed_in')return'Du har inte behörighet till det här längre – logga ut och in igen.';if(c==='not_clubadmin')return'Det kan bara klubbadmin göra.';if(c==='too_large')return'Det är för stort för att sparas.';if(c==='bad_name')return'Namnet behövs.';if(c==='not_youth')return'Lagkod finns bara för ungdomslag (U13 eller yngre).';if(c==='bad_team'||c==='no_tactic')return'Det gick inte – ladda om sidan och försök igen.';if(c==='over_quota')return'Lagets videolagring är full – ta bort gamla videor eller be klubbadmin höja kvoten.';if(c==='too_long')return'Videon är för lång – max 2 timmar.';if(c==='too_large')return'Filen är för stor – max 2 GB.';if(c==='terms')return'Bocka i texten om samtycke först.';if(c==='not_uploaded')return'Filen kom inte fram – försök igen.';if(c==='bad_quota')return'Ange ett antal GB mellan 0 och 2000.';if(c==='last_admin')return'Klubben måste ha minst en klubbadmin.';if(c==='not_in_club')return'Personen är inte med i klubben.';if(c==='name_taken')return'Det lagnamnet är upptaget – välj ett annat.';if(c==='bad_body')return'Skriv något först.';if(c==='bad_youtube')return'Det ser inte ut som en YouTube-länk.';if(c==='no_exercise')return'Övningen finns inte längre.';if(c==='no_session')return'Passet finns inte längre.';if(c==='bad_date')return'Välj ett datum för passet.';if(c==='not_owner')return'Bara den som skapade övningen, tränarna i det laget och klubbadmin kan ändra den – gör en egen kopia.';if(c==='rate_limited')return'Lugna ner dig lite – vänta en minut och försök igen.';if(c==='no_mail_key')return'Mejl är inte inställt än.';if(c==='already_sent')return'Laget har redan fått mejl om den här videon.';if(c==='mail_failed')return'Mejlet kunde inte skickas – försök igen senare.';if(c==='bad_code_name')return'Lagnamnet ska vara 3–40 tecken: bokstäver, siffror och bindestreck.';if(c==='youth_upload')return'I ungdomslag (U13 och yngre) kan spelare inte ladda upp bilder eller videor.';if(c==='card_rel')return'Där anhöriga är med kan bara bilder och videor som är markerade Publikt delas.';if(c==='bad_card')return'Det går inte att dela – det finns inte längre eller syns inte för dig.';if(c==='group_rule')return'Någon av dem du valde kan inte vara med i en grupp med dig.';if(c==='edit_late')return'Meddelanden kan bara redigeras i 15 minuter.';if(c==='bad_players')return'Välj spelare som finns i laget (högst 8).';if(c==='bad_role')return'Anhöriga kan inte byta roll – ta bort personen och bjud in igen i stället.';if(c==='no_member')return'Personen finns inte längre i laget.';return'Kunde inte spara ('+((e&&e.message)||'nätverksfel')+'). Försök igen.'}
 function backup(){ls.set('kv-backup',JSON.stringify({at:Date.now(),data:DATA}))}
 async function saveTactic(t){
   try{t=norm(t);await rpc('tactic_save',{p_team:CUR.id,p_tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
   catch(e){return{ok:false,msg:errMsg(e)}}
 }
-function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||'';DATA.pending=d.pending||0;DATA.vnew=d.vnew||0;DATA.tnew=d.tnew||0;DATA.training=d.training||null;TR=null;if(d.team){CUR={...(CUR&&CUR.id===d.team.id?CUR:{}),...d.team};applyTeam(CUR)}}
+function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||'';DATA.pending=d.pending||0;DATA.reports=d.reports||0;DATA.cnew=d.cnew||0;DATA.youth=!!d.youth;DATA.vnew=d.vnew||0;DATA.tnew=d.tnew||0;DATA.training=d.training||null;TR=null;if(d.team){CUR={...(CUR&&CUR.id===d.team.id?CUR:{}),...d.team};applyTeam(CUR)}}
 
 /* mobil eller dator avgörs automatiskt: smal skärm, eller pekskärm utan mus på en liten enhet */
 const isMob=()=>matchMedia('(max-width:760px)').matches||(matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
@@ -638,8 +638,17 @@ addEventListener('resize',()=>{const m=isMob();if(m===MOB)return;MOB=m;document.
 const initials=n=>n.replace(/\b(IF|HK|HF|IFK|IK|OV|BK)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||n.slice(0,2);
 const crest=(t,cls='')=>t.logo?`<img class="crest ${cls}" src="${t.logo}" alt="">`:`<span class="crest ini ${cls}" aria-hidden="true">${esc(initials(t.name))}</span>`;
 function route(){
-  stopView();vLeave();xLeave();
+  stopView();vLeave();xLeave();chLeave();
   const h=decodeURIComponent(location.hash.slice(1));
+  if(ME&&h.startsWith('anhorig-'))return relPickPage(h.slice(8));
+  /* anhöriga: bara Feed, Media och Chatt */
+  if(ME&&ROLE==='relative'&&!ED){LANDED=true;
+    if(h==='chatt')return chatPage();if(h.startsWith('c-'))return chatConv(h.slice(2));
+    if(h==='videor')return videoPage();if(h.startsWith('v-'))return videoPlay(h.slice(2));
+    if(h==='vflode'||h.startsWith('vf-'))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);
+    if(h==='profil')return profilePage();
+    if(h.startsWith('feed-'))return feedPage(h.slice(5));
+    if(h!=='feed')history.replaceState(null,'','#feed');return feedPage(null)}
   /* Feed är startsidan när man kommer in (inloggad, utan adress). Den som inte har sett guiden ännu landar på Start, där guiden körs. */
   if(ME&&ROLE&&!ED&&!LANDED){LANDED=true;if(!h){
     if(ls.get(tourKey())){history.replaceState(null,'','#feed');FMNFIRST=true;return feedPage(null)}
@@ -655,6 +664,8 @@ function route(){
   if(h.startsWith('p-'))return trSessionPage(h.slice(2));
   if(h.startsWith('to-'))return trExPage(h.slice(3));
   if(ME&&h==='pass-edit'&&PE&&trMgr())return peRender();
+  if(ME&&h==='chatt')return chatPage();
+  if(ME&&h.startsWith('c-'))return chatConv(h.slice(2));
   if(ME&&h==='videor')return videoPage();
   if(ME&&h==='videor-ny')return uploadPage();
   if(ME&&(h==='vflode'||h.startsWith('vf-')))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);

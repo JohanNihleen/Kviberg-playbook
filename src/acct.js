@@ -2,18 +2,20 @@
 const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 let SB=null,ME=null,CUR=null,ROLE=null,CODE=(()=>{try{const c=JSON.parse(ss.get('kv-code')||'null');return c&&c.n&&c.p?c:null}catch(e){return null}})(),NOTE='';
 const GS={m:'in',msg:'',ok:'',email:'',join:null};
+let RELPICK=null;
 const canEdit=()=>ROLE==='coach';
 const canManage=()=>ROLE==='coach'||ROLE==='clubadmin';
 const isAdminAny=()=>!!(ME&&ME.admin_clubs&&ME.admin_clubs.length);
 const POS=['LW','LB','CB','RB','RW','LP','GK'];
-const ROLEN={coach:'Tränare',player:'Spelare',clubadmin:'Klubbadmin',view:'Läsläge'};
+const ROLEN={coach:'Tränare',player:'Spelare',clubadmin:'Klubbadmin',view:'Läsläge',relative:'Anhörig'};
 const HERE=()=>location.origin+location.pathname;
 /* släpp in en väntande spelare och mejla hen om det (member-notify, en gång per medlemskap) */
 async function memberApprove(team,user){
   await rpc('member_set',{p_team:team,p_user:user,p_status:'active'});
   try{const r=await fetch(SB_BASE+'/functions/v1/member-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({team,user})});return r.ok}catch(e){return false}
 }
-const mailTxt=ok=>ok?' Ett mejl om det har skickats till spelaren.':'';
+const mailTxt=ok=>ok?' Ett mejl om det har skickats till personen.':'';
+const kidsTxt=k=>(k||[]).map(x=>fullName(x)).join(', ');
 /* inbjudningskoden: sparad i webbläsaren, annars direkt ur adressen (?join=) */
 const joinTok=()=>ls.get('kv-join')||new URLSearchParams(location.search).get('join')||null;
 const joinDone=()=>{ls.del('kv-join');GS.join=null;if(/[?&]join=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)};
@@ -50,16 +52,17 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 /* ---------- sidhuvud ---------- */
 function navItems(){
   if(!ME)return ROLE?[['start','#','Start'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning']]:[];const it=[];
-  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media']);
+  if(ROLE==='relative')return[['feed','#feed','Feed'],['videor','#videor','Media'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden']];
+  if(ROLE)it.push(['feed','#feed','Feed'],['start','#','Start',DATA.mnew||0,'nya taggningar'],['home','#kombinationer','Kombinationer'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
   return it}
 /* administration ligger i kontomenyn */
 function acctItems(){const it=[];
-  if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',DATA.pending||0,'väntar på godkännande']);
+  if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',(DATA.pending||0)+(DATA.reports||0),'väntar på dig']);
   if(ME&&libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
   if(ME&&isAdminAny())it.push(['klubben','#klubben','Klubben']);
   return it}
-function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h?'start':h.startsWith('feed')?'feed':h==='kombinationer'||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h.startsWith('p-')||h.startsWith('to-')||h==='pass-edit'?'traning':h}
+function navCur(){const h=decodeURIComponent(location.hash.slice(1));return !h?'start':h.startsWith('feed')?'feed':h==='kombinationer'||h.startsWith('t-')?'home':h.startsWith('v-')||h==='videor-ny'?'videor':h.startsWith('o-')||h==='ovning-edit'?'ovningar':h.startsWith('p-')||h.startsWith('to-')||h==='pass-edit'?'traning':h.startsWith('c-')?'chatt':h}
 function header(){
   const act=ME?ME.teams.filter(t=>t.status==='active'):[];
   const RN=t=>ROLEN[t.role]||'';
@@ -69,7 +72,7 @@ function header(){
       tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
     else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
   const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);
-  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
+  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE&&ROLE!=='relative'?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED||XE||PE?[]:navItems();
   const nav=it.length>1?`<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(([k,h,l,b,bl])=>`<a href="${h}" data-nav="${k}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}</div></nav>`:'';
@@ -99,7 +102,7 @@ function authErr(x){const m=String((x&&(x.code||x.message))||'');
 function gate(msg){
   if(msg)GS.msg=msg;
   const m=GS.m,J=GS.join,ev=esc(GS.email||'');
-  const jb=J&&['in','up'].includes(m)?`<div class="jb">${J.logo_url?`<img src="${esc(J.logo_url)}" alt="">`:''}<div>${J.kind==='clubadmin'?`Du är inbjuden som <b>klubbadmin</b> i ${esc(J.club_name)}.`:`Du är inbjuden till <b>${esc(J.name)}</b> i ${esc(J.club_name)} som ${J.kind==='coach'?'tränare':'spelare'}.`} ${m==='in'?'Logga in':'Skapa ett konto'} för att gå med.</div></div>`:'';
+  const jb=J&&['in','up'].includes(m)?`<div class="jb">${J.logo_url?`<img src="${esc(J.logo_url)}" alt="">`:''}<div>${J.kind==='clubadmin'?`Du är inbjuden som <b>klubbadmin</b> i ${esc(J.club_name)}.`:J.kind==='relative'?`Du är inbjuden som <b>anhörig</b> till en spelare i <b>${esc(J.name)}</b> (${esc(J.club_name)}). Du ser lagets publika bilder och videor och kan prata med tränarna i anhörigchatten.`:`Du är inbjuden till <b>${esc(J.name)}</b> i ${esc(J.club_name)} som ${J.kind==='coach'?'tränare':'spelare'}.`} ${m==='in'?'Logga in':'Skapa ett konto'} för att gå med.</div></div>`:'';
   const tabs=['in','up','code'].includes(m)?`<div class="ltabs" role="tablist">${[['in','Logga in'],['up','Skapa konto'],['code','Lagkod']].map(([k,l])=>`<button type="button" role="tab" data-m="${k}" aria-selected="${m===k}">${l}</button>`).join('')}</div>`:'';
   const F={
     in:`<label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><label class="lbl" for="pw">Lösenord</label><input id="pw" type="password" autocomplete="current-password"><button class="go wide">Logga in</button><button type="button" class="lnk" data-m="forgot">Glömt lösenordet?</button>`,
@@ -151,9 +154,11 @@ async function afterLogin(){
       joinDone();if(UJ)SB.auth.updateUser({data:{join:null}}).catch(()=>{});
       if(r.error)NOTE='Inbjudningslänken gäller inte längre – be tränaren om en ny.';
       else if(r.kind==='clubadmin')NOTE=`Välkommen som klubbadmin i ${r.club_name}! Under Klubben i kontomenyn hanterar du lag och behörigheter.`;
-      else{ls.set('kv-cur',r.id);NOTE=r.status==='pending'?`Du har ansökt om att gå med i ${r.name} (${r.club_name}). Vi mejlar dig när en tränare har släppt in dig.`:`Välkommen till ${r.name} som ${r.role==='coach'?'tränare':'spelare'}!`}}
+      else if(r.kind==='relative'&&r.role==='relative'&&r.status==='pending'){ls.set('kv-cur',r.id);NOTE=`Du har ansökt om att bli anhörig i ${r.name} (${r.club_name}).`;if(r.need_kids)RELPICK=r.id}
+      else{ls.set('kv-cur',r.id);NOTE=r.status==='pending'?`Du har ansökt om att gå med i ${r.name} (${r.club_name}). Vi mejlar dig när en tränare har släppt in dig.`:`Välkommen till ${r.name} som ${(ROLEN[r.role]||'spelare').toLowerCase()}!`}}
     catch(e){NOTE='Kunde inte gå med i laget – öppna länken igen.'}}
   ME=await rpc('me');CODE=null;ss.del('kv-code');
+  if(RELPICK){const id=RELPICK;RELPICK=null;ROLE=null;CUR=null;applyTeam(null);history.replaceState(null,'','#anhorig-'+id);return route()}
   const act=ME.teams.filter(t=>t.status==='active');
   const pick=act.find(t=>t.id===ls.get('kv-cur'))||act.find(t=>t.member)||act[0];
   if(!pick){ROLE=null;CUR=null;applyTeam(null);return route()}
@@ -161,22 +166,22 @@ async function afterLogin(){
 }
 async function openTeam(id){
   const d=await rpc('team_playbook',{p_team:id});
-  CUR={...(ME.teams.find(t=>t.id===id)||{})};ls.set('kv-cur',id);load(d);DATA.mnew=0;MN=null;PPL=null;route();mnLoad();
+  CUR={...(ME.teams.find(t=>t.id===id)||{})};ls.set('kv-cur',id);load(d);DATA.mnew=0;MN=null;PPL=null;CH=null;chRtStop();route();if(ROLE!=='relative')mnLoad();chRtStart();
 }
 async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';LANDED=false;if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   try{await openTeam(id)}catch(e){NOTE='Kunde inte byta lag – '+errMsg(e);route()}}
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;MN=null;PPL=null;DATA.training=null;TR=null;PE=null;applyTeam(null);
+  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;DATA.cnew=0;DATA.reports=0;MN=null;PPL=null;CH=null;chLeave();chRtStop();DATA.training=null;TR=null;PE=null;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 
 /* inloggad men inte (godkänd) i något lag */
 function noTeam(){
-  const pend=ME.teams.filter(t=>t.status==='pending'),nt=pend.length&&/^Du har ansökt/.test(NOTE||'')?'':NOTE;
+  const pend=ME.teams.filter(t=>t.status==='pending'),nt=pend.length&&/^Du har ansökt/.test(NOTE||'')?'':NOTE,prel=pend.filter(t=>t.role==='relative'),pply=pend.filter(t=>t.role!=='relative');
   root.innerHTML=header()+`<main class="g"><div class="wrap narrow">${nt?`<div class="note">${esc(nt)}</div>`:''}${pend.length
-    ?`<h1>Snart är du med!</h1><p>Du har ansökt om att gå med i ${pend.map(t=>`<b>${esc(t.name)}</b> (${esc(t.club_name)})`).join(', ')}. Nu väntar du på att en tränare släpper in dig i laget.</p><p><b>Du behöver inte göra något mer.</b> Vi skickar ett mejl till dig så fort du är insläppt – då ser du lagets kombinationer, träningar och videor här.</p><button class="btn" id="rf">Kolla igen</button>`
+    ?`<h1>Snart är du med!</h1>${pply.length?`<p>Du har ansökt om att gå med i ${pply.map(t=>`<b>${esc(t.name)}</b> (${esc(t.club_name)})`).join(', ')}. Nu väntar du på att en tränare släpper in dig i laget.</p>`:''}${prel.map(t=>`<div class="panel"><p>Du har ansökt om att bli <b>anhörig</b> i <b>${esc(t.name)}</b> (${esc(t.club_name)}). En tränare godkänner dig och vilka spelare du hör till.</p><a class="btn sm" href="#anhorig-${esc(t.id)}">Välj eller ändra spelare</a></div>`).join('')}<p><b>Du behöver inte göra något mer.</b> Vi skickar ett mejl till dig så fort du är insläppt${pply.length?' – då ser du lagets kombinationer, träningar och videor här':' – då ser du lagets publika bilder och videor och kan skriva i anhörigchatten'}.</p><button class="btn" id="rf">Kolla igen</button>`
     :isAdminAny()?`<h1>Klubben har inga lag ännu</h1><p>Du är klubbadmin. Skapa klubbens första lag under Klubben.</p><a class="btn pri" href="#klubben">Öppna Klubben</a>`:`<h1>Du är inte med i något lag ännu</h1><p>Be din tränare om lagets inbjudningslänk och öppna den – då hamnar du i rätt lag. Har du bara fått en lagkod: logga ut och välj Lagkod.</p><form id="jlf" class="panel"><label class="lbl" for="jl">Har du redan länken? Klistra in den här</label><div class="lrow"><input type="text" id="jl" placeholder="https://app.e-playbook.org/?join=…" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn pri">Gå med</button></div><p class="status" id="jlst" role="status"></p></form>`}</div></main>`;
   NOTE='';bindHeader();const b=$('#rf');if(b)b.onclick=async()=>{b.disabled=true;try{await afterLogin()}catch(e){b.disabled=false}};
   const f=$('#jlf');if(f)f.onsubmit=async e=>{e.preventDefault();const v=$('#jl').value.trim(),m=/[?&]join=([^&#\s]+)/.exec(v),tok=m?decodeURIComponent(m[1]):/^[\w-]{8,}$/.test(v)?v:'',st=$('#jlst');
@@ -193,7 +198,7 @@ function profilePage(){
   <div class="row2"><div><label class="f" for="pfn">Förnamn</label><input type="text" id="pfn" maxlength="60" value="${esc(p.first_name)}"></div><div><label class="f" for="pln">Efternamn</label><input type="text" id="pln" maxlength="60" value="${esc(p.last_name)}"></div></div>
   <label class="f">E-post</label><div class="muted">${esc(p.email||'')}</div>
   <button class="btn sm" id="psave" style="margin-top:12px">Spara namn</button><div class="status" id="pst"></div></section>
-  ${mine.length?`<section class="panel"><h3>Mina lag</h3><p class="fine">Tröjnummer och position. Din position väljs automatiskt i “Min vy”.</p>${mine.map(t=>`<div class="mrow" data-team="${esc(t.id)}"><div class="mt"><b>${esc(t.name)}</b> <span class="muted">${esc(t.club_name)} · ${t.status==='pending'?'väntar på godkännande':esc(ROLEN[t.role]||t.role)}</span></div><input type="number" min="0" max="999" class="num" aria-label="Tröjnummer i ${esc(t.name)}" value="${t.number??''}" placeholder="Nr"><select class="pos" aria-label="Position i ${esc(t.name)}"><option value="">Position</option>${POS.map(x=>`<option${t.position===x?' selected':''}>${x}</option>`).join('')}</select><button class="btn sm leave">Lämna laget</button></div>`).join('')}<div class="status" id="mst"></div></section>`:''}
+  ${mine.length?`<section class="panel"><h3>Mina lag</h3><p class="fine">Tröjnummer och position. Din position väljs automatiskt i “Min vy”.</p>${mine.map(t=>`<div class="mrow" data-team="${esc(t.id)}"><div class="mt"><b>${esc(t.name)}</b> <span class="muted">${esc(t.club_name)} · ${t.status==='pending'?'väntar på godkännande':esc(ROLEN[t.role]||t.role)}</span></div><input type="number" min="0" max="999" class="num" aria-label="Tröjnummer i ${esc(t.name)}" value="${t.number??''}" placeholder="Nr"${t.role==='relative'?' hidden':''}><select class="pos" aria-label="Position i ${esc(t.name)}"${t.role==='relative'?' hidden':''}><option value="">Position</option>${POS.map(x=>`<option${t.position===x?' selected':''}>${x}</option>`).join('')}</select><button class="btn sm leave">Lämna laget</button></div>`).join('')}<div class="status" id="mst"></div></section>`:''}
   <section class="panel"><h3>Byt lösenord</h3><div class="lrow"><input type="password" id="npw" autocomplete="new-password" minlength="8" placeholder="Nytt lösenord (minst 8 tecken)"><button class="btn sm" id="pwsave">Byt lösenord</button></div><div class="status" id="pwst"></div></section>
   <section class="panel"><h3>Radera mitt konto</h3><p class="fine">Tar bort ditt konto, namn, bild och alla lagmedlemskap direkt. Det går inte att ångra.</p><button class="btn sm danger" id="del">Radera mitt konto</button><div class="status" id="dst"></div></section>
   </div></main>`;
@@ -229,17 +234,25 @@ async function teamPage(){
   try{TA=await rpc('team_admin',{p_team:CUR.id})}catch(e){$('#tp').textContent='Kunde inte läsa laget. '+errMsg(e);return}
   if(location.hash==='#laget'&&$('#tp'))renderTeam();
 }
-async function reloadTeam(msg){try{TA=await rpc('team_admin',{p_team:CUR.id});DATA.pending=TA.members.filter(m=>m.status==='pending').length;renderTeam();if(msg)$('#tst').textContent=msg}catch(e){$('#tst').textContent=errMsg(e)}}
+async function reloadTeam(msg){try{TA=await rpc('team_admin',{p_team:CUR.id});DATA.pending=TA.members.filter(m=>m.status==='pending').length;DATA.reports=new Set((TA.reports||[]).map(r=>r.msg_id)).size;renderTeam();bindHeaderOnly();if(msg)$('#tst').textContent=msg}catch(e){$('#tst').textContent=errMsg(e)}}
 function renderTeam(){
   const A=TA,isCA=A.role==='clubadmin',me=ME.profile.id;
-  const pend=A.members.filter(m=>m.status==='pending'),act=A.members.filter(m=>m.status==='active');
-  const plink=HERE()+'?join='+A.player_token,clink=A.coach_token?HERE()+'?join='+A.coach_token:'';
+  const pend=A.members.filter(m=>m.status==='pending'),all=A.members.filter(m=>m.status==='active'),act=all.filter(m=>m.role!=='relative'),rels=all.filter(m=>m.role==='relative'),reps=A.reports||[];
+  const plink=HERE()+'?join='+A.player_token,clink=A.coach_token?HERE()+'?join='+A.coach_token:'',rlink=A.relative_token?HERE()+'?join='+A.relative_token:'';
+  const kidsLine=m=>m.kids&&m.kids.length?'anhörig till '+esc(kidsTxt(m.kids)):'<b class="err">har inte valt spelare än</b>';
+  const relRow=m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="rb relative">Anhörig</span><div class="fine">${kidsLine(m)}</div></div><button class="btn sm" data-act="kids">Ändra spelare</button><button class="btn sm danger" data-act="rm">Ta bort</button></div><div class="kidsed" id="kids-${esc(m.user_id)}" hidden></div>`;
+  const repRow=r=>`<div class="mrow rep" data-rep="${esc(r.id)}"><div class="mt"><div class="fine">${esc(r.by?fullName(r.by):'Borttagen användare')} i ${esc(r.kind==='team'?'lagchatten':r.kind==='rel'?'anhörigchatten':r.kind==='group'?'gruppen '+(r.name||''):'en privat chatt')} · anmält av ${esc(r.reporter?fullName(r.reporter):'okänd')}</div><p class="reptx">${r.deleted?'<i>Meddelandet är redan borttaget</i>':r.body?esc(r.body):r.img?'📷 Bild':'🔗 Delat innehåll'}</p></div>${r.deleted?'':'<button class="btn sm danger" data-act="repdel">Ta bort meddelandet</button>'}<button class="btn sm" data-act="repok">${r.deleted?'Klar':'Behåll'}</button></div>`;
   const row=m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b>${m.user_id===me?' <span class="muted">(du)</span>':''} <span class="rb ${m.role}">${m.role==='coach'?'Tränare':'Spelare'}</span></div>
     <input type="number" min="0" max="999" class="num" aria-label="Tröjnummer för ${esc(fullName(m))}" value="${m.number??''}" placeholder="Nr"><select class="pos" aria-label="Position för ${esc(fullName(m))}"><option value="">Position</option>${POS.map(x=>`<option${m.position===x?' selected':''}>${x}</option>`).join('')}</select>
     ${isCA&&m.user_id!==me?`<button class="btn sm" data-act="role">${m.role==='coach'?'Gör till spelare':'Gör till tränare'}</button>`:''}${(isCA||m.role!=='coach')&&m.user_id!==me?'<button class="btn sm danger" data-act="rm">Ta bort</button>':''}</div>`;
-  $('#tp').innerHTML=`${pend.length?`<section class="panel hi"><h3>Väntar på godkännande (${pend.length})</h3>${pend.map(m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">ansökte ${esc(fmtDate(m.created_at))}</span></div><button class="btn sm pri" data-act="ok">Godkänn</button><button class="btn sm" data-act="no">Avvisa</button></div>`).join('')}</section>`:''}
+  $('#tp').innerHTML=`${reps.length?`<section class="panel hi" id="reps"><h3>Anmälda chattmeddelanden (${reps.length})</h3><p class="fine">Någon i laget har anmält meddelandena. Ta bort dem eller behåll dem.</p>${reps.map(repRow).join('')}</section>`:''}
+  ${pend.length?`<section class="panel hi"><h3>Väntar på godkännande (${pend.length})</h3>${pend.map(m=>m.role==='relative'?`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">– vill bli anhörig${m.kids&&m.kids.length?' till '+esc(kidsTxt(m.kids)):''}</span>${m.kids&&m.kids.length?'':'<div class="fine err">Har inte valt spelare än – välj med “Ändra spelare”.</div>'}</div><button class="btn sm pri" data-act="ok">Godkänn</button><button class="btn sm" data-act="kids">Ändra spelare</button><button class="btn sm" data-act="no">Avvisa</button></div><div class="kidsed" id="kids-${esc(m.user_id)}" hidden></div>`
+    :`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">vill gå med som ${m.role==='coach'?'tränare':'spelare'} · ansökte ${esc(fmtDate(m.created_at))}</span></div><button class="btn sm pri" data-act="ok">Godkänn</button><button class="btn sm" data-act="no">Avvisa</button></div>`).join('')}</section>`:''}
   <section class="panel"><h3>Spelare och tränare (${act.length})</h3>${act.map(row).join('')||'<p class="muted">Inga medlemmar ännu.</p>'}</section>
+  ${rels.length?`<section class="panel"><h3>Anhöriga (${rels.length})</h3><p class="fine">Anhöriga ser bara bilder och videor som är markerade Publikt, och skriver i anhörigchatten. Tar alla deras spelare slut i laget försvinner de automatiskt.</p>${rels.map(relRow).join('')}</section>`:''}
   <section class="panel"><h3>Bjud in spelare</h3><p class="fine">Dela länken i lagchatten. Nya spelare skapar ett konto och hamnar under “Väntar på godkännande” tills du godkänner dem.</p><div class="lrow"><input type="text" readonly id="plink" value="${esc(plink)}" aria-label="Spelarlänk"><button class="btn sm" data-copy="plink">Kopiera</button></div><button class="btn sm" id="newpl" style="margin-top:8px">Skapa ny länk</button> <span class="fine">Den gamla länken slutar då att fungera.</span></section>
+  <section class="panel"><h3>Bjud in anhöriga</h3><p class="fine">En egen länk för föräldrar och andra anhöriga. De väljer vilken spelare de hör till, och du godkänner dem här. Anhöriga ser bara media som är markerat Publikt och chattar i anhörigchatten.</p>${rlink?`<div class="lrow"><input type="text" readonly id="rlink" value="${esc(rlink)}" aria-label="Länk för anhöriga"><button class="btn sm" data-copy="rlink">Kopiera</button></div>
+    <div class="lrow" style="margin-top:8px"><button class="btn sm" id="rqrb" aria-expanded="false">Visa QR-kod</button><button class="btn sm" id="newrl">Ny länk</button></div><div class="rqr" id="rqr" hidden></div>`:'<button class="btn sm" id="newrl">Skapa länk</button>'}</section>
   ${isCA?`<section class="panel"><h3>Bjud in tränare</h3><p class="fine">Den som öppnar tränarlänken blir tränare direkt – dela den bara med rätt person.</p>${clink?`<div class="lrow"><input type="text" readonly id="clink" value="${esc(clink)}" aria-label="Tränarlänk"><button class="btn sm" data-copy="clink">Kopiera</button></div><p class="fine">Gäller till ${esc(new Date(A.coach_token_expires).toLocaleString('sv-SE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}.</p>`:''}<button class="btn sm" id="newcl">${clink?'Skapa ny tränarlänk':'Skapa tränarlänk (gäller 7 dagar)'}</button></section>`:''}
   <section class="panel"><h3>Lagkod för läsläge</h3><label class="chk"><input type="checkbox" id="youth" ${A.youth?'checked':''}>Ungdomslag (U13 eller yngre)</label>${A.youth?`<p class="fine">Spelare utan konto loggar in med lagnamn + PIN under fliken Lagkod. De ser lagets kombinationer – inget annat, och inga personuppgifter.</p>
     <label class="lbl" for="cnm">Lagnamn</label><div class="lrow"><input type="text" id="cnm" value="${esc(A.code_name||'')}" maxlength="40" autocapitalize="none" spellcheck="false" aria-label="Lagnamn för lagkod"><button class="btn sm" id="cnsave">Spara namn</button></div><p class="fine">Små bokstäver, siffror och bindestreck. Måste vara unikt.</p>
@@ -250,9 +263,19 @@ function renderTeam(){
   const tp=$('#tp'),st=$('#tst');
   tp.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.copy){const i=$('#'+b.dataset.copy);try{await navigator.clipboard.writeText(i.value)}catch(x){i.select();document.execCommand('copy')}b.textContent='Kopierad!';setTimeout(()=>{b.textContent='Kopiera'},1600);return}
-    const r=b.closest('.mrow[data-u]'),u=r&&r.dataset.u,a=b.dataset.act;
+    const r=b.closest('.mrow[data-u],.kidsed[data-u]'),u=r&&r.dataset.u,a=b.dataset.act;
     try{
-      if(a==='ok'){st.textContent='Godkänner…';const ml=await memberApprove(CUR.id,u);return reloadTeam('Godkänd – personen ser nu lagets kombinationer.'+mailTxt(ml))}
+      if(a==='ok'){const m=A.members.find(x=>x.user_id===u);if(m&&m.role==='relative'&&!(m.kids&&m.kids.length)){st.textContent='Välj först vilka spelare personen hör till (Ändra spelare).';return relKids(u)}
+        st.textContent='Godkänner…';const ml=await memberApprove(CUR.id,u);return reloadTeam((m&&m.role==='relative'?'Godkänd – personen ser nu lagets publika media och anhörigchatten.':'Godkänd – personen ser nu lagets kombinationer.')+mailTxt(ml))}
+      if(a==='kids')return relKids(u);
+      if(a==='kidsave'){const box=$('#kids-'+u),ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length){box.querySelector('.status').textContent='Välj minst en spelare.';return}
+        await rpc('rel_links_set',{p_team:CUR.id,p_user:u,p_players:ids});return reloadTeam('Spelarna är sparade.')}
+      if(a==='kidsx'){const box=$('#kids-'+u);box.hidden=true;box.innerHTML='';return}
+      if(a==='repdel'||a==='repok'){const id=+b.closest('[data-rep]').dataset.rep;st.textContent='Sparar…';await rpc('chat_report_handle',{p_report:id,p_delete:a==='repdel'});
+        if(a==='repdel'){try{const L=await rpc('chat_list',{p_team:CUR.id});if(L.orphans&&L.orphans.length){await SB.storage.from('chat').remove(L.orphans);await rpc('chat_orphans_done',{p_paths:L.orphans})}}catch(x){}}
+        DATA.reports=Math.max(0,(DATA.reports||0)-1);return reloadTeam(a==='repdel'?'Meddelandet är borttaget.':'Anmälan är avklarad – meddelandet ligger kvar.')}
+      if(b.id==='rqrb'){const q=$('#rqr'),on=q.hidden;q.hidden=!on;b.setAttribute('aria-expanded',on);b.textContent=on?'Dölj QR-kod':'Visa QR-kod';if(on&&!q.innerHTML)q.innerHTML=await qrSVG($('#rlink').value);return}
+      if(b.id==='newrl'){if(A.relative_token&&!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Gamla länken slutar fungera';return}await rpc('team_link_relative',{p_team:CUR.id});return reloadTeam('Ny länk för anhöriga skapad.')}
       if(a==='no'){st.textContent='Avvisar…';await rpc('member_remove',{p_team:CUR.id,p_user:u});return reloadTeam('Ansökan avvisad.')}
       if(a==='role'){const m=A.members.find(x=>x.user_id===u);await rpc('member_set',{p_team:CUR.id,p_user:u,p_role:m.role==='coach'?'player':'coach'});return reloadTeam('Rollen är ändrad.')}
       if(a==='rm'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}await rpc('member_remove',{p_team:CUR.id,p_user:u});return reloadTeam('Borttagen ur laget.')}
@@ -270,6 +293,26 @@ function renderTeam(){
       const m=TA.members.find(x=>x.user_id===r.dataset.u);if(m){m.number=num;m.position=ps||null}
       if(r.dataset.u===me){const t=ME.teams.find(x=>x.id===CUR.id);if(t){t.number=num;t.position=ps||null}CUR.number=num;CUR.position=ps||null}
       st.textContent='Sparat.'}catch(x){st.textContent=errMsg(x)}};
+}
+/* QR-kod för länken till anhöriga – ritas i webbläsaren (ingen extern tjänst ser länken) */
+async function qrSVG(text){try{const m=await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');const qrcode=m.default||m;const q=qrcode(0,'M');q.addData(text);q.make();
+  return `<div class="qrbox">${q.createSvgTag({cellSize:6,margin:3,scalable:true})}</div><p class="fine">Låt föräldrarna skanna koden med mobilkameran.</p>`}catch(e){return'<p class="fine">QR-koden kunde inte skapas – kopiera länken i stället.</p>'}}
+/* tränaren väljer vilka spelare en anhörig hör till */
+async function relKids(u){const box=$('#kids-'+u);if(!box)return;box.hidden=false;box.innerHTML='<p class="muted">Laddar spelare…</p>';
+  try{const R=await rpc('rel_players',{p_team:CUR.id}),m=TA.members.find(x=>x.user_id===u),mine=new Set((m&&m.kids||[]).map(k=>k.id));
+    box.innerHTML=`<p class="fine">Vilka spelare hör ${esc(m?fullName(m):'personen')} till?</p><div class="kidl">${R.players.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.id)}"${mine.has(p.id)?' checked':''}> ${esc(fullName(p))}${p.number!=null?` <span class="muted">#${esc(p.number)}</span>`:''}</label>`).join('')||'<p class="muted">Laget har inga spelare ännu.</p>'}</div><div class="lrow"><button class="btn sm pri" data-act="kidsave">Spara</button><button class="btn sm" data-act="kidsx">Avbryt</button></div><p class="status"></p>`;
+    box.dataset.u=u}
+  catch(e){box.textContent=errMsg(e)}}
+/* den anhöriga väljer själv sina spelare medan hen väntar på godkännande */
+async function relPickPage(team){
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><h1>Vem hör du till?</h1><div id="rp"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
+  let R;try{R=await rpc('rel_players',{p_team:team})}catch(e){$('#rp').textContent='Kunde inte läsa laget. '+errMsg(e);return}
+  const mine=new Set(R.mine||[]),nt=NOTE;NOTE='';
+  $('#rp').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<p>Välj den eller de spelare i <b>${esc(R.team.name)}</b> som du är anhörig till. Tränaren ser ditt val när hen godkänner dig, och i chatten visas du till exempel som “${esc((ME.profile.first_name||'Lisa'))} (Annas förälder)”.</p>
+    <form id="rpf" class="panel"><div class="kidl">${R.players.map(p=>`<label class="chk"><input type="checkbox" value="${esc(p.id)}"${mine.has(p.id)?' checked':''}> ${esc(p.first_name)} ${esc(p.last_name||'')}${p.number!=null?` <span class="muted">#${esc(p.number)}</span>`:''}</label>`).join('')||'<p class="muted">Laget har inga spelare med konto ännu – fråga tränaren.</p>'}</div>
+    <div class="lrow" style="margin-top:12px"><button class="btn pri">Spara</button><a class="btn" href="#">Hoppa över</a></div><p class="status" id="rpst" role="status"></p></form>`;
+  $('#rpf').onsubmit=async e=>{e.preventDefault();const ids=[...document.querySelectorAll('#rpf input:checked')].map(i=>i.value),st=$('#rpst');if(!ids.length){st.textContent='Välj minst en spelare.';return}
+    st.textContent='Sparar…';try{await rpc('rel_links_set',{p_team:team,p_user:ME.profile.id,p_players:ids});NOTE='Tack! Nu väntar du bara på att en tränare godkänner dig – vi mejlar när du är insläppt.';location.hash='';history.replaceState(null,'',location.pathname+location.search);route()}catch(x){st.textContent=errMsg(x)}};
 }
 function bindHeaderOnly(){const h=root.querySelector('header.top');if(!h)return;const t=document.createElement('div');t.innerHTML=header();h.replaceWith(t.firstElementChild);bindHeader()}
 
@@ -295,7 +338,7 @@ function renderClub(){
     <button class="btn sm" data-act="open">Öppna</button><button class="btn sm" data-act="ren">Byt namn</button><button class="btn sm danger" data-act="del">Ta bort</button></div>`;
   const opts=(sel)=>A.teams.map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join('');
   const person=p=>`<div class="mrow pr" data-u="${esc(p.user_id)}">${avHTML(p,'sm')}<div class="mt"><b>${esc(fullName(p))}</b>${p.user_id===me?' <span class="muted">(du)</span>':''}
-    <div class="pteams">${p.teams.map(m=>`<div class="pt" data-t="${esc(m.team_id)}"><span class="ptn">${esc(m.team)}</span>${m.status==='pending'?'<span class="rb">Väntar</span><button class="btn sm pri" data-act="ok">Godkänn</button>':`<select class="prole" aria-label="Roll i ${esc(m.team)}">${['player','coach'].map(r=>`<option value="${r}"${m.role===r?' selected':''}>${RL[r]}</option>`).join('')}</select>`}<button class="btn sm danger" data-act="prm" aria-label="Ta bort ${esc(fullName(p))} ur ${esc(m.team)}">Ta bort</button></div>`).join('')}</div>
+    <div class="pteams">${p.teams.map(m=>`<div class="pt" data-t="${esc(m.team_id)}"><span class="ptn">${esc(m.team)}</span>${m.status==='pending'?'<span class="rb">Väntar</span><button class="btn sm pri" data-act="ok">Godkänn</button>':m.role==='relative'?'<span class="rb">Anhörig</span>':`<select class="prole" aria-label="Roll i ${esc(m.team)}">${['player','coach'].map(r=>`<option value="${r}"${m.role===r?' selected':''}>${RL[r]}</option>`).join('')}</select>`}<button class="btn sm danger" data-act="prm" aria-label="Ta bort ${esc(fullName(p))} ur ${esc(m.team)}">Ta bort</button></div>`).join('')}</div>
     ${A.teams.length>p.teams.length?`<div class="padd"><select class="pat" aria-label="Lägg till ${esc(fullName(p))} i lag"><option value="">Lägg till i lag…</option>${A.teams.filter(t=>!p.teams.some(m=>m.team_id===t.id)).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select><select class="par" aria-label="Roll"><option value="player">Spelare</option><option value="coach">Tränare</option></select><button class="btn sm" data-act="padd">Lägg till</button></div>`:''}</div></div>`;
   $('#cp').innerHTML=`<section class="panel"><h3>Lag (${A.teams.length})</h3>${A.teams.map(teamRow).join('')||'<p class="muted">Inga lag ännu.</p>'}
     <div class="lrow" style="margin-top:12px"><input type="text" id="ntn" placeholder="Nytt lag, t.ex. P12" maxlength="60" aria-label="Det nya lagets namn"><button class="btn sm pri" id="ntc">Skapa lag</button></div><p class="fine">Bjud sedan in lagets tränare med en tränarlänk under Laget, eller lägg till någon som redan finns i klubben här nedanför.</p></section>

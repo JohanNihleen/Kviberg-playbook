@@ -39,16 +39,17 @@ Deno.serve(async (req) => {
 
   const hi = d.first_name ? `Hej ${d.first_name}!` : "Hej!";
   const who = d.sender || "Din tränare";
-  const as = d.role === "coach" ? "tränare" : "spelare";
+  const as = d.role === "coach" ? "tränare" : d.role === "relative" ? "anhörig" : "spelare";
+  const sees = d.role === "relative" ? "Nu ser du lagets publika videor och bilder och kan skriva i anhörigchatten." : "Nu ser du lagets kombinationer, träningar och videor.";
   const subject = `Du är insläppt i ${d.team}`;
-  const text = `${hi}\n\n${who} har släppt in dig som ${as} i ${d.team} (${d.club}) på e-Playbook. Nu ser du lagets kombinationer, träningar och videor.\n\nÖppna e-Playbook: ${APP}\n\nDu får det här mejlet för att du ansökte om att gå med i ${d.team} på e-Playbook.`;
+  const text = `${hi}\n\n${who} har släppt in dig som ${as} i ${d.team} (${d.club}) på e-Playbook. ${sees}\n\nÖppna e-Playbook: ${APP}\n\nDu får det här mejlet för att du ansökte om att gå med i ${d.team} på e-Playbook.`;
   const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1b2430">
 <div style="max-width:520px;margin:0 auto;padding:28px 18px">
 <div style="background:#fff;border-radius:14px;padding:26px 24px;border:1px solid #e2e7ee">
 <p style="margin:0 0 6px;color:#5b6776;font-size:14px">${esc(d.club)} · ${esc(d.team)}</p>
 <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25">Du är insläppt i laget</h1>
 <p style="margin:0 0 10px;font-size:15px">${esc(hi)}</p>
-<p style="margin:0 0 18px;font-size:15px">${esc(who)} har släppt in dig som ${as} i <b>${esc(d.team)}</b>. Nu ser du lagets kombinationer, träningar och videor.</p>
+<p style="margin:0 0 18px;font-size:15px">${esc(who)} har släppt in dig som ${as} i <b>${esc(d.team)}</b>. ${sees}</p>
 <a href="${APP}" style="display:inline-block;background:#d8232a;color:#fff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Öppna e-Playbook</a>
 </div>
 <p style="margin:16px 4px 0;color:#7a8594;font-size:12px">Du får det här mejlet för att du ansökte om att gå med i ${esc(d.team)} (${esc(d.club)}) på e-Playbook.</p>

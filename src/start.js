@@ -13,7 +13,7 @@ async function stPendLoad(){if(!stPendOn()||!DATA.pending){STP=null;return}
 function stPendHTML(){
   if(!stPendOn()||!DATA.pending)return '';
   const L=STP&&STP.team===CUR.id?STP.list:null;
-  const body=L?L.map(m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">vill gå med som spelare · ${esc(fmtDate(m.created_at))}</span></div><button type="button" class="btn sm pri" data-pa="ok">Släpp in</button><button type="button" class="btn sm" data-pa="no">Avvisa</button></div>`).join(''):stWait('Laddar…');
+  const body=L?L.map(m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">${m.role==='relative'?'vill bli anhörig'+(m.kids&&m.kids.length?' till '+esc(kidsTxt(m.kids)):''):'vill gå med som '+(m.role==='coach'?'tränare':'spelare')} · ${esc(fmtDate(m.created_at))}</span></div>${m.role==='relative'&&!(m.kids&&m.kids.length)?'<a class="btn sm" href="#laget">Välj spelare</a>':'<button type="button" class="btn sm pri" data-pa="ok">Släpp in</button>'}<button type="button" class="btn sm" data-pa="no">Avvisa</button></div>`).join(''):stWait('Laddar…');
   return `<section class="stsec stpend" id="st-pend"><div class="sthd"><h2>Väntar på att bli insläppta (${DATA.pending})</h2><a class="stall" href="#laget">Laget <span aria-hidden="true">→</span></a></div><div class="panel hi">${body}<p class="status" id="stpst" role="status"></p></div></section>`;
 }
 function stPendBind(){const sec=$('#st-pend');if(!sec)return;
@@ -21,7 +21,7 @@ function stPendBind(){const sec=$('#st-pend');if(!sec)return;
     sec.querySelectorAll('[data-pa]').forEach(x=>x.disabled=true);if(st)st.textContent=ok?'Släpper in…':'Avvisar…';
     try{let ml=false;if(ok)ml=await memberApprove(CUR.id,u);else await rpc('member_remove',{p_team:CUR.id,p_user:u});
       const m=STP.list.find(x=>x.user_id===u);STP.list=STP.list.filter(x=>x.user_id!==u);DATA.pending=STP.list.length;
-      NOTE=ok?`${fullName(m)} är insläppt i laget och ser nu lagets kombinationer.`+mailTxt(ml):`Ansökan från ${fullName(m)} är avvisad.`;stRender();
+      NOTE=ok?`${fullName(m)} är insläppt i laget${m.role==='relative'?' som anhörig.':' och ser nu lagets kombinationer.'}`+mailTxt(ml):`Ansökan från ${fullName(m)} är avvisad.`;stRender();
     }catch(x){sec.querySelectorAll('[data-pa]').forEach(y=>y.disabled=false);if(st)st.textContent=errMsg(x)}};
 }
 function stRender(){

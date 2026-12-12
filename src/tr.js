@@ -145,7 +145,7 @@ async function trSessionPage(id){
   ${s.note?`<p class="trsnote">${esc(s.note)}</p>`:''}</div>
   <div class="xbtns trbtns">${s.template&&trMgr()?'<button class="btn pri" id="truse">Använd mallen</button>':''}${m?'<button class="btn" id="tred">Redigera</button>':''}${m&&!s.template?`<button class="btn${s.published?'':' pri'}" id="trpub">${s.published?'Gör till utkast':'Publicera för laget'}</button>`:''}
   ${trMgr()&&!s.template?'<button class="btn" id="trcp">Kopiera pass</button><button class="btn" id="trtpl">Spara som mall</button>':''}${others.length?`<details class="am trto"><summary class="btn">Kopiera till annat lag</summary><div class="amenu">${others.map(t=>`<button type="button" data-to="${esc(t.id)}">${esc(t.name)}<small>${esc(t.club_name||'')}</small></button>`).join('')}</div></details>`:''}
-  <button class="btn" id="trpr">Skriv ut</button><button class="btn" id="trprc">Skriv ut kompakt</button>${m?'<button class="btn danger" id="trdel">Ta bort</button>':''}</div></div>
+  ${!s.template&&s.published?chShareBtn('p',s.id,false):''}<button class="btn" id="trpr">Skriv ut</button><button class="btn" id="trprc">Skriv ut kompakt</button>${m?'<button class="btn danger" id="trdel">Ta bort</button>':''}</div></div>
   <div class="status" id="trst" role="status"></div>
   <div class="trblocks">${trBlocksHTML(s)}</div></div></main>`;
   bindHeader();if(ME&&(s.blocks||[]).some(b=>b.k==='vid'))vThumbs();

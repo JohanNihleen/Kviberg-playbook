@@ -21,7 +21,7 @@ function vPplInner(v){const me=ME&&ME.profile&&ME.profile.id,L=v.people||[];if(!
   return `<span class="fine">Med i videon:</span>${L.map(p=>`<span class="vpp">${avHTML(p,'sm')}${esc(pName(p))}${v.can_manage||p.id===me?`<button type="button" class="vppx" data-unpp="${esc(p.id)}" aria-label="Ta bort ${esc(pName(p))} från videon">✕</button>`:''}</span>`).join('')}`}
 async function mNotifyP(video){if(!video)return;try{await fetch(SB_BASE+'/functions/v1/mention-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+await token()},body:JSON.stringify({src:'p',video})})}catch(e){}}
 /* @-väljare på ett textfält */
-function mAttach(inp,tr='@'){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1,tr};
+function mAttach(inp,tr='@',src=null){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[],i:0,at:-1,tr,src};
   const host=inp.parentElement;host.classList.add('mhost');
   const box=document.createElement('div');box.className='mpick';box.hidden=true;box.setAttribute('role','listbox');box.setAttribute('aria-label','Tagga någon i laget');host.appendChild(box);
   inp.setAttribute('aria-autocomplete','list');
@@ -33,7 +33,7 @@ function mAttach(inp,tr='@'){if(!inp||inp._m)return;inp._m={sel:new Map(),list:[
   const upd=async()=>{const v=inp.value,c=inp.selectionStart||0,b=v.slice(0,c),a=b.lastIndexOf(tr);
     if(a<0||(a>0&&!/\s/.test(b[a-1]))){close();return}
     const q=b.slice(a+1);if(q.length>30||/\n/.test(q)||/\s\s/.test(q)||(q.match(/ /g)||[]).length>1){close();return}
-    let L;try{L=await pplLoad()}catch(e){close();return}
+    let L;try{L=await (inp._m.src?inp._m.src():pplLoad())}catch(e){close();return}
     if(inp.value!==v)return;
     const ql=q.toLowerCase(),me=ME&&ME.profile&&ME.profile.id;
     const hits=L.filter(p=>(!ql||pName(p).toLowerCase().startsWith(ql)||pName(p).toLowerCase().split(' ').some(w=>w.startsWith(ql)))).sort((a,b)=>(a.id===me)-(b.id===me)).slice(0,6);

@@ -22,13 +22,14 @@ function fSort(L,m){const by={new:(a,b)=>b.at-a.at,views:(a,b)=>b.views-a.views|
 /* fliken Feed */
 async function feedPage(startKey){
   root.innerHTML=header()+`<main class="g"><div class="wrap"><p class="muted" id="fdl">Laddar flödet…</p></div></main>`;bindHeader();
-  try{const[f]=await Promise.all([rpc('feed_list',{p_team:CUR.id}),VD&&VD.team===CUR.id?null:vLoad(),ME?mnLoad():null]);FD=f;FD.team=CUR.id;for(const e of FD.exercises){e.anim=xNorm(e.anim);e.data=e.data||{}}}
+  const REL=ROLE==='relative';
+  try{const[f]=await Promise.all([REL?{tactics:{},exercises:[]}:rpc('feed_list',{p_team:CUR.id}),VD&&VD.team===CUR.id?null:vLoad(),ME&&!REL?mnLoad():null]);FD=f;FD.team=CUR.id;for(const e of FD.exercises){e.anim=xNorm(e.anim);e.data=e.data||{}}}
   catch(e){const p=$('#fdl');if(p)p.textContent='Kunde inte läsa flödet. '+errMsg(e);return}
   if(!/^#feed/.test(location.hash))return;
   const L=[...VD.videos.filter(v=>v.status==='ready').map(fiVideo),
     ...DATA.tactics.filter(t=>!t.draft&&FD.tactics[t.id]).map(t=>fiTactic(t,FD.tactics[t.id])),
     ...FD.exercises.map(fiEx)];
-  if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">Här kommer lagets videor, bilder, kombinationer och övningar att synas.<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video eller bild</a></p></div></div></main>`;bindHeader();return}
+  if(!L.length){root.innerHTML=header()+`<main class="g"><div class="wrap"><h1>Feed</h1><div class="empty">${REL?`Här kommer bilder och videor från ${esc(CUR.name)} att synas när tränarna gör dem publika.<p><a class="btn" href="#chatt">Öppna anhörigchatten</a></p>`:`Här kommer lagets videor, bilder, kombinationer och övningar att synas.${VD.can_upload?`<p><a class="btn pri" href="#videor-ny" onclick="UFROM='#feed'">+ Lägg till video eller bild</a></p>`:''}`}</div></div></main>`;bindHeader();return}
   const m=FSORT.some(s=>s[0]===ls.get('kv-fsort'))?ls.get('kv-fsort'):'new';
   /* olästa taggningar: kommentaren visas ovanpå inlägget; när man kommer in i appen ligger de taggade inläggen först */
   const U=MN&&MN.team===CUR.id?MN.list.filter(x=>!x.seen):[];
@@ -62,7 +63,7 @@ function fSlide(it,i){return `<section class="vfi" data-i="${i}" aria-label="${e
     <div class="vfinfo"><p class="vfby">${esc(it.by||'')}${it.src?` <span>· från ${esc(it.src)}</span>`:''}</p>${FV&&FV.opt.mode==='feed'?`<span class="vfkind k${it.k}">${fKind(it)}</span>`:''}<h2>${esc(it.title)}</h2>${it.desc?`<p class="vfdesc">${it.k==='v'?pBody(it.desc,it.o.people):esc(it.desc)}</p>`:''}<p class="vfmeta">${esc(it.meta)}</p><p class="vfwith">${fWith(it)}</p></div>
     <div class="vfact"><span class="vfwho" title="${esc(it.k==='t'?'Kombination i '+(it.by||''):(it.k==='x'?'Skapad av ':it.o.yt?'Länkad av ':'Uppladdad av ')+(it.by||''))}">${fAv(it)}</span>
       <button type="button" class="vfbtn vflike" data-like="${i}" aria-pressed="${it.liked}" aria-label="Gilla"><span class="vfic" aria-hidden="true">${FIC.heart}</span><b>${it.likes}</b></button>
-      <button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>
+      ${ROLE==='relative'?'':`<button type="button" class="vfbtn vfcom" data-com="${i}" aria-label="Kommentarer"><span class="vfic" aria-hidden="true">${FIC.com}</span><b>${it.comments}</b></button>`}
       <a class="vfbtn vfopen" href="${esc(it.open)}" data-open="${i}" aria-label="Öppna ${it.k==='v'&&isImg(it.o)?'bilden':{v:'videon',t:'kombinationen',x:'övningen'}[it.k]} i vanliga vyn"><span class="vfic" aria-hidden="true">${FIC.open}</span><b>Öppna</b></a></div>
     ${it.mn?mnOver(it,i):''}<div class="vfbar" aria-hidden="true"><i></i></div><p class="vferr" hidden></p></section>`}
 
@@ -73,7 +74,7 @@ function vfOpen(list,startKey,opt){
   root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<a class="vfadd" id="vfadd" href="#videor-ny" aria-label="Lägg till video eller bild"${VD&&VD.can_upload===false?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></a></div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
