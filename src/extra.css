@@ -1209,4 +1209,111 @@ html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.
 .nfpt input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .nfps #pstest{margin-top:14px}
 .nfps .nfpst{margin-top:10px}
+/* Feed: dölj alla kontroller över videon (båda designerna) */
+.vfclr{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.vfclr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vfclr .ec,.vfeed.clean .vfclr .eo{display:none}.vfeed.clean .vfclr .ec{display:block}
+.vfclr:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vftop>*,.vfinfo,.vfact,.vfmn,.vfnav,.vfhint,.vfbar,.vfi::after{transition:opacity .2s,visibility .2s}
+.vfeed.clean .vftop{background:none}
+.vfeed.clean .vftop>:not(.vfclr),.vfeed.clean .vfinfo,.vfeed.clean .vfact,.vfeed.clean .vfmn,.vfeed.clean .vfnav,.vfeed.clean .vfhint,.vfeed.clean .vfbar,.vfeed.clean .vfi::after{opacity:0;visibility:hidden;pointer-events:none}
+.vfeed.clean .vfclr{margin-left:auto;background:rgba(0,0,0,.3);opacity:.8}
+/* designväljaren under Min profil */
+.dsg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dsgo{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px;border:2px solid var(--line);border-radius:14px;cursor:pointer}
+.dsgo:has(input:checked){border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.dsgo:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.dsgo input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.dsgo b{font-size:15px}.dsgo small{font-size:12.5px;color:var(--muted);line-height:1.3}
+.dsgp{position:relative;display:block;height:86px;border-radius:10px;overflow:hidden;margin-bottom:6px}
+.dsgp i{position:absolute;left:10px;right:10px;border-radius:4px}
+.dsgp.classic{background:#fff linear-gradient(#c8102e 0 22px,#111 22px 26px,transparent 26px);border:1px solid #e2dfdc}
+.dsgp.classic i:nth-child(1){top:34px;height:18px;background:#f6f3f0;border:1px solid #e2dfdc}
+.dsgp.classic i:nth-child(2){top:58px;height:18px;background:#f6f3f0;border:1px solid #e2dfdc}
+.dsgp.classic i:nth-child(3){display:none}
+.dsgp.match{background:#f4f2ee;border:1px solid #e3ded5;overflow:visible}
+.dsgp.match i:nth-child(1){top:9px;height:28px;border-radius:8px;background:#121212}
+.dsgp.match i:nth-child(2){top:42px;height:16px;border-radius:6px;background:#fff}
+.dsgp.match i:nth-child(3){bottom:6px;left:16px;right:16px;height:13px;border-radius:7px;background:#141414}
+.dsgp.match i:nth-child(3)::after{content:"";position:absolute;left:50%;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c8102e;box-shadow:0 0 0 2px #f4f2ee}
+/* ===== Design "Matchdag" – valbar under Min profil (html[data-design=match]).
+   Smal sportrubrik (Barlow Condensed) + Inter, varm ljus grund, vita kort, svävande mörk bottenmeny med Feed i mitten.
+   Planen i kombinationer/övningar (.courtwrap, .cimg, svg) rörs INTE. ===== */
+html[data-design=match]{--fh:"Barlow Condensed","Arial Narrow",sans-serif;--fb:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:light-dark(#f4f2ee,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--panel:light-dark(#ebe7e0,#222);--line:light-dark(#e3ded5,#2c2c2c);--muted:light-dark(#5e5e5e,#a3a3a3);--ink:light-dark(#121212,#f2f2f2);--mnav:light-dark(#141414,#262626)}
+/* planen (kombinationer, övningar, miniatyrer) behåller exakt den klassiska stilen */
+html[data-design=match] :is(.courtwrap,.cimg,.vfanim){--fh:Caudex,Georgia,serif;--fb:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--muted:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2dfdc,#2d2d2d);--panel:light-dark(#f6f3f0,#1c1c1c);--card:var(--bg);font-family:var(--fb)}
+html[data-design=match] h1{font-weight:600;text-transform:uppercase;letter-spacing:.005em;line-height:.95}
+html[data-design=match] h2{font-weight:700;text-transform:uppercase;letter-spacing:.015em}
+html[data-design=match] h3{font-weight:700;letter-spacing:.01em}
+/* sidhuvud: ljust i stället för rött */
+html[data-design=match] .top{background:var(--bg);color:var(--ink);border-bottom:0}
+html[data-design=match] .top .brand{color:var(--ink)}
+html[data-design=match] .tp summary,html[data-design=match] .tp.one{background:var(--card);border:0;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+html[data-design=match] .tp summary:hover{background:var(--panel)}
+html[data-design=match] .am.acc>summary{background:var(--ink);color:var(--bg)}
+html[data-design=match] .amenu{background:var(--card);border:0;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+/* dator: menyn som piller */
+html[data-design=match]:not(.mob) .tnav{background:transparent;color:var(--ink)}
+html[data-design=match]:not(.mob) .top .tnav .wrap{gap:6px;padding:4px 0 10px}
+html[data-design=match]:not(.mob) .tnav a{color:var(--muted);border:0;border-radius:999px;padding:8px 14px}
+html[data-design=match]:not(.mob) .tnav a:hover{color:var(--ink);background:var(--card)}
+html[data-design=match]:not(.mob) .tnav a[aria-current]{color:var(--bg);background:var(--ink)}
+html[data-design=match]:not(.mob) .tnav a:focus-visible{outline-color:var(--ink)}
+/* mobil: svävande mörk bottenmeny, Feed som röd rund knapp i mitten */
+html.mob[data-design=match] .tnav{left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px));padding:0 4px;border:0;border-radius:24px;background:var(--mnav);color:rgba(255,255,255,.62);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+html.mob[data-design=match] .top .tnav .wrap{min-height:62px}
+html.mob[data-design=match] .tnav a,html.mob[data-design=match] .tnav .tmore summary{color:rgba(255,255,255,.62);font-weight:600}
+html.mob[data-design=match] .tnav a[aria-current],html.mob[data-design=match] .tnav .tmore summary[aria-current],html.mob[data-design=match] .tnav .tmore[open] summary{color:#fff}
+html.mob[data-design=match] .tnav a .bdg,html.mob[data-design=match] .tnav .tmore summary .bdg{border-color:var(--mnav)}
+html.mob[data-design=match] .tnav a.tfeed{flex:0 0 64px}
+html.mob[data-design=match] .tnav a.tfeed .nic{width:54px;height:54px;padding:13px;margin-top:-28px;border-radius:50%;background:var(--red);color:var(--on);box-shadow:0 0 0 5px var(--bg),0 8px 18px color-mix(in srgb,var(--red) 40%,transparent);stroke-width:2}
+html.mob[data-design=match] .tnav a.tfeed .nl{margin-top:2px}
+html.mob[data-design=match] .tnav a.tfeed .nic circle{display:none}
+html.mob[data-design=match] .tnav a.tfeed .nic path{transform:translateX(1px)}
+html.mob[data-design=match] .tnav a.tfeed .bdg{top:-26px;right:calc(50% - 30px);border-color:var(--bg)}
+html.mob[data-design=match] .tnav .tmore .amenu{background:var(--card)}
+html.mob[data-design=match] .tnav .tmore .amenu a{color:var(--ink)}
+html.mob[data-design=match] body:has(.tnav){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.mob[data-design=match] body:has(.tnav) #upbar{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* knappar, chips, fält */
+html[data-design=match] .btn{border-radius:14px}
+html[data-design=match] .btn.sm{border-radius:11px}
+html[data-design=match] .btn:not(.pri):not(.danger){border-color:transparent;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+html[data-design=match] .btn:not(.pri):not(.danger):hover{background:var(--panel)}
+html[data-design=match] .chip{border-color:transparent;background:var(--card)}
+html[data-design=match] .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html[data-design=match] .chip.me[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
+html[data-design=match] input[type=text],html[data-design=match] input[type=number],html[data-design=match] input[type=password],html[data-design=match] input[type=email],html[data-design=match] select,html[data-design=match] textarea{background:var(--card);border-color:var(--line);border-radius:12px}
+/* kort och paneler: vita, rundade, utan kantlinje (bildytan/planen orörd) */
+html[data-design=match] .card{background:var(--card);border-color:transparent;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+html[data-design=match] .card:hover,html[data-design=match] .card:focus-visible{border-color:var(--ink)}
+html[data-design=match] .card h3{font-size:22px}
+html[data-design=match] .panel{background:var(--card);border-color:transparent;border-radius:20px}
+html[data-design=match] .empty{border-radius:20px}
+html[data-design=match] .tabs button{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+/* Nyheter */
+html[data-design=match] .st .sthero{border-radius:24px;background:#121212}
+html[data-design=match] .st .sthero::before{filter:blur(2px) grayscale(1) brightness(.32)}
+html[data-design=match] .st .sthero::after{background:linear-gradient(100deg,rgba(10,10,10,.85),rgba(10,10,10,.35))}
+html[data-design=match] .st .sthero h1{font-weight:600;text-transform:uppercase;letter-spacing:.005em}
+html[data-design=match] .st .stk{font-weight:600;letter-spacing:.08em}
+html[data-design=match] .st .sthd{border-bottom:0;padding-bottom:0;margin-bottom:10px}
+html[data-design=match] .st .sthd h2{font-weight:700;letter-spacing:.02em}
+html[data-design=match] .st .stall{color:var(--muted);font-weight:600;font-size:14px}
+html[data-design=match] .st .stempty{background:var(--card);border-radius:20px;padding:16px}
+/* chatt */
+html[data-design=match] .chls{border:0;border-radius:20px;background:var(--card)}
+html[data-design=match] .chrow{background:var(--card)}
+html[data-design=match] .chrow:hover{background:var(--panel)}
+html[data-design=match] .chwrap{border:0}
+html[data-design=match] .chtop{background:var(--card);border-bottom-color:var(--line)}
+html[data-design=match] .chbub{background:var(--card);border-color:transparent;border-radius:20px}
+html[data-design=match] .chm:not(.me) .chbub{border-bottom-left-radius:6px}
+html[data-design=match] .chm.me .chbub{background:var(--red);border-bottom-right-radius:6px}
+html[data-design=match] .chm.gone .chbub{background:transparent;border-color:var(--line)}
+html[data-design=match] .chday span{background:var(--card)}
+html[data-design=match] .chcard{background:var(--panel);border-color:transparent;border-radius:14px}
+html[data-design=match] .chf textarea{background:var(--card);border-color:transparent;border-radius:16px}
+/* notiser */
+html[data-design=match] .nfr{border-radius:16px}
 </style>

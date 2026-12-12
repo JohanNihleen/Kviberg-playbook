@@ -72,10 +72,10 @@ function vfOpen(list,startKey,opt){
   const i0=Math.max(0,list.findIndex(it=>it.key===startKey));
   FV={list,opt,i:-1,el:null,vid:null,muted:ls.get('kv-vfmute')==='1',view:null,max:0,lastMax:0,sent:0,moved:false};
   const F=FV,hasV=list.some(it=>it.k==='v');
-  root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
+  root.innerHTML=`<div class="vfeed${ls.get('kv-vfclean')==='1'?' clean':''}" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}</div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<button type="button" class="vfclr" id="vfclr" aria-label="Dölj kontrollerna" aria-pressed="${ls.get('kv-vfclean')==='1'}" title="Dölj/visa kontrollerna"><svg class="eo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5.5 0 9 5.5 9.6 7a13 13 0 0 1-3 3.9M6.6 6.6C4.3 8 2.9 10.2 2.4 12c.6 1.5 4.1 7 9.6 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><svg class="ec" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.4 12C3 10.5 6.5 5 12 5s9 5.5 9.6 7c-.6 1.5-4.1 7-9.6 7s-9-5.5-9.6-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
@@ -103,6 +103,8 @@ function vfOpen(list,startKey,opt){
   mAttach($('#vfcsi'));
   $('#vfcsf').onsubmit=e=>{e.preventDefault();vfComSend()};
   $('#vfs').addEventListener('click',e=>{if(e.target.closest('.vfadd'))UFROM=location.hash});
+  /* dölj allt som ligger över videon (sparas på enheten); bara knappen själv syns kvar */
+  $('#vfclr').onclick=e=>{const on=!$('#vfeed').classList.contains('clean');$('#vfeed').classList.toggle('clean',on);e.currentTarget.setAttribute('aria-pressed',on);ls.set('kv-vfclean',on?'1':'0')};
   const sn=$('#vfsnd');if(sn)sn.onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
   const sb=$('#vfsb');if(sb){const sm=$('#vfsm'),tg=o=>{sm.hidden=!o;sb.setAttribute('aria-expanded',o)};
     sb.onclick=()=>tg(sm.hidden);

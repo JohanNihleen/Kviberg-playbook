@@ -30,12 +30,17 @@ function applyTeam(t){
   TEAM={name:t?t.club_name:'e-Playbook',team:t?t.name:'',logo:(t&&t.logo_url)||'',c};
   const r=document.documentElement.style,n=parseInt(c.slice(1),16),L=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),Y=.2126*L[0]+.7152*L[1]+.0722*L[2];
   r.setProperty('--red',c);r.setProperty('--on',Y>.4?'#141414':'#fff');
-  {let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=c}
+  {let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=document.documentElement.dataset.design==='match'?(matchMedia('(prefers-color-scheme: dark)').matches?'#0e0e0e':'#f4f2ee'):c}
   if(c.toLowerCase()==='#c8102e')r.removeProperty('--redt');else r.setProperty('--redt',`light-dark(color-mix(in srgb,${c} ${Y>.4?45:80}%,#000),color-mix(in srgb,${c} 65%,#fff))`);
   const fi=document.querySelector('link[rel=icon]');if(fi)fi.href=TEAM.logo||'logo.png';
   document.title=(t?t.club_name+' · '+t.name+' – ':'')+'e-Playbook';
 }
 applyTeam(null);
+/* design: Klassisk eller Matchdag (sparas per enhet, väljs under Min profil). Planen ritas alltid likadant. */
+const DESIGN=()=>document.documentElement.dataset.design==='match'?'match':'classic';
+function setDesign(d){const r=document.documentElement;if(d==='match')r.dataset.design='match';else delete r.dataset.design;try{localStorage.setItem('kv-design',d==='match'?'match':'classic')}catch(e){}applyTeam(CUR&&CUR.club_name?CUR:null)}
+function designPick(){const o=(v,t,s)=>`<label class="dsgo"><input type="radio" name="dsg" value="${v}"${DESIGN()===v?' checked':''}><span class="dsgp ${v}" aria-hidden="true"><i></i><i></i><i></i></span><b>${t}</b><small>${s}</small></label>`;
+  return `<section class="panel"><h3>Design</h3><p class="fine">Välj hur appen ser ut på den här enheten. Planen i kombinationer och övningar ser alltid likadan ut.</p><div class="dsg" role="radiogroup" aria-label="Design">${o('classic','Klassisk','Röd topp och klassiska rubriker')}${o('match','Matchdag','Ljus grund, sportrubriker och svävande meny')}</div><div class="status" id="dsgst"></div></section>`}
 
 /* profilbilder: privat bucket, signerade länkar cachas en stund */
 const AV={};
@@ -233,12 +238,14 @@ function profilePage(){
   <div class="row2"><div><label class="f" for="pfn">Förnamn</label><input type="text" id="pfn" maxlength="60" value="${esc(p.first_name)}"></div><div><label class="f" for="pln">Efternamn</label><input type="text" id="pln" maxlength="60" value="${esc(p.last_name)}"></div></div>
   <label class="f">E-post</label><div class="muted">${esc(p.email||'')}</div>
   <button class="btn sm" id="psave" style="margin-top:12px">Spara namn</button><div class="status" id="pst"></div></section>
+  ${designPick()}
   ${mine.length?`<section class="panel"><h3>Mina lag</h3><p class="fine">Tröjnummer och position. Din position väljs automatiskt i “Min vy”.</p>${mine.map(t=>`<div class="mrow" data-team="${esc(t.id)}"><div class="mt"><b>${esc(t.name)}</b> <span class="muted">${esc(t.club_name)} · ${t.status==='pending'?'väntar på godkännande':esc(ROLEN[t.role]||t.role)}</span></div><input type="number" min="0" max="999" class="num" aria-label="Tröjnummer i ${esc(t.name)}" value="${t.number??''}" placeholder="Nr"${t.role==='relative'?' hidden':''}><select class="pos" aria-label="Position i ${esc(t.name)}"${t.role==='relative'?' hidden':''}><option value="">Position</option>${POS.map(x=>`<option${t.position===x?' selected':''}>${x}</option>`).join('')}</select><button class="btn sm leave">Lämna laget</button></div>`).join('')}<div class="status" id="mst"></div></section>`:''}
   <section class="panel"><h3>Byt lösenord</h3><div class="lrow"><input type="password" id="npw" autocomplete="new-password" minlength="8" placeholder="Nytt lösenord (minst 8 tecken)"><button class="btn sm" id="pwsave">Byt lösenord</button></div><div class="status" id="pwst"></div></section>
   <section class="panel"><h3>Radera mitt konto</h3><p class="fine">Tar bort ditt konto, namn, bild och alla lagmedlemskap direkt. Det går inte att ångra.</p><button class="btn sm danger" id="del">Radera mitt konto</button><div class="status" id="dst"></div></section>
   </div></main>`;
   bindHeader();
   const st=$('#pst');
+  root.querySelectorAll('input[name=dsg]').forEach(i=>i.onchange=()=>{setDesign(i.value);$('#dsgst').textContent=i.value==='match'?'Designen Matchdag är vald.':'Klassisk design är vald.'});
   $('#psave').onclick=async()=>{const f=$('#pfn').value.trim(),l=$('#pln').value.trim();if(!f){st.textContent='Förnamn behövs.';return}
     st.textContent='Sparar…';try{await rpc('profile_save',{p_first:f,p_last:l});ME.profile.first_name=f;ME.profile.last_name=l;profilePage();$('#pst').textContent='Namnet är sparat.'}catch(e){st.textContent=errMsg(e)}};
   $('#avf').onchange=async e=>{const f=e.target.files[0];if(!f)return;st.textContent='Laddar upp…';

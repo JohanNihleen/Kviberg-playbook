@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{if(localStorage.getItem('kv-design')==='match')document.documentElement.dataset.design='match'}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Caudex:ital,wght@0,400;0,700;1,400&display=swap">
 <style id="st">
 /* VOICE everyday: lagets egen playbook, sportig och tydlig
@@ -1369,6 +1370,113 @@ html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.
 .nfpt input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .nfps #pstest{margin-top:14px}
 .nfps .nfpst{margin-top:10px}
+/* Feed: dölj alla kontroller över videon (båda designerna) */
+.vfclr{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.vfclr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vfclr .ec,.vfeed.clean .vfclr .eo{display:none}.vfeed.clean .vfclr .ec{display:block}
+.vfclr:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.vftop>*,.vfinfo,.vfact,.vfmn,.vfnav,.vfhint,.vfbar,.vfi::after{transition:opacity .2s,visibility .2s}
+.vfeed.clean .vftop{background:none}
+.vfeed.clean .vftop>:not(.vfclr),.vfeed.clean .vfinfo,.vfeed.clean .vfact,.vfeed.clean .vfmn,.vfeed.clean .vfnav,.vfeed.clean .vfhint,.vfeed.clean .vfbar,.vfeed.clean .vfi::after{opacity:0;visibility:hidden;pointer-events:none}
+.vfeed.clean .vfclr{margin-left:auto;background:rgba(0,0,0,.3);opacity:.8}
+/* designväljaren under Min profil */
+.dsg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dsgo{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px;border:2px solid var(--line);border-radius:14px;cursor:pointer}
+.dsgo:has(input:checked){border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.dsgo:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.dsgo input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.dsgo b{font-size:15px}.dsgo small{font-size:12.5px;color:var(--muted);line-height:1.3}
+.dsgp{position:relative;display:block;height:86px;border-radius:10px;overflow:hidden;margin-bottom:6px}
+.dsgp i{position:absolute;left:10px;right:10px;border-radius:4px}
+.dsgp.classic{background:#fff linear-gradient(#c8102e 0 22px,#111 22px 26px,transparent 26px);border:1px solid #e2dfdc}
+.dsgp.classic i:nth-child(1){top:34px;height:18px;background:#f6f3f0;border:1px solid #e2dfdc}
+.dsgp.classic i:nth-child(2){top:58px;height:18px;background:#f6f3f0;border:1px solid #e2dfdc}
+.dsgp.classic i:nth-child(3){display:none}
+.dsgp.match{background:#f4f2ee;border:1px solid #e3ded5;overflow:visible}
+.dsgp.match i:nth-child(1){top:9px;height:28px;border-radius:8px;background:#121212}
+.dsgp.match i:nth-child(2){top:42px;height:16px;border-radius:6px;background:#fff}
+.dsgp.match i:nth-child(3){bottom:6px;left:16px;right:16px;height:13px;border-radius:7px;background:#141414}
+.dsgp.match i:nth-child(3)::after{content:"";position:absolute;left:50%;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c8102e;box-shadow:0 0 0 2px #f4f2ee}
+/* ===== Design "Matchdag" – valbar under Min profil (html[data-design=match]).
+   Smal sportrubrik (Barlow Condensed) + Inter, varm ljus grund, vita kort, svävande mörk bottenmeny med Feed i mitten.
+   Planen i kombinationer/övningar (.courtwrap, .cimg, svg) rörs INTE. ===== */
+html[data-design=match]{--fh:"Barlow Condensed","Arial Narrow",sans-serif;--fb:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:light-dark(#f4f2ee,#0e0e0e);--card:light-dark(#fff,#1a1a1a);--panel:light-dark(#ebe7e0,#222);--line:light-dark(#e3ded5,#2c2c2c);--muted:light-dark(#5e5e5e,#a3a3a3);--ink:light-dark(#121212,#f2f2f2);--mnav:light-dark(#141414,#262626)}
+/* planen (kombinationer, övningar, miniatyrer) behåller exakt den klassiska stilen */
+html[data-design=match] :is(.courtwrap,.cimg,.vfanim){--fh:Caudex,Georgia,serif;--fb:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--muted:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2dfdc,#2d2d2d);--panel:light-dark(#f6f3f0,#1c1c1c);--card:var(--bg);font-family:var(--fb)}
+html[data-design=match] h1{font-weight:600;text-transform:uppercase;letter-spacing:.005em;line-height:.95}
+html[data-design=match] h2{font-weight:700;text-transform:uppercase;letter-spacing:.015em}
+html[data-design=match] h3{font-weight:700;letter-spacing:.01em}
+/* sidhuvud: ljust i stället för rött */
+html[data-design=match] .top{background:var(--bg);color:var(--ink);border-bottom:0}
+html[data-design=match] .top .brand{color:var(--ink)}
+html[data-design=match] .tp summary,html[data-design=match] .tp.one{background:var(--card);border:0;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+html[data-design=match] .tp summary:hover{background:var(--panel)}
+html[data-design=match] .am.acc>summary{background:var(--ink);color:var(--bg)}
+html[data-design=match] .amenu{background:var(--card);border:0;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+/* dator: menyn som piller */
+html[data-design=match]:not(.mob) .tnav{background:transparent;color:var(--ink)}
+html[data-design=match]:not(.mob) .top .tnav .wrap{gap:6px;padding:4px 0 10px}
+html[data-design=match]:not(.mob) .tnav a{color:var(--muted);border:0;border-radius:999px;padding:8px 14px}
+html[data-design=match]:not(.mob) .tnav a:hover{color:var(--ink);background:var(--card)}
+html[data-design=match]:not(.mob) .tnav a[aria-current]{color:var(--bg);background:var(--ink)}
+html[data-design=match]:not(.mob) .tnav a:focus-visible{outline-color:var(--ink)}
+/* mobil: svävande mörk bottenmeny, Feed som röd rund knapp i mitten */
+html.mob[data-design=match] .tnav{left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 6px));padding:0 4px;border:0;border-radius:24px;background:var(--mnav);color:rgba(255,255,255,.62);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+html.mob[data-design=match] .top .tnav .wrap{min-height:62px}
+html.mob[data-design=match] .tnav a,html.mob[data-design=match] .tnav .tmore summary{color:rgba(255,255,255,.62);font-weight:600}
+html.mob[data-design=match] .tnav a[aria-current],html.mob[data-design=match] .tnav .tmore summary[aria-current],html.mob[data-design=match] .tnav .tmore[open] summary{color:#fff}
+html.mob[data-design=match] .tnav a .bdg,html.mob[data-design=match] .tnav .tmore summary .bdg{border-color:var(--mnav)}
+html.mob[data-design=match] .tnav a.tfeed{flex:0 0 64px}
+html.mob[data-design=match] .tnav a.tfeed .nic{width:54px;height:54px;padding:13px;margin-top:-28px;border-radius:50%;background:var(--red);color:var(--on);box-shadow:0 0 0 5px var(--bg),0 8px 18px color-mix(in srgb,var(--red) 40%,transparent);stroke-width:2}
+html.mob[data-design=match] .tnav a.tfeed .nl{margin-top:2px}
+html.mob[data-design=match] .tnav a.tfeed .nic circle{display:none}
+html.mob[data-design=match] .tnav a.tfeed .nic path{transform:translateX(1px)}
+html.mob[data-design=match] .tnav a.tfeed .bdg{top:-26px;right:calc(50% - 30px);border-color:var(--bg)}
+html.mob[data-design=match] .tnav .tmore .amenu{background:var(--card)}
+html.mob[data-design=match] .tnav .tmore .amenu a{color:var(--ink)}
+html.mob[data-design=match] body:has(.tnav){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.mob[data-design=match] body:has(.tnav) #upbar{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* knappar, chips, fält */
+html[data-design=match] .btn{border-radius:14px}
+html[data-design=match] .btn.sm{border-radius:11px}
+html[data-design=match] .btn:not(.pri):not(.danger){border-color:transparent;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+html[data-design=match] .btn:not(.pri):not(.danger):hover{background:var(--panel)}
+html[data-design=match] .chip{border-color:transparent;background:var(--card)}
+html[data-design=match] .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html[data-design=match] .chip.me[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
+html[data-design=match] input[type=text],html[data-design=match] input[type=number],html[data-design=match] input[type=password],html[data-design=match] input[type=email],html[data-design=match] select,html[data-design=match] textarea{background:var(--card);border-color:var(--line);border-radius:12px}
+/* kort och paneler: vita, rundade, utan kantlinje (bildytan/planen orörd) */
+html[data-design=match] .card{background:var(--card);border-color:transparent;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+html[data-design=match] .card:hover,html[data-design=match] .card:focus-visible{border-color:var(--ink)}
+html[data-design=match] .card h3{font-size:22px}
+html[data-design=match] .panel{background:var(--card);border-color:transparent;border-radius:20px}
+html[data-design=match] .empty{border-radius:20px}
+html[data-design=match] .tabs button{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+/* Nyheter */
+html[data-design=match] .st .sthero{border-radius:24px;background:#121212}
+html[data-design=match] .st .sthero::before{filter:blur(2px) grayscale(1) brightness(.32)}
+html[data-design=match] .st .sthero::after{background:linear-gradient(100deg,rgba(10,10,10,.85),rgba(10,10,10,.35))}
+html[data-design=match] .st .sthero h1{font-weight:600;text-transform:uppercase;letter-spacing:.005em}
+html[data-design=match] .st .stk{font-weight:600;letter-spacing:.08em}
+html[data-design=match] .st .sthd{border-bottom:0;padding-bottom:0;margin-bottom:10px}
+html[data-design=match] .st .sthd h2{font-weight:700;letter-spacing:.02em}
+html[data-design=match] .st .stall{color:var(--muted);font-weight:600;font-size:14px}
+html[data-design=match] .st .stempty{background:var(--card);border-radius:20px;padding:16px}
+/* chatt */
+html[data-design=match] .chls{border:0;border-radius:20px;background:var(--card)}
+html[data-design=match] .chrow{background:var(--card)}
+html[data-design=match] .chrow:hover{background:var(--panel)}
+html[data-design=match] .chwrap{border:0}
+html[data-design=match] .chtop{background:var(--card);border-bottom-color:var(--line)}
+html[data-design=match] .chbub{background:var(--card);border-color:transparent;border-radius:20px}
+html[data-design=match] .chm:not(.me) .chbub{border-bottom-left-radius:6px}
+html[data-design=match] .chm.me .chbub{background:var(--red);border-bottom-right-radius:6px}
+html[data-design=match] .chm.gone .chbub{background:transparent;border-color:var(--line)}
+html[data-design=match] .chday span{background:var(--card)}
+html[data-design=match] .chcard{background:var(--panel);border-color:transparent;border-radius:14px}
+html[data-design=match] .chf textarea{background:var(--card);border-color:transparent;border-radius:16px}
+/* notiser */
+html[data-design=match] .nfr{border-radius:16px}
 </style>
 </head>
 <body>
@@ -2154,12 +2262,17 @@ function applyTeam(t){
   TEAM={name:t?t.club_name:'e-Playbook',team:t?t.name:'',logo:(t&&t.logo_url)||'',c};
   const r=document.documentElement.style,n=parseInt(c.slice(1),16),L=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),Y=.2126*L[0]+.7152*L[1]+.0722*L[2];
   r.setProperty('--red',c);r.setProperty('--on',Y>.4?'#141414':'#fff');
-  {let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=c}
+  {let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=document.documentElement.dataset.design==='match'?(matchMedia('(prefers-color-scheme: dark)').matches?'#0e0e0e':'#f4f2ee'):c}
   if(c.toLowerCase()==='#c8102e')r.removeProperty('--redt');else r.setProperty('--redt',`light-dark(color-mix(in srgb,${c} ${Y>.4?45:80}%,#000),color-mix(in srgb,${c} 65%,#fff))`);
   const fi=document.querySelector('link[rel=icon]');if(fi)fi.href=TEAM.logo||'logo.png';
   document.title=(t?t.club_name+' · '+t.name+' – ':'')+'e-Playbook';
 }
 applyTeam(null);
+/* design: Klassisk eller Matchdag (sparas per enhet, väljs under Min profil). Planen ritas alltid likadant. */
+const DESIGN=()=>document.documentElement.dataset.design==='match'?'match':'classic';
+function setDesign(d){const r=document.documentElement;if(d==='match')r.dataset.design='match';else delete r.dataset.design;try{localStorage.setItem('kv-design',d==='match'?'match':'classic')}catch(e){}applyTeam(CUR&&CUR.club_name?CUR:null)}
+function designPick(){const o=(v,t,s)=>`<label class="dsgo"><input type="radio" name="dsg" value="${v}"${DESIGN()===v?' checked':''}><span class="dsgp ${v}" aria-hidden="true"><i></i><i></i><i></i></span><b>${t}</b><small>${s}</small></label>`;
+  return `<section class="panel"><h3>Design</h3><p class="fine">Välj hur appen ser ut på den här enheten. Planen i kombinationer och övningar ser alltid likadan ut.</p><div class="dsg" role="radiogroup" aria-label="Design">${o('classic','Klassisk','Röd topp och klassiska rubriker')}${o('match','Matchdag','Ljus grund, sportrubriker och svävande meny')}</div><div class="status" id="dsgst"></div></section>`}
 
 /* profilbilder: privat bucket, signerade länkar cachas en stund */
 const AV={};
@@ -2357,12 +2470,14 @@ function profilePage(){
   <div class="row2"><div><label class="f" for="pfn">Förnamn</label><input type="text" id="pfn" maxlength="60" value="${esc(p.first_name)}"></div><div><label class="f" for="pln">Efternamn</label><input type="text" id="pln" maxlength="60" value="${esc(p.last_name)}"></div></div>
   <label class="f">E-post</label><div class="muted">${esc(p.email||'')}</div>
   <button class="btn sm" id="psave" style="margin-top:12px">Spara namn</button><div class="status" id="pst"></div></section>
+  ${designPick()}
   ${mine.length?`<section class="panel"><h3>Mina lag</h3><p class="fine">Tröjnummer och position. Din position väljs automatiskt i “Min vy”.</p>${mine.map(t=>`<div class="mrow" data-team="${esc(t.id)}"><div class="mt"><b>${esc(t.name)}</b> <span class="muted">${esc(t.club_name)} · ${t.status==='pending'?'väntar på godkännande':esc(ROLEN[t.role]||t.role)}</span></div><input type="number" min="0" max="999" class="num" aria-label="Tröjnummer i ${esc(t.name)}" value="${t.number??''}" placeholder="Nr"${t.role==='relative'?' hidden':''}><select class="pos" aria-label="Position i ${esc(t.name)}"${t.role==='relative'?' hidden':''}><option value="">Position</option>${POS.map(x=>`<option${t.position===x?' selected':''}>${x}</option>`).join('')}</select><button class="btn sm leave">Lämna laget</button></div>`).join('')}<div class="status" id="mst"></div></section>`:''}
   <section class="panel"><h3>Byt lösenord</h3><div class="lrow"><input type="password" id="npw" autocomplete="new-password" minlength="8" placeholder="Nytt lösenord (minst 8 tecken)"><button class="btn sm" id="pwsave">Byt lösenord</button></div><div class="status" id="pwst"></div></section>
   <section class="panel"><h3>Radera mitt konto</h3><p class="fine">Tar bort ditt konto, namn, bild och alla lagmedlemskap direkt. Det går inte att ångra.</p><button class="btn sm danger" id="del">Radera mitt konto</button><div class="status" id="dst"></div></section>
   </div></main>`;
   bindHeader();
   const st=$('#pst');
+  root.querySelectorAll('input[name=dsg]').forEach(i=>i.onchange=()=>{setDesign(i.value);$('#dsgst').textContent=i.value==='match'?'Designen Matchdag är vald.':'Klassisk design är vald.'});
   $('#psave').onclick=async()=>{const f=$('#pfn').value.trim(),l=$('#pln').value.trim();if(!f){st.textContent='Förnamn behövs.';return}
     st.textContent='Sparar…';try{await rpc('profile_save',{p_first:f,p_last:l});ME.profile.first_name=f;ME.profile.last_name=l;profilePage();$('#pst').textContent='Namnet är sparat.'}catch(e){st.textContent=errMsg(e)}};
   $('#avf').onchange=async e=>{const f=e.target.files[0];if(!f)return;st.textContent='Laddar upp…';
@@ -3435,10 +3550,10 @@ function vfOpen(list,startKey,opt){
   const i0=Math.max(0,list.findIndex(it=>it.key===startKey));
   FV={list,opt,i:-1,el:null,vid:null,muted:ls.get('kv-vfmute')==='1',view:null,max:0,lastMax:0,sent:0,moved:false};
   const F=FV,hasV=list.some(it=>it.k==='v');
-  root.innerHTML=`<div class="vfeed" id="vfeed" role="region" aria-label="${esc(opt.label)}">
+  root.innerHTML=`<div class="vfeed${ls.get('kv-vfclean')==='1'?' clean':''}" id="vfeed" role="region" aria-label="${esc(opt.label)}">
   <div class="vftop"><a class="vfx" href="${opt.close}" aria-label="Stäng flödet">✕</a>
     ${opt.mode==='feed'?`<div class="vfsort"><button type="button" id="vfsb" aria-haspopup="true" aria-expanded="false">${esc(FSORT.find(s=>s[0]===opt.sort)[1])} <span aria-hidden="true">▾</span></button><div class="vfsm" id="vfsm" hidden>${FSORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===opt.sort}">${l}</button>`).join('')}</div></div>`:`<span class="vfh">${esc(CUR.name)}</span>`}
-    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}</div>
+    ${hasV?'<button type="button" class="vfsnd" id="vfsnd"></button>':''}<button type="button" class="vfclr" id="vfclr" aria-label="Dölj kontrollerna" aria-pressed="${ls.get('kv-vfclean')==='1'}" title="Dölj/visa kontrollerna"><svg class="eo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5.5 0 9 5.5 9.6 7a13 13 0 0 1-3 3.9M6.6 6.6C4.3 8 2.9 10.2 2.4 12c.6 1.5 4.1 7 9.6 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><svg class="ec" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.4 12C3 10.5 6.5 5 12 5s9 5.5 9.6 7c-.6 1.5-4.1 7-9.6 7s-9-5.5-9.6-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="vfs" id="vfs">${list.map(fSlide).join('')}</div>
   <div class="vfnav"><button type="button" id="vfup" aria-label="Föregående">↑</button><button type="button" id="vfdn" aria-label="Nästa">↓</button></div>
   ${list.length>1?'<p class="vfhint" id="vfhint" aria-hidden="true">Svep upp för nästa</p>':''}
@@ -3466,6 +3581,8 @@ function vfOpen(list,startKey,opt){
   mAttach($('#vfcsi'));
   $('#vfcsf').onsubmit=e=>{e.preventDefault();vfComSend()};
   $('#vfs').addEventListener('click',e=>{if(e.target.closest('.vfadd'))UFROM=location.hash});
+  /* dölj allt som ligger över videon (sparas på enheten); bara knappen själv syns kvar */
+  $('#vfclr').onclick=e=>{const on=!$('#vfeed').classList.contains('clean');$('#vfeed').classList.toggle('clean',on);e.currentTarget.setAttribute('aria-pressed',on);ls.set('kv-vfclean',on?'1':'0')};
   const sn=$('#vfsnd');if(sn)sn.onclick=()=>{F.muted=!F.muted;ls.set('kv-vfmute',F.muted?'1':'0');vfApplyMute();vfSnd();if(F.el&&F.el.paused)vfToggle()};
   const sb=$('#vfsb');if(sb){const sm=$('#vfsm'),tg=o=>{sm.hidden=!o;sb.setAttribute('aria-expanded',o)};
     sb.onclick=()=>tg(sm.hidden);
