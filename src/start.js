@@ -59,9 +59,16 @@ function stRender(){
     else{const L=XB.exercises.slice().sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,stN());xB=L.length?`<div class="cards stcards">${L.map(xCard).join('')}</div>`:''}
     xS=stSec('st-x','Nya övningar','#ovningar','Övningsbanken',xB,'Övningsbanken är tom än.')}
 
+  /* notiser: de fem senaste (samma som i notiscentret) */
+  let nS='';
+  if(ME){let nB;
+    if(!NF||NF.team!==CUR.id)nB=stWait('Laddar notiser…');
+    else{const L=NF.items.slice(0,5);nB=L.length?`<div class="panel nfl0 stnf">${L.map((x,i)=>nfRow(x,i)).join('')}</div>`:''}
+    nS=stSec('st-nf','Senaste notiser','#notiser','Alla notiser',nB,'Inget nytt de senaste 14 dagarna.')}
+
   const nt=NOTE;NOTE='';
-  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${mnHTML()}${trS}${vS}${kS}${xS}</div></main>`;
-  bindHeader();bindTCards();stPendBind();mnBind();if(MN)fillAv();if(STP&&DATA.pending)fillAv();
+  root.innerHTML=header()+`<main class="g st"><div class="wrap">${nt?`<div class="note">${esc(nt)}</div>`:''}${hero}${stPendHTML()}${mnHTML()}${nS}${trS}${vS}${kS}${xS}</div></main>`;
+  bindHeader();bindTCards();stPendBind();mnBind();if(MN||NF)fillAv();{const nf=$('#st-nf .stnf');if(nf)nf.onclick=nfOpen}if(STP&&DATA.pending)fillAv();
   if(ME&&VD)vThumbs();
   if(TOUR)tourPos();else tourMaybe();
 }
@@ -73,6 +80,7 @@ async function startPage(){
   if(ME&&xCanBank())jobs.push(xLoad().catch(()=>{}));
   if(stPendOn()&&DATA.pending)jobs.push(stPendLoad());
   if(ME)jobs.push(mnLoad());
+  if(ME&&(!NF||NF.team!==CUR.id||Date.now()-NF.at>30e3))jobs.push(nfLoad());
   await Promise.all(jobs);
   if(n===ST_LOAD&&stOn())stRender();
   if(n===ST_LOAD)trAiFill();

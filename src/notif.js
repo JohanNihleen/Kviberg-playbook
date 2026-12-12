@@ -71,9 +71,11 @@ function nfRender(){const b=$('#nfbody');if(!b)return;
     html+='</div><p class="muted nfft">Visar de senaste 14 dagarna.</p>'}
   b.innerHTML=html;fillAv();
   b.onclick=e=>{const c=e.target.closest('[data-nff]');if(c){NFF=c.dataset.nff;nfRender();return}
-    const r=e.target.closest('[data-nf]');if(!r)return;const x=NF.items[+r.dataset.nf];if(!x)return;
-    if(x.k==='mention'&&x.new&&x._m){x._m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);if(MN)MN.list.forEach(m=>{if(String(m.id)===String(x.id))m.seen=true});mnBadge();mnSeenRpc([x._m])}
-    x.new=false;if(NF)NF.at=0}}
+    nfOpen(e)}}
+/* en rad öppnas: taggningen räknas som läst och raden tappar sin markering */
+function nfOpen(e){const r=e.target.closest('[data-nf]');if(!r||!NF)return;const x=NF.items[+r.dataset.nf];if(!x)return;
+  if(x.k==='mention'&&x.new&&x._m){x._m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);if(MN)MN.list.forEach(m=>{if(String(m.id)===String(x.id))m.seen=true});mnBadge();mnSeenRpc([x._m])}
+  x.new=false;NF.at=0}
 /* ---------- pushnotiser ---------- */
 const PUSH_URL=SB_BASE+'/functions/v1/push';
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
