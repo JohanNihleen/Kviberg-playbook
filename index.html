@@ -1314,6 +1314,39 @@ html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))
 html.mob .tnav a[data-nav=start] .bdg,html.mob .tnav a[data-nav=videor] .bdg{display:none}
 html:not(.mob) .tnav a[data-nav=feed] .bdg{display:none}
 html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.mob .tnav .tmore summary .bdg{font-size:0;min-width:0;width:11px;height:11px;padding:0;top:5px;right:calc(50% - 15px);border:2px solid var(--bg);box-sizing:content-box}
+/* ---------- notiscenter ---------- */
+.nfw{max-width:680px}
+.nfch{display:flex;gap:8px;overflow-x:auto;margin:4px -2px 14px;padding:2px;scrollbar-width:none}
+.nfch::-webkit-scrollbar{display:none}
+.nfch button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px var(--fb);cursor:pointer}
+.nfch button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.nfl0{padding:4px 0;border-radius:16px;overflow:hidden}
+.nfh{font:700 12px var(--fb);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0;padding:14px 16px 6px}
+.nfh:not(:first-child){border-top:1px solid var(--line);margin-top:4px}
+.nfr{display:flex;align-items:flex-start;gap:12px;padding:10px 16px;color:var(--ink);text-decoration:none;position:relative}
+.nfr:hover{background:var(--panel)}
+.nfr.new{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.nfr.new:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.nfav{position:relative;flex:none;width:44px;height:44px}
+.nfav .av{width:44px;height:44px;font-size:15px}
+.nfic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--ink)}
+.nfic .nic,.nfk .nic{display:block}
+.nfic .nic{width:22px;height:22px}
+.nfk{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;border:2px solid var(--bg)}
+.nfk .nic{width:12px;height:12px;stroke-width:2.6}
+.nfk.kpass{background:#2f7d4f}.nfk.kmedia{background:#1d5fa8}.nfk.kex{background:#a8661d}.nfk.ktac{background:#6b3fa0}.nfk.ktag{background:#c8102e}.nfk.kchat{background:#0f766e}
+.nft{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.nfl{font-size:15px;line-height:1.35}
+.nfl b{font-weight:700}
+.nfs{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nfq{font-style:italic}
+.nfq::before{content:'”'}.nfq::after{content:'”'}
+.nfm{font-size:12.5px;color:var(--muted)}
+.nfr.new .nfm{color:var(--red);font-weight:600}
+.nfdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);margin-top:17px}
+.nfe{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.nfe .nic{display:block;width:34px;height:34px;opacity:.5}
+.nfft{text-align:center;font-size:13px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -1954,7 +1987,7 @@ async function saveTactic(t){
   try{t=norm(t);await rpc('tactic_save',{p_team:CUR.id,p_tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
   catch(e){return{ok:false,msg:errMsg(e)}}
 }
-function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||'';DATA.pending=d.pending||0;DATA.reports=d.reports||0;DATA.cnew=d.cnew||0;DATA.youth=!!d.youth;DATA.vnew=d.vnew||0;DATA.tnew=d.tnew||0;DATA.training=d.training||null;TR=null;if(d.team){CUR={...(CUR&&CUR.id===d.team.id?CUR:{}),...d.team};applyTeam(CUR)}}
+function load(d){if(d&&d.role)setTimeout(()=>{if(ME&&CUR)nfLoad()},60);ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||'';DATA.pending=d.pending||0;DATA.reports=d.reports||0;DATA.cnew=d.cnew||0;DATA.youth=!!d.youth;DATA.vnew=d.vnew||0;DATA.tnew=d.tnew||0;DATA.training=d.training||null;TR=null;if(d.team){CUR={...(CUR&&CUR.id===d.team.id?CUR:{}),...d.team};applyTeam(CUR)}}
 
 /* mobil eller dator avgörs automatiskt: smal skärm, eller pekskärm utan mus på en liten enhet */
 const isMob=()=>matchMedia('(max-width:760px)').matches||(matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
@@ -1972,6 +2005,7 @@ function route(){
     if(h==='videor')return videoPage();if(h.startsWith('v-'))return videoPlay(h.slice(2));
     if(h==='vflode'||h.startsWith('vf-'))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);
     if(h==='profil')return profilePage();
+    if(h==='notiser')return notifPage();
     if(h.startsWith('feed-'))return feedPage(h.slice(5));
     if(h!=='feed')history.replaceState(null,'','#feed');return feedPage(null)}
   /* Nyheter (Start) är startsidan när man kommer in utan adress; där körs också guiden för den som inte sett den */
@@ -1998,6 +2032,7 @@ function route(){
   if(ME&&h==='ovning-edit'&&XE)return xRenderEditor();
   if(ME&&h.startsWith('o-')&&xCanBank())return xViewPage(h.slice(2));
   if(h==='profil'&&ME)return profilePage();
+  if(h==='notiser'&&ME)return notifPage();
   if(h==='laget'&&canManage())return teamPage();
   if(h.startsWith('t-')){const t=DATA.tactics.find(x=>x.id===h.slice(2));if(t)return openView(t)}
   if(h==='kombinationer')return home();
@@ -2171,8 +2206,8 @@ function header(){
     if(act.length>1){const clubs=[...new Set(act.map(t=>t.club_name))];
       tp=`<details class="am tp"><summary aria-label="Byt lag, nu ${esc(CUR.name)}"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span><b aria-hidden="true">▾</b></summary><div class="amenu tpm">${clubs.map(c=>`<div class="amh">${esc(c)}</div>${act.filter(t=>t.club_name===c).map(t=>`<button type="button" data-team="${esc(t.id)}"${t.id===CUR.id?' aria-current="true"':''}><span>${esc(t.name)}</span><small>${esc(RN(t))}</small></button>`).join('')}`).join('')}</div></details>`}
     else tp=`<span class="tp one"><span class="tpn">${esc(CUR.name)}</span><span class="tpr">${esc(ROLEN[ROLE]||'')}</span></span>`}
-  const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);
-  const who=ME?`<details class="am acc"><summary aria-label="Kontomeny${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend?`<span class="bdg acb" aria-hidden="true">${pend}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE&&CUR&&canManage()&&!ED?'<button type="button" id="qrinv">Visa QR-kod för laginbjudan</button>':''}${ROLE&&ROLE!=='relative'?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
+  const P=ME&&ME.profile,nm=P?fullName(P):'',ai=ED||XE||PE?[]:acctItems(),cur=navCur(),pend=ai.reduce((n,x)=>n+(x[3]||0),0);const nn=ROLE&&CUR&&!ED?DATA.nnew||0:0;
+  const who=ME?`<details class="am acc"><summary data-pend="${pend}" aria-label="Kontomeny${nn?`, ${nn} ${nn===1?'ny notis':'nya notiser'}`:''}${pend?', '+pend+' väntar på godkännande':''}">${avHTML(P,'sm')}<span class="nm">${esc(P.first_name||'Konto')}</span>${pend+nn?`<span class="bdg acb" aria-hidden="true">${pend+nn}</span>`:''}</summary><div class="amenu"><div class="ahd">${avHTML(P)}<div><b>${esc(nm||'Mitt konto')}</b><span>${esc(P.email||'')}</span>${ME.platform_admin?'<span class="rb">Plattformsadmin</span>':''}</div></div><a href="#profil"${cur==='profil'?' aria-current="page"':''}>Min profil</a>${ROLE&&CUR&&!ED?`<a href="#notiser" id="nfm"${location.hash==='#notiser'?' aria-current="page"':''}>Notiser${nn?`<span class="bdg" aria-label="${nn} ${nn===1?'ny notis':'nya notiser'}">${nn}</span>`:''}</a>`:''}${ai.map(([k,h,l,b,bl])=>`<a href="${h}"${k===cur?' aria-current="page"':''}>${esc(l)}${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`).join('')}${ROLE&&CUR&&canManage()&&!ED?'<button type="button" id="qrinv">Visa QR-kod för laginbjudan</button>':''}${ROLE&&ROLE!=='relative'?'<button type="button" id="tourbtn">Visa guiden</button>':''}<button type="button" id="lock">Logga ut</button></div></details>`
     :`<span class="vtag">Läsläge</span><button id="lock">Lämna</button>`;
   const it=ED||XE||PE?[]:navItems();
   const nav=it.length>1?navHTML(it,cur):'';
@@ -2275,7 +2310,7 @@ async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';LA
 async function logout(){
   stopView();stopEd();ED=null;
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
-  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;DATA.cnew=0;DATA.reports=0;MN=null;PPL=null;CH=null;chLeave();chRtStop();DATA.training=null;TR=null;PE=null;applyTeam(null);
+  if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;DATA.cnew=0;DATA.nnew=0;NF=null;DATA.reports=0;MN=null;PPL=null;CH=null;chLeave();chRtStop();DATA.training=null;TR=null;PE=null;applyTeam(null);
   GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
 }
 
@@ -3808,6 +3843,81 @@ async function chShare(k,id,pub){if(!ME||!CUR)return;
     catch(x){b.disabled=false;st.textContent=errMsg(x)}});
 }
 const chShareBtn=(k,id,pub,cls='btn')=>ME&&CUR&&['coach','clubadmin','player','relative'].includes(ROLE)?`<button type="button" class="${cls}" data-share="${k}:${esc(id)}"${pub?' data-pub="1"':''}>💬 Dela i chatt</button>`:'';
+/* ---------- notiscenter (#notiser, nås från kontomenyn) ---------- */
+let NF=null,NFF='all',NFT=null;
+const NFK={chat:['chatt','Chattar'],pass:['traning','Pass'],ex:['ovningar','Övningar'],tac:['home','Kombinationer'],media:['videor','Media'],tag:['start','Taggningar']};
+/* hämta listan; DATA.nnew = sådant som är nytt sedan man senast öppnade notiscentret */
+async function nfLoad(){if(!ME||!CUR)return;const team=CUR.id;
+  try{const d=await rpc('notif_list',{p_team:team});if(!CUR||CUR.id!==team)return;NF={team,at:Date.now(),seen_at:d.seen_at,items:nfMerge(d)};
+    const s=d.seen_at?Date.parse(d.seen_at):0;DATA.nnew=NF.items.filter(x=>x.new&&Date.parse(x.at)>s).length;nfBadge()}catch(e){}}
+function nfMerge(d){const L=(d.items||[]).map(x=>({...x}));
+  for(const m of d.mentions||[])L.push({k:'mention',id:m.id,src:m.src,kind:m.kind,item_id:m.item_id,at:m.created_at,by:m.by,title:m.title,body:m.body,new:!m.seen,_m:m});
+  /* många bilder/videor från samma person samma dag blir en rad */
+  const out=[],grp={};
+  for(const x of L.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))){
+    if(x.k==='media'){const by=x.by?pName(x.by):'',key=by+'|'+new Date(x.at).toDateString(),g=grp[key];
+      if(g){g.n++;if(x.new){g.new=true;if(!g.firstNew)g.firstNew=x.id}if(x.media!=='image')g.vids++;continue}
+      grp[key]=x;x.n=1;x.vids=x.media==='image'?0:1;if(x.new)x.firstNew=x.id}
+    out.push(x)}
+  return out.slice(0,120)}
+function nfBadge(){const n=DATA.nnew||0;
+  const m=document.querySelector('#nfm');if(m){let b=m.querySelector('.bdg');if(!n){if(b)b.remove()}else{if(!b){b=document.createElement('span');b.className='bdg';m.appendChild(b)}b.textContent=n;b.setAttribute('aria-label',n+(n===1?' ny notis':' nya notiser'))}}
+  const s=document.querySelector('.am.acc>summary');if(!s)return;const pend=+(s.dataset.pend||0),t=pend+n;let b=s.querySelector('.acb');
+  if(!t){if(b)b.remove()}else{if(!b){b=document.createElement('span');b.className='bdg acb';b.setAttribute('aria-hidden','true');s.appendChild(b)}b.textContent=t}
+  s.setAttribute('aria-label','Kontomeny'+(n?`, ${n} ${n===1?'ny notis':'nya notiser'}`:'')+(pend?`, ${pend} väntar på godkännande`:''))}
+/* hålls färsk när man rör sig i appen (högst var 30:e sekund) */
+function nfMaybe(){if(ME&&CUR&&location.hash!=='#notiser'&&(!NF||NF.team!==CUR.id||Date.now()-NF.at>30e3)){if(NF)NF.at=Date.now();clearTimeout(NFT);NFT=setTimeout(nfLoad,600)}}
+window.addEventListener('hashchange',nfMaybe);
+function nfGroup(x){return x.k==='mention'||x.k==='com'?'tag':x.k}
+function nfHref(x){switch(x.k){
+  case 'chat':return '#c-'+x.id;case 'pass':return '#p-'+x.id;
+  case 'media':return '#feed-v-'+(x.firstNew||x.id);case 'ex':return '#feed-x-'+x.id;case 'tac':return '#feed-t-'+x.id;
+  case 'com':return '#feedc-'+x.kind+'-'+x.item_id;
+  case 'mention':return '#'+(x.src==='p'?'feed':'feedc')+'-'+x.kind+'-'+x.item_id}return '#'}
+function nfAgo(t){const d=(Date.now()-Date.parse(t))/1000;if(d<60)return 'nu';if(d<3600)return Math.floor(d/60)+' min';if(d<86400)return Math.floor(d/3600)+' tim';
+  const days=Math.floor(d/86400);if(days<7)return days===1?'1 dag':days+' dagar';return new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})}
+function nfSec(t){const a=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((day(n)-day(a))/864e5);
+  return df<=0?'Idag':df===1?'Igår':df<7?'Den här veckan':'Tidigare'}
+const NFW={v:'videon',t:'kombinationen',x:'övningen'};
+function nfText(x){const by=x.by?esc(pName(x.by)||'Någon'):'',q=s=>s?`<span class="nfq">${esc(s)}</span>`:'';
+  switch(x.k){
+    case 'chat':return {t:`<b>${esc(x.title||'Chatt')}</b>`,s:(x.by&&x.ckind!=='dm'?esc(x.by.first_name||'')+': ':'')+esc(x.body||''),m:x.n>1?x.n+' olästa':'1 oläst'};
+    case 'pass':{const d=x.day?new Date(x.day+'T12:00').toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'}):'';
+      return {t:`${by?`<b>${by}</b> lade ut ett pass: `:'Nytt pass: '}<b>${esc(x.title)}</b>`,s:esc([d,x.time,x.place].filter(Boolean).join(' · '))}}
+    case 'media':{const n=x.n||1,img=n-(x.vids||0);
+      const what=n===1?(x.media==='image'?'en bild':'en video'):!x.vids?n+' bilder':img?n+' bilder och videor':n+' videor';
+      return {t:`<b>${by||'Någon'}</b> lade upp ${what}${n===1&&x.title?': '+esc(x.title):''}`}}
+    case 'ex':return {t:`${by?`<b>${by}</b> lade till övningen `:'Ny övning: '}<b>${esc(x.title)}</b>`};
+    case 'tac':return {t:`Kombination: <b>${esc(x.title)}</b>`,s:'Ny eller uppdaterad'};
+    case 'com':return {t:`<b>${by||'Någon'}</b> kommenterade ${x.kind==='v'?'din video':'din övning'} <b>${esc(x.title||'')}</b>`,s:q(x.body)};
+    case 'mention':return {t:`<b>${by||'Någon'}</b> ${x.src==='p'?'taggade dig i':'nämnde dig i'} ${NFW[x.kind]||''} <b>${esc(x.title||'')}</b>`,s:q(x.body)}}
+  return {t:''}}
+function nfRow(x,i){const g=nfGroup(x),T=nfText(x);
+  const av=x.by?avHTML(x.by,'sm'):`<span class="nfic">${navIc(NFK[g][0])}</span>`;
+  return `<a class="nfr${x.new?' new':''}" href="${esc(nfHref(x))}" data-nf="${i}"><span class="nfav">${av}${x.by?`<span class="nfk k${g}">${navIc(NFK[g][0])}</span>`:''}</span>
+    <span class="nft"><span class="nfl">${T.t}</span>${T.s?`<span class="nfs">${T.s}</span>`:''}<span class="nfm">${esc(nfAgo(x.at))}${T.m?' · '+esc(T.m):''}</span></span>${x.new?'<i class="nfdot" aria-label="Ny"></i>':''}</a>`}
+async function notifPage(){
+  root.innerHTML=header()+`<main class="g"><div class="wrap nfw"><h1>Notiser</h1><div id="nfbody"><p class="muted">Hämtar…</p></div></div></main>`;bindHeader();
+  if(!NF||NF.team!==CUR.id||Date.now()-NF.at>5e3)await nfLoad();
+  if(location.hash!=='#notiser')return;
+  nfRender();
+  /* öppnat: pluppen på avataren nollställs (raderna behåller sin markering tills man öppnar dem) */
+  if(DATA.nnew){DATA.nnew=0;nfBadge()}rpc('notif_seen',{p_team:CUR.id}).then(t=>{if(NF)NF.seen_at=t}).catch(()=>{})}
+function nfRender(){const b=$('#nfbody');if(!b)return;
+  if(!NF){b.innerHTML='<div class="empty">Kunde inte hämta notiserna just nu.</div>';return}
+  const L=NF.items,have=new Set(L.map(nfGroup));if(NFF!=='all'&&!have.has(NFF))NFF='all';
+  const chips=Object.keys(NFK).filter(k=>have.has(k));
+  const V=L.map((x,i)=>[x,i]).filter(([x])=>NFF==='all'||nfGroup(x)===NFF);
+  let html=chips.length>1?`<div class="nfch" role="tablist">${['all',...chips].map(k=>`<button type="button" role="tab" data-nff="${k}" aria-selected="${k===NFF}">${k==='all'?'Alla':NFK[k][1]}</button>`).join('')}</div>`:'';
+  if(!V.length)html+=`<div class="empty nfe">${navIc('start')}<p>Inget nytt de senaste 30 dagarna.</p></div>`;
+  else{let sec='';html+='<div class="panel nfl0">';
+    for(const [x,i] of V){const s=nfSec(x.at);if(s!==sec){html+=`<h2 class="nfh">${s}</h2>`;sec=s}html+=nfRow(x,i)}
+    html+='</div><p class="muted nfft">Visar de senaste 30 dagarna.</p>'}
+  b.innerHTML=html;fillAv();
+  b.onclick=e=>{const c=e.target.closest('[data-nff]');if(c){NFF=c.dataset.nff;nfRender();return}
+    const r=e.target.closest('[data-nf]');if(!r)return;const x=NF.items[+r.dataset.nf];if(!x)return;
+    if(x.k==='mention'&&x.new&&x._m){x._m.seen=true;DATA.mnew=Math.max(0,(DATA.mnew||0)-1);if(MN)MN.list.forEach(m=>{if(String(m.id)===String(x.id))m.seen=true});mnBadge();mnSeenRpc([x._m])}
+    x.new=false;if(NF)NF.at=0}}
 
 /* ================= ÖVNINGAR: motor, bank, visning, editor, utskrift =================
    anim v2 = {v:2, court:'half'|'full', pcs:[{id,k:'p'|'gk'|'cone'|'ball',c,lab,at,h}], markers:[{t,note}], clips:[{id,p,t,s,d,to,via}]}

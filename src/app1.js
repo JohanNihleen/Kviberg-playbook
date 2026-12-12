@@ -629,7 +629,7 @@ async function saveTactic(t){
   try{t=norm(t);await rpc('tactic_save',{p_team:CUR.id,p_tactic:t});const i=DATA.tactics.findIndex(x=>x.id===t.id);if(i>=0)DATA.tactics[i]=t;else DATA.tactics.push(t);backup();return{ok:true,msg:'Sparat!'}}
   catch(e){return{ok:false,msg:errMsg(e)}}
 }
-function load(d){ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||'';DATA.pending=d.pending||0;DATA.reports=d.reports||0;DATA.cnew=d.cnew||0;DATA.youth=!!d.youth;DATA.vnew=d.vnew||0;DATA.tnew=d.tnew||0;DATA.training=d.training||null;TR=null;if(d.team){CUR={...(CUR&&CUR.id===d.team.id?CUR:{}),...d.team};applyTeam(CUR)}}
+function load(d){if(d&&d.role)setTimeout(()=>{if(ME&&CUR)nfLoad()},60);ROLE=d.role;DATA.tactics=(d.tactics||[]).map(norm);DATA.glossary=d.glossary||'';DATA.pending=d.pending||0;DATA.reports=d.reports||0;DATA.cnew=d.cnew||0;DATA.youth=!!d.youth;DATA.vnew=d.vnew||0;DATA.tnew=d.tnew||0;DATA.training=d.training||null;TR=null;if(d.team){CUR={...(CUR&&CUR.id===d.team.id?CUR:{}),...d.team};applyTeam(CUR)}}
 
 /* mobil eller dator avgörs automatiskt: smal skärm, eller pekskärm utan mus på en liten enhet */
 const isMob=()=>matchMedia('(max-width:760px)').matches||(matchMedia('(hover:none) and (pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820);
@@ -647,6 +647,7 @@ function route(){
     if(h==='videor')return videoPage();if(h.startsWith('v-'))return videoPlay(h.slice(2));
     if(h==='vflode'||h.startsWith('vf-'))return vFeedPage(h.startsWith('vf-')?h.slice(3):null);
     if(h==='profil')return profilePage();
+    if(h==='notiser')return notifPage();
     if(h.startsWith('feed-'))return feedPage(h.slice(5));
     if(h!=='feed')history.replaceState(null,'','#feed');return feedPage(null)}
   /* Nyheter (Start) är startsidan när man kommer in utan adress; där körs också guiden för den som inte sett den */
@@ -673,6 +674,7 @@ function route(){
   if(ME&&h==='ovning-edit'&&XE)return xRenderEditor();
   if(ME&&h.startsWith('o-')&&xCanBank())return xViewPage(h.slice(2));
   if(h==='profil'&&ME)return profilePage();
+  if(h==='notiser'&&ME)return notifPage();
   if(h==='laget'&&canManage())return teamPage();
   if(h.startsWith('t-')){const t=DATA.tactics.find(x=>x.id===h.slice(2));if(t)return openView(t)}
   if(h==='kombinationer')return home();
