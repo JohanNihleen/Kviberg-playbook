@@ -4,8 +4,8 @@
 .scrub .segs{display:flex;height:100%;border-radius:8px;overflow:hidden;background:var(--line)}
 .scrub .segs div{height:100%;border-right:2px solid var(--bg)}
 .scrub .segs div:last-child{border-right:0}
-.scrub .segs b{display:block;height:100%;width:0;background:var(--red)}
-.scrub i{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+.scrub .segs b{display:block;height:100%;width:var(--w,0);background:var(--red)}
+.scrub i{position:absolute;top:50%;left:var(--p,0%);width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
 .tm{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ai{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch;margin-bottom:6px}
 .ai textarea{min-height:58px}
@@ -1261,6 +1261,40 @@ html[data-design=match] .thseg label:has(input:checked){background:var(--card)}
 .frv iframe,.frv video,.frv img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#000}
 .frvcap{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;margin:8px 2px 0;font-size:14px}
 .frvcap a{font-weight:600}
+
+/* helskärm, liggande mobil: planen tar all plats, lodrät tidslinje i en list till höger, övrigt under menyn */
+.fsrt{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  .fsov{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .fsov .fsbody{flex-direction:row;max-width:none;gap:8px}
+  .fsov .courtwrap{padding:4px;position:relative}
+  .fsov .courtwrap svg{border-radius:8px}
+  .fsov .vctl{width:132px;display:grid!important;grid-template-columns:repeat(3,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top top top" "sc sc sc" "pv pp nx" "rs sn sn";gap:8px 4px;align-items:center;justify-items:center}
+  .fsov .vctl .ctrl{display:contents}
+  .fsov .fsrt{grid-area:top;display:flex;gap:6px;justify-self:stretch;justify-content:space-between}
+  .fsov .fsmn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card,var(--bg));color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+  .fsov .fsmn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .fsov .scrub{grid-area:sc;margin:0!important;width:18px;height:100%;min-height:80px}
+  .fsov .scrub .segs{flex-direction:column}
+  .fsov .scrub .segs div{border-right:0;border-bottom:2px solid var(--bg);min-height:0}
+  .fsov .scrub .segs div:last-child{border-bottom:0}
+  .fsov .scrub .segs b{width:100%;height:var(--w,0)}
+  .fsov .scrub i{left:50%;top:var(--p,0%);margin:-11px 0 0 -11px}
+  .fsov #pv{grid-area:pv}.fsov #pp{grid-area:pp}.fsov #nx{grid-area:nx}.fsov #rs{grid-area:rs}
+  .fsov .ctrl .ib{width:36px;height:36px;font-size:16px}
+  .fsov .ctrl .pb{width:44px;height:44px}
+  .fsov #sn{grid-area:sn;font-size:15px;justify-self:start}
+  .fsov #tmx{display:none}
+  /* under menyn: visningsval och zoom (överst på planen), hastighet (nederst) */
+  .fsov .courtwrap .vis{display:none;position:absolute;top:10px;left:10px;right:10px;z-index:6;margin:0;justify-content:flex-start;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  .fsov.fsmo .courtwrap .vis{display:flex}
+  .fsov .courtwrap .vis .fsb{display:none}
+  .fsov .courtwrap .vis .zoomc{margin-left:auto}
+  .fsov .ctrl .sp{display:none!important;position:absolute;left:max(18px,env(safe-area-inset-left));right:calc(156px + env(safe-area-inset-right));width:auto!important;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;margin:0;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 6px 24px rgba(0,0,0,.25);gap:6px}
+  .fsov.fsmo .ctrl .sp{display:flex!important}
+  .fsov .ctrl .sp button{flex:1}
+  .fsov .cam3{top:6px;left:6px}
+}
 /* ===== Design "Matchdag" – valbar under Min profil (html[data-design=match]).
    Smal sportrubrik (Barlow Condensed) + Inter, varm ljus grund, vita kort, svävande mörk bottenmeny med Feed i mitten.
    Planen i kombinationer/övningar (.courtwrap, .cimg, svg) rörs INTE. ===== */

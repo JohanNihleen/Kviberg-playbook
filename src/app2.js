@@ -40,10 +40,16 @@ function enterFs(){
   cw.before(ph1);vc.before(ph2);
   const ov=document.createElement('div');ov.id='fsov';ov.className='fsov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Planen i helskärm');
   const h=document.createElement('div');h.className='fsbody';h.append(cw,vc);ov.append(h);document.body.append(ov);
+  /* liggande mobil: en smal list till höger med meny, stäng, lodrät tidslinje och uppspelning – resten ligger under menyn */
+  vc.insertAdjacentHTML('afterbegin',`<div class="fsrt"><button type="button" class="fsmn" id="fsmn" aria-expanded="false" aria-label="Visa fler val" title="Fler val"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" class="fsmn" id="fsx" aria-label="Stäng helskärm" title="Stäng helskärm">${FSX}</button></div>`);
+  const mn=$('#fsmn'),setM=o=>{ov.classList.toggle('fsmo',o);mn.setAttribute('aria-expanded',o);mn.setAttribute('aria-label',o?'Dölj valen':'Visa fler val')};
+  mn.onclick=e=>{e.stopPropagation();setM(!ov.classList.contains('fsmo'))};$('#fsx').onclick=()=>exitFs();
+  ov.addEventListener('click',e=>{if(ov.classList.contains('fsmo')&&!e.target.closest('.vis,.ctrl .sp,#rs,.fsmn'))setM(false)});
   document.body.style.overflow='hidden';document.addEventListener('keydown',fsKey);fsBtn();const b=$('#fsb');if(b)b.focus()}
 function exitFs(){
   FS=false;const ov=document.getElementById('fsov');if(!ov)return;
   const cw=ov.querySelector('.courtwrap'),vc=ov.querySelector('.vctl'),p1=$('#fsph1'),p2=$('#fsph2');
+  const rt=vc&&vc.querySelector('.fsrt');if(rt)rt.remove();
   if(p1&&cw)p1.replaceWith(cw);if(p2&&vc)p2.replaceWith(vc);fsDrop();fsBtn();if(VW)alignSide();const b=$('#fsb');if(b)b.focus()}
 function fsBtn(){const b=$('#fsb');if(!b)return;b.innerHTML=FS?FSX:FSICON;b.setAttribute('aria-label',FS?'Stäng helskärm':'Visa planen i helskärm');b.title=FS?'Stäng helskärm (Esc)':'Helskärm'}
 function openView(t0,preview,side,keepTm){
@@ -81,10 +87,11 @@ function openView(t0,preview,side,keepTm){
   $('#rs').onclick=()=>{VW.playing=false;VW.tm=0;drawView()};
   root.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{VW.speed=+b.dataset.sp;root.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const sc=$('#scrub');
-  const setX=x=>{const r=sc.getBoundingClientRect();VW.tm=clamp((x-r.left)/r.width)*T;drawView()};
-  sc.onpointerdown=e=>{VW.playing=false;sc.setPointerCapture(e.pointerId);setX(e.clientX);sc.onpointermove=ev=>setX(ev.clientX)};
+  /* lodrät i liggande helskärm på mobil: då räknas tiden uppifrån och ned */
+  const setX=e=>{const r=sc.getBoundingClientRect(),v=r.height>r.width*1.5;VW.tm=clamp(v?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width)*T;drawView()};
+  sc.onpointerdown=e=>{VW.playing=false;sc.setPointerCapture(e.pointerId);setX(e);sc.onpointermove=ev=>setX(ev)};
   sc.onpointerup=()=>{sc.onpointermove=null};
-  sc.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();VW.playing=false;VW.tm=clamp(VW.tm+(e.key==='ArrowRight'?.1:-.1),0,T);drawView()}};
+  sc.onkeydown=e=>{const f=e.key==='ArrowRight'||e.key==='ArrowDown',b=e.key==='ArrowLeft'||e.key==='ArrowUp';if(f||b){e.preventDefault();VW.playing=false;VW.tm=clamp(VW.tm+(f?.1:-.1),0,T);drawView()}};
   root.querySelectorAll('#rch [data-r]').forEach(b=>b.onclick=()=>{VW.role=b.dataset.r||null;ls.set('kv-me',VW.role||'');root.querySelectorAll('#rch [data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSide();VW.lastK=-1;drawView();d3Role()});
   $('#b3d').onclick=()=>{D3.on=!D3.on;ls.set('kv-3d',D3.on?'1':'0');d3Apply()};
   root.querySelectorAll('#cam3 [data-cam]').forEach(b=>b.onclick=()=>{D3.cam=b.dataset.cam;ls.set('kv-3dcam',D3.cam);if(D3.mod)D3.mod.setCam(D3.cam);d3Cams()});
@@ -171,8 +178,8 @@ addEventListener('resize',()=>{if(VW)alignSide()});
 function drawView(){
   const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
   $('#dyn').innerHTML=sceneSVG(sim,tm,{role,clips:clipsOfStep(t,steps,k),noDef:true});
-  root.querySelectorAll('#scrub .segs b').forEach((b,i)=>{const s=steps[i];b.style.width=(tm>=s.t1?100:tm<=s.t0?0:(tm-s.t0)/(s.t1-s.t0)*100)+'%'});
-  $('#knob').style.left=(tm/sim.T*100)+'%';
+  document.querySelectorAll('#scrub .segs b').forEach((b,i)=>{const s=steps[i];b.style.setProperty('--w',(tm>=s.t1?100:tm<=s.t0?0:(tm-s.t0)/(s.t1-s.t0)*100)+'%')});
+  $('#knob').style.setProperty('--p',(tm/sim.T*100)+'%');
   $('#tmx').textContent=tm.toFixed(1).replace('.',',')+' s';
   if(VW.lastK!==k){
     VW.lastK=k;
