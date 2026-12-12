@@ -105,7 +105,7 @@
 .login .err{min-height:24px;margin-top:12px;font-weight:600;color:#a00d25}
 @media(max-width:760px){.login{grid-template-columns:1fr}.lphoto{min-height:30svh}.lmain{padding-top:24px}}
 #tbtn .tph{color:#777;font-weight:500}
-.hl{border-bottom:1.5px dotted currentColor;cursor:help;border-radius:2px}
+.hl{border-radius:2px}
 .hl:hover,.hl:focus{background:color-mix(in srgb,#ffd21f 45%,transparent);outline:none}
 .vtl{margin-top:18px}
 .vtl .tltracks{width:auto;min-width:0;margin:0 16px 0 12px;cursor:pointer}
