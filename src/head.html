@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c8102e">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{if(localStorage.getItem('kv-design')==='match')document.documentElement.dataset.design='match'}catch(e){}</script>
+<script>try{const r=document.documentElement,t=localStorage.getItem('kv-theme');if(localStorage.getItem('kv-design')==='match')r.dataset.design='match';if(t==='light'||t==='dark')r.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Caudex:ital,wght@0,400;0,700;1,400&display=swap">
 <style id="st">
 /* VOICE everyday: lagets egen playbook, sportig och tydlig

@@ -1236,6 +1236,14 @@ html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.
 .dsgp.match i:nth-child(2){top:42px;height:16px;border-radius:6px;background:#fff}
 .dsgp.match i:nth-child(3){bottom:6px;left:16px;right:16px;height:13px;border-radius:7px;background:#141414}
 .dsgp.match i:nth-child(3)::after{content:"";position:absolute;left:50%;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c8102e;box-shadow:0 0 0 2px #f4f2ee}
+.thh{font:600 14px var(--fb);margin:16px 0 8px}
+.thseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--panel)}
+.thseg label{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;color:var(--muted)}
+.thseg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.thseg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.thseg label:has(input:checked){background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 0 0 1px var(--line)}
+html[data-design=match] .thseg label:has(input:checked){background:var(--card)}
+.thseg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:1px}
 /* ===== Design "Matchdag" – valbar under Min profil (html[data-design=match]).
    Smal sportrubrik (Barlow Condensed) + Inter, varm ljus grund, vita kort, svävande mörk bottenmeny med Feed i mitten.
    Planen i kombinationer/övningar (.courtwrap, .cimg, svg) rörs INTE. ===== */
