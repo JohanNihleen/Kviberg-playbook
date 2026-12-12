@@ -94,13 +94,16 @@ begin
       select array_agg(x) into us from (select user_id x from public.memberships where team_id=c.team_id and status='active' and role='coach'
         union select relative_id from public.relative_links where team_id=c.team_id) q;
     else select array_agg(user_id) into us from public.chat_members where conv_id=c.id; end if;
-    -- bara den som nämns med @ i meddelandet får push
-    us := public.push_users(array(select x from unnest(us) x where x = any(coalesce(m.mentions,'{}'::uuid[]))),'chat',p_user);
+    us := public.push_users(us,'chat',p_user);
     body := case when coalesce(m.body,'')<>'' then left(m.body,180) when m.image_path is not null then '📷 Bild' else 'Delade något' end;
-    return jsonb_build_array(jsonb_build_object('users',to_jsonb(us),'team',t.id,
-      'title',coalesce(who,'Någon')||' nämnde dig · '||case c.kind when 'team' then 'Lagchatt' when 'rel' then 'Anhörigchatt' when 'group' then coalesce(nullif(c.name,''),'Grupp') else 'Privat chatt' end,
-      'body',body,
-      'url','#c-'||c.id,'tag','c-'||c.id));
+    -- alla i chatten får push; den som nämns med @ får rubriken "X nämnde dig"
+    tit := case c.kind when 'team' then 'Lagchatt' when 'rel' then 'Anhörigchatt' when 'group' then coalesce(nullif(c.name,''),'Grupp') else 'Privat chatt' end;
+    return jsonb_build_array(
+      jsonb_build_object('users',to_jsonb(array(select x from unnest(us) x where x = any(coalesce(m.mentions,'{}'::uuid[])))),'team',t.id,
+        'title',coalesce(who,'Någon')||' nämnde dig · '||tit,'body',body,'url','#c-'||c.id,'tag','c-'||c.id),
+      jsonb_build_object('users',to_jsonb(array(select x from unnest(us) x where not (x = any(coalesce(m.mentions,'{}'::uuid[]))))),'team',t.id,
+        'title',case c.kind when 'dm' then coalesce(who,'Privat chatt') else tit||' · '||t.name end,
+        'body',case when c.kind='dm' then body else coalesce(whof,'')||': '||body end,'url','#c-'||c.id,'tag','c-'||c.id));
 
   elsif p_kind='pass' then
     select * into s from public.sessions where id=p_ref::uuid;

@@ -232,7 +232,7 @@ async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)r
   if(!body&&!extra)return;V.sending=true;const btn=$('.chsend');if(btn)btn.disabled=true;
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
-    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;if(ms.length)pushSend('chat',mid)}
+    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;pushSend('chat',mid)}
     inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
   catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}
@@ -274,7 +274,7 @@ async function chShare(k,id,pub){if(!ME||!CUR)return;
     <div class="chpl">${L.map(c=>`<div class="chp">${chIcon(c)}<span><b>${esc(chTitle(c))}</b><small>${okFor(c)?esc(chSub(c)):'Bara publika videor och bilder kan delas där anhöriga är med'}</small></span><button type="button" class="btn sm${okFor(c)?' pri':''}" data-to="${esc(c.id)}"${okFor(c)?'':' disabled'}>Dela</button></div>`).join('')||'<p class="muted">Du har ingen chatt att dela i.</p>'}</div><p class="status" id="chshst" role="status"></p>`;
   fillAv();
   w.querySelector('.chsb').addEventListener('click',async e=>{const b=e.target.closest('[data-to]');if(!b)return;const st=w.querySelector('#chshst');b.disabled=true;st.textContent='Delar…';
-    try{await rpc('chat_send',{p_conv:b.dataset.to,p_body:w.querySelector('#chsht').value.trim(),p_card:{k,id}});chSheetClose();location.hash='#c-'+b.dataset.to}
+    try{const mid=await rpc('chat_send',{p_conv:b.dataset.to,p_body:w.querySelector('#chsht').value.trim(),p_card:{k,id}});pushSend('chat',mid);chSheetClose();location.hash='#c-'+b.dataset.to}
     catch(x){b.disabled=false;st.textContent=errMsg(x)}});
 }
 const chShareBtn=(k,id,pub,cls='btn')=>ME&&CUR&&['coach','clubadmin','player','relative'].includes(ROLE)?`<button type="button" class="${cls}" data-share="${k}:${esc(id)}"${pub?' data-pub="1"':''}>💬 Dela i chatt</button>`:'';

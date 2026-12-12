@@ -108,7 +108,7 @@ async function pushCard(){const el=$('#nfpush');if(!el)return;
   const s=await pushSub().catch(()=>null);
   if(s&&Notification.permission==='granted'){el.innerHTML='';rpc('push_sub_save',(j=>({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)}))(s.toJSON())).catch(()=>{});return}
   if(Notification.permission==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är blockerade</b><p>Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar för att få push.</p></div>';return}
-  el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>När någon nämner dig i chatten, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
+  el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>Chattmeddelanden, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
   $('#nfpon').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#nfpst').textContent='Aktiverar…';
     try{await pushEnable();el.innerHTML='<div class="nfpc ok"><b>Push är på för den här enheten</b><p>Ändra vad du får notiser om under Inställningar.</p></div>'}catch(x){b.disabled=false;$('#nfpst').textContent=x.message||errMsg(x)}}}
 /* inställningar (blad) */
@@ -116,7 +116,7 @@ async function pushSettings(){
   const has=pushOk()&&!!(await pushSub().catch(()=>null))&&Notification.permission==='granted';
   let P={chat:true,pass:true,media:true,tag:true,devices:0};try{P=await rpc('push_prefs_get')}catch(e){}
   const rel=ROLE==='relative';
-  const T=[['chat','Chatt','När någon nämner dig med @ i en chatt'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
+  const T=[['chat','Chatt','Nya meddelanden i dina chattar'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
   const body=`<div class="nfps">
     <div class="nfpdev"><div><b>Den här enheten</b><span>${has?'Push är på':pushOk()?'Push är av':pushIOS()&&!pushStandalone()?'Lägg appen på hemskärmen först':'Stöds inte i den här webbläsaren'}</span></div>${pushOk()?`<button type="button" class="btn sm${has?'':' pri'}" id="psdev">${has?'Stäng av':'Aktivera'}</button>`:''}</div>
     <h3>Skicka push om</h3>${T.map(([k,l,d])=>`<label class="nfpt"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-pk="${k}"${P[k]?' checked':''}></label>`).join('')}

@@ -3819,7 +3819,7 @@ async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)r
   if(!body&&!extra)return;V.sending=true;const btn=$('.chsend');if(btn)btn.disabled=true;
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
-    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;if(ms.length)pushSend('chat',mid)}
+    else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(extra||{})});V.reply=null;pushSend('chat',mid)}
     inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
   catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}
@@ -3861,7 +3861,7 @@ async function chShare(k,id,pub){if(!ME||!CUR)return;
     <div class="chpl">${L.map(c=>`<div class="chp">${chIcon(c)}<span><b>${esc(chTitle(c))}</b><small>${okFor(c)?esc(chSub(c)):'Bara publika videor och bilder kan delas där anhöriga är med'}</small></span><button type="button" class="btn sm${okFor(c)?' pri':''}" data-to="${esc(c.id)}"${okFor(c)?'':' disabled'}>Dela</button></div>`).join('')||'<p class="muted">Du har ingen chatt att dela i.</p>'}</div><p class="status" id="chshst" role="status"></p>`;
   fillAv();
   w.querySelector('.chsb').addEventListener('click',async e=>{const b=e.target.closest('[data-to]');if(!b)return;const st=w.querySelector('#chshst');b.disabled=true;st.textContent='Delar…';
-    try{await rpc('chat_send',{p_conv:b.dataset.to,p_body:w.querySelector('#chsht').value.trim(),p_card:{k,id}});chSheetClose();location.hash='#c-'+b.dataset.to}
+    try{const mid=await rpc('chat_send',{p_conv:b.dataset.to,p_body:w.querySelector('#chsht').value.trim(),p_card:{k,id}});pushSend('chat',mid);chSheetClose();location.hash='#c-'+b.dataset.to}
     catch(x){b.disabled=false;st.textContent=errMsg(x)}});
 }
 const chShareBtn=(k,id,pub,cls='btn')=>ME&&CUR&&['coach','clubadmin','player','relative'].includes(ROLE)?`<button type="button" class="${cls}" data-share="${k}:${esc(id)}"${pub?' data-pub="1"':''}>💬 Dela i chatt</button>`:'';
@@ -3975,7 +3975,7 @@ async function pushCard(){const el=$('#nfpush');if(!el)return;
   const s=await pushSub().catch(()=>null);
   if(s&&Notification.permission==='granted'){el.innerHTML='';rpc('push_sub_save',(j=>({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)}))(s.toJSON())).catch(()=>{});return}
   if(Notification.permission==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är blockerade</b><p>Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar för att få push.</p></div>';return}
-  el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>När någon nämner dig i chatten, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
+  el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>Chattmeddelanden, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
   $('#nfpon').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#nfpst').textContent='Aktiverar…';
     try{await pushEnable();el.innerHTML='<div class="nfpc ok"><b>Push är på för den här enheten</b><p>Ändra vad du får notiser om under Inställningar.</p></div>'}catch(x){b.disabled=false;$('#nfpst').textContent=x.message||errMsg(x)}}}
 /* inställningar (blad) */
@@ -3983,7 +3983,7 @@ async function pushSettings(){
   const has=pushOk()&&!!(await pushSub().catch(()=>null))&&Notification.permission==='granted';
   let P={chat:true,pass:true,media:true,tag:true,devices:0};try{P=await rpc('push_prefs_get')}catch(e){}
   const rel=ROLE==='relative';
-  const T=[['chat','Chatt','När någon nämner dig med @ i en chatt'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
+  const T=[['chat','Chatt','Nya meddelanden i dina chattar'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
   const body=`<div class="nfps">
     <div class="nfpdev"><div><b>Den här enheten</b><span>${has?'Push är på':pushOk()?'Push är av':pushIOS()&&!pushStandalone()?'Lägg appen på hemskärmen först':'Stöds inte i den här webbläsaren'}</span></div>${pushOk()?`<button type="button" class="btn sm${has?'':' pri'}" id="psdev">${has?'Stäng av':'Aktivera'}</button>`:''}</div>
     <h3>Skicka push om</h3>${T.map(([k,l,d])=>`<label class="nfpt"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-pk="${k}"${P[k]?' checked':''}></label>`).join('')}
