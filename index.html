@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Caudex:ital,wght@0,400;0,700;1,400&display=swap">
 <style id="st">
 /* VOICE everyday: lagets egen playbook, sportig och tydlig
@@ -1185,18 +1186,18 @@ main.chmain{padding:0!important;display:flex;flex-direction:column;min-height:0}
 .tnav .tg{display:contents}
 .tnav .tmore{display:none}
 /* mobil: ljus bottenmeny – ikon över text, grått, aktiv i lagets färg, röd siffra uppe till höger på ikonen */
-html.mob .tnav{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--bg);color:var(--muted);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.05)}
-html.mob .top .tnav .wrap{display:flex;align-items:stretch;gap:0;overflow:visible;padding:0;margin:0;max-width:none;width:100%;min-height:64px}
+html.mob .tnav{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 env(safe-area-inset-right,0px) max(4px,calc(env(safe-area-inset-bottom,0px) - 16px)) env(safe-area-inset-left,0px);background:var(--bg);color:var(--muted);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.05)}
+html.mob .top .tnav .wrap{display:flex;align-items:stretch;gap:0;overflow:visible;padding:0;margin:0;max-width:none;width:100%;min-height:52px}
 html.mob .tnav .tg{display:flex;flex:var(--n,1) 1 0;min-width:0}
-html.mob .tnav a,html.mob .tnav .tmore summary{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 2px 7px;font-size:12.5px;font-weight:500;line-height:1.1;color:var(--muted);border:0;border-radius:0;background:none;position:relative;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-html.mob .tnav .nic{display:block;width:28px;height:28px;flex:none;stroke-width:2.1}
+html.mob .tnav a,html.mob .tnav .tmore summary{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 4px;font-size:11px;font-weight:500;line-height:1.1;color:var(--muted);border:0;border-radius:0;background:none;position:relative;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.mob .tnav .nic{display:block;width:24px;height:24px;flex:none;stroke-width:2.1}
 html.mob .tnav .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html.mob .tnav a[aria-current],html.mob .tnav .tmore summary[aria-current],html.mob .tnav .tmore[open] summary{color:var(--redt,var(--red))}
 html.mob .tnav a[aria-current] .nic{stroke-width:2.5}
-html.mob .tnav a .bdg,html.mob .tnav .tmore summary .bdg{position:absolute;top:3px;left:auto;right:max(1px,calc(50% - 31px));margin:0;min-width:22px;height:22px;font-size:12.5px;background:#d9434f;color:#fff;border:2px solid var(--bg)}
+html.mob .tnav a .bdg,html.mob .tnav .tmore summary .bdg{position:absolute;top:1px;left:auto;right:max(1px,calc(50% - 27px));margin:0;min-width:19px;height:19px;padding:0 5px;font-size:11px;background:#d9434f;color:#fff;border:2px solid var(--bg)}
 html.mob .tnav a.nx{display:none}
 html.mob .tnav .tmore{display:flex;flex:1 1 0;min-width:0;position:relative}
-html.mob .tnav .tmore .amenu{top:auto;bottom:calc(100% + 10px);right:6px;min-width:220px}
+html.mob .tnav .tmore .amenu{top:auto;bottom:calc(100% + 8px);right:6px;min-width:220px}
 html.mob .tnav .tmore .amenu a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;font-weight:600;color:var(--ink);padding:12px 14px;border-radius:8px}
 html.mob .tnav .tmore .amenu a .nic{width:22px;height:22px;color:var(--muted)}
 html.mob .tnav .tmore .amenu a .bdg{position:static;margin-left:auto;border:0}
@@ -1205,10 +1206,11 @@ html.mob .tnav a:focus-visible,html.mob .tnav .tmore summary:focus-visible{outli
 /* iPhone (iOS 26) lägger ett suddigt glaslager i sidans bakgrundsfärg bakom statusfältet om inget fast element
    sitter i överkanten; med en klistrad header tar Safari headerns färg i stället */
 html.mob .top{position:sticky;top:0;z-index:50}
-html.mob body:has(.tnav){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+@media (display-mode:standalone){.top{position:sticky;top:0;z-index:50}}
+html.mob body:has(.tnav){padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 html.mob.chon .tnav{display:none}
 html.mob.chon body{padding-bottom:0}
-html.mob body:has(.tnav) #upbar{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+html.mob body:has(.tnav) #upbar{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))!important;bottom:auto;left:8px!important;right:8px;border-radius:16px;padding-bottom:18px}
 </style>
 </head>
@@ -2020,8 +2022,9 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 function navItems(){
   if(!ME)return ROLE?[['start','#','Nyheter'],['traning','#traning','Träning'],['home','#kombinationer','Kombinationer']]:[];const it=[];
   if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['videor','#videor','Media']];
-  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media'],['home','#kombinationer','Kombinationer']);
+  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['home','#kombinationer','Kombinationer']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
+  if(ROLE)it.push(['videor','#videor','Media',DATA.vnew||0,'nytt i Media']);
   return it}
 /* ikoner för menyn (syns i bottenmenyn på mobil) */
 const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/>',
@@ -2033,16 +2036,22 @@ const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2
   ovningar:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/>',
   mer:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'};
 const navIc=k=>`<svg class="nic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]||''}</svg>`;
-/* huvudmenyn: överst på dator; på mobil en bottenmeny (ljus, ikon + text) med Feed i mitten, lika många platser
-   på var sida och resten under "Mer" */
+/* huvudmenyn: överst på dator; på mobil en bottenmeny (ikon + text) med Feed i mitten. Träning, Kombinationer och
+   Övningsbank samlas på mobil under Träning (undermeny: Pass, Kombinationer, Övningsbank) */
+const NAVG=['traning','home','ovningar'];
 function navHTML(it,cur){
   const A=([k,h,l,b,bl],cls='')=>`<a href="${h}" data-nav="${k}"${cls?` class="${cls}"`:''}${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="nl">${esc(l)}</span>${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`;
-  const fi=it.findIndex(x=>x[0]==='feed');
-  if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
-  const L=it.slice(0,fi),R=it.slice(fi+1),cut=R.length>L.length?Math.max(0,L.length-1):R.length,main=R.slice(0,cut),more=R.slice(cut);
-  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(l)}</span></a>`).join('')}</div></details>`:'';
-  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg" style="--n:${L.length}">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg" style="--n:${main.length+(more.length?1:0)}">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
-/* Mer-knappen visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
+  const grp=it.filter(x=>NAVG.includes(x[0]));const U=[];
+  for(const x of it){
+    if(!NAVG.includes(x[0])||grp.length<2){U.push({k:x[0],h:A(x,x[0]==='feed'?'tfeed':'')});continue}
+    if(x!==grp[0])continue;
+    const on=grp.some(g=>g[0]===cur);
+    U.push({k:'grp',h:grp.map(g=>A(g,'nx')).join('')+`<details class="am tmore"><summary${on?' aria-current="page"':''} aria-label="Träning: ${esc(grp.map(g=>g[0]==='traning'?'Pass':g[2]).join(', '))}">${navIc('traning')}<span class="nl">Träning</span></summary><div class="amenu tmm">${grp.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(k==='traning'?'Pass':l)}</span></a>`).join('')}</div></details>`})}
+  const fi=U.findIndex(u=>u.k==='feed');
+  if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${U.map(u=>u.h).join('')}</div></nav>`;
+  const L=U.slice(0,fi),R=U.slice(fi+1);
+  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg" style="--n:${L.length}">${L.map(u=>u.h).join('')}</span>${U[fi].h}<span class="tg" style="--n:${R.length}">${R.map(u=>u.h).join('')}</span></div></nav>`}
+/* undermenyns knapp visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
 function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)return;let n=0;
   document.querySelectorAll('.tnav a.nx').forEach(a=>{const b=a.querySelector('.bdg'),m=document.querySelector(`.tmm a[data-navm="${a.dataset.nav}"]`);let mb=m&&m.querySelector('.bdg');
     if(b){n+=parseInt(b.textContent)||0;if(m){if(!mb){mb=document.createElement('span');mb.className='bdg';m.appendChild(mb)}mb.textContent=b.textContent}}else if(mb)mb.remove()});

@@ -54,8 +54,9 @@ async function squareJpeg(file,S=256){const img=await createImageBitmap(file).ca
 function navItems(){
   if(!ME)return ROLE?[['start','#','Nyheter'],['traning','#traning','Träning'],['home','#kombinationer','Kombinationer']]:[];const it=[];
   if(ROLE==='relative')return[['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['videor','#videor','Media']];
-  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['videor','#videor','Media',DATA.vnew||0,'nytt i Media'],['home','#kombinationer','Kombinationer']);
+  if(ROLE)it.push(['start','#','Nyheter',DATA.mnew||0,'nya taggningar'],['chatt','#chatt','Chatt',DATA.cnew||0,'olästa meddelanden'],['feed','#feed','Feed'],['traning','#traning','Träning',DATA.tnew||0,'nya pass'],['home','#kombinationer','Kombinationer']);
   if(canManage())it.push(['ovningar','#ovningar','Övningsbank']);
+  if(ROLE)it.push(['videor','#videor','Media',DATA.vnew||0,'nytt i Media']);
   return it}
 /* ikoner för menyn (syns i bottenmenyn på mobil) */
 const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/>',
@@ -67,16 +68,22 @@ const NAVI={start:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2
   ovningar:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7.5h6"/>',
   mer:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'};
 const navIc=k=>`<svg class="nic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]||''}</svg>`;
-/* huvudmenyn: överst på dator; på mobil en bottenmeny (ljus, ikon + text) med Feed i mitten, lika många platser
-   på var sida och resten under "Mer" */
+/* huvudmenyn: överst på dator; på mobil en bottenmeny (ikon + text) med Feed i mitten. Träning, Kombinationer och
+   Övningsbank samlas på mobil under Träning (undermeny: Pass, Kombinationer, Övningsbank) */
+const NAVG=['traning','home','ovningar'];
 function navHTML(it,cur){
   const A=([k,h,l,b,bl],cls='')=>`<a href="${h}" data-nav="${k}"${cls?` class="${cls}"`:''}${k===cur?' aria-current="page"':''}>${navIc(k)}<span class="nl">${esc(l)}</span>${b?`<span class="bdg" aria-label="${b} ${bl}">${b}</span>`:''}</a>`;
-  const fi=it.findIndex(x=>x[0]==='feed');
-  if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
-  const L=it.slice(0,fi),R=it.slice(fi+1),cut=R.length>L.length?Math.max(0,L.length-1):R.length,main=R.slice(0,cut),more=R.slice(cut);
-  const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(l)}</span></a>`).join('')}</div></details>`:'';
-  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg" style="--n:${L.length}">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg" style="--n:${main.length+(more.length?1:0)}">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
-/* Mer-knappen visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
+  const grp=it.filter(x=>NAVG.includes(x[0]));const U=[];
+  for(const x of it){
+    if(!NAVG.includes(x[0])||grp.length<2){U.push({k:x[0],h:A(x,x[0]==='feed'?'tfeed':'')});continue}
+    if(x!==grp[0])continue;
+    const on=grp.some(g=>g[0]===cur);
+    U.push({k:'grp',h:grp.map(g=>A(g,'nx')).join('')+`<details class="am tmore"><summary${on?' aria-current="page"':''} aria-label="Träning: ${esc(grp.map(g=>g[0]==='traning'?'Pass':g[2]).join(', '))}">${navIc('traning')}<span class="nl">Träning</span></summary><div class="amenu tmm">${grp.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(k==='traning'?'Pass':l)}</span></a>`).join('')}</div></details>`})}
+  const fi=U.findIndex(u=>u.k==='feed');
+  if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${U.map(u=>u.h).join('')}</div></nav>`;
+  const L=U.slice(0,fi),R=U.slice(fi+1);
+  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg" style="--n:${L.length}">${L.map(u=>u.h).join('')}</span>${U[fi].h}<span class="tg" style="--n:${R.length}">${R.map(u=>u.h).join('')}</span></div></nav>`}
+/* undermenyns knapp visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
 function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)return;let n=0;
   document.querySelectorAll('.tnav a.nx').forEach(a=>{const b=a.querySelector('.bdg'),m=document.querySelector(`.tmm a[data-navm="${a.dataset.nav}"]`);let mb=m&&m.querySelector('.bdg');
     if(b){n+=parseInt(b.textContent)||0;if(m){if(!mb){mb=document.createElement('span');mb.className='bdg';m.appendChild(mb)}mb.textContent=b.textContent}}else if(mb)mb.remove()});
