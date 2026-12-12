@@ -705,7 +705,7 @@ html.mob .st .stcr{width:58px;height:58px}
 html.mob .st .sthd h2{font-size:22px}
 /* adminlänkar i kontomenyn */
 .amenu a{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.amenu a[aria-current=page]{background:var(--panel);box-shadow:inset 3px 0 0 var(--red)}
+.amenu a[aria-current=page]{background:var(--panel)}
 .amenu a .bdg{margin-left:auto}
 .acc summary{position:relative}
 .acc .acb{position:absolute;top:-4px;left:22px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;border:2px solid var(--red)}
