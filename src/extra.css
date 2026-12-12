@@ -1150,7 +1150,8 @@ html.mob #tour.ttop:not(.free) .tcard{top:max(10px,env(safe-area-inset-top,0px))
 .chf.has .chsend:active{transform:scale(.92)}
 .chctx{border-left:3px solid var(--red);border-radius:8px}
 .chro{background:var(--bg)}
-/* bottenmenyn: Chatt, Feed och Träning visar bara en liten röd plupp (Nyheter och Media visar antal) */
+/* bottenmenyn (mobil): Chatt, Feed och Träning visar bara en liten röd plupp; Nyheter och Media visar inget. Datorn har kvar siffrorna */
+html.mob .tnav a[data-nav=start] .bdg,html.mob .tnav a[data-nav=videor] .bdg{display:none}
 html:not(.mob) .tnav a[data-nav=feed] .bdg{display:none}
 html.mob .tnav a[data-nav=chatt] .bdg,html.mob .tnav a[data-nav=feed] .bdg,html.mob .tnav .tmore summary .bdg{font-size:0;min-width:0;width:11px;height:11px;padding:0;top:5px;right:calc(50% - 15px);border:2px solid var(--bg);box-sizing:content-box}
 </style>
