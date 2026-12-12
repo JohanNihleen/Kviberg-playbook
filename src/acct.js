@@ -75,7 +75,7 @@ function navHTML(it,cur){
   if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
   const L=it.slice(0,fi),R=it.slice(fi+1),cut=R.length>L.length?Math.max(0,L.length-1):R.length,main=R.slice(0,cut),more=R.slice(cut);
   const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(l)}</span></a>`).join('')}</div></details>`:'';
-  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
+  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg" style="--n:${L.length}">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg" style="--n:${main.length+(more.length?1:0)}">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
 /* Mer-knappen visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
 function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)return;let n=0;
   document.querySelectorAll('.tnav a.nx').forEach(a=>{const b=a.querySelector('.bdg'),m=document.querySelector(`.tmm a[data-navm="${a.dataset.nav}"]`);let mb=m&&m.querySelector('.bdg');

@@ -1187,13 +1187,13 @@ main.chmain{padding:0!important;display:flex;flex-direction:column;min-height:0}
 /* mobil: ljus bottenmeny – ikon över text, grått, aktiv i lagets färg, röd siffra uppe till höger på ikonen */
 html.mob .tnav{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--bg);color:var(--muted);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.05)}
 html.mob .top .tnav .wrap{display:flex;align-items:stretch;gap:0;overflow:visible;padding:0;margin:0;max-width:none;width:100%;min-height:64px}
-html.mob .tnav .tg{display:flex;flex:1 1 0;min-width:0}
+html.mob .tnav .tg{display:flex;flex:var(--n,1) 1 0;min-width:0}
 html.mob .tnav a,html.mob .tnav .tmore summary{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 2px 7px;font-size:12.5px;font-weight:500;line-height:1.1;color:var(--muted);border:0;border-radius:0;background:none;position:relative;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.mob .tnav .nic{display:block;width:28px;height:28px;flex:none;stroke-width:2.1}
 html.mob .tnav .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html.mob .tnav a[aria-current],html.mob .tnav .tmore summary[aria-current],html.mob .tnav .tmore[open] summary{color:var(--redt,var(--red))}
 html.mob .tnav a[aria-current] .nic{stroke-width:2.5}
-html.mob .tnav a .bdg,html.mob .tnav .tmore summary .bdg{position:absolute;top:3px;left:calc(50% + 6px);margin:0;min-width:22px;height:22px;font-size:12.5px;background:#d9434f;color:#fff;border:2px solid var(--bg)}
+html.mob .tnav a .bdg,html.mob .tnav .tmore summary .bdg{position:absolute;top:3px;left:auto;right:max(1px,calc(50% - 31px));margin:0;min-width:22px;height:22px;font-size:12.5px;background:#d9434f;color:#fff;border:2px solid var(--bg)}
 html.mob .tnav a.nx{display:none}
 html.mob .tnav .tmore{display:flex;flex:1 1 0;min-width:0;position:relative}
 html.mob .tnav .tmore .amenu{top:auto;bottom:calc(100% + 10px);right:6px;min-width:220px}
@@ -1202,6 +1202,9 @@ html.mob .tnav .tmore .amenu a .nic{width:22px;height:22px;color:var(--muted)}
 html.mob .tnav .tmore .amenu a .bdg{position:static;margin-left:auto;border:0}
 html.mob .tnav .tmore .amenu a[aria-current]{color:var(--redt,var(--red))}
 html.mob .tnav a:focus-visible,html.mob .tnav .tmore summary:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+/* iPhone (iOS 26) lägger ett suddigt glaslager i sidans bakgrundsfärg bakom statusfältet om inget fast element
+   sitter i överkanten; med en klistrad header tar Safari headerns färg i stället */
+html.mob .top{position:sticky;top:0;z-index:50}
 html.mob body:has(.tnav){padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.mob.chon .tnav{display:none}
 html.mob.chon body{padding-bottom:0}
@@ -2038,7 +2041,7 @@ function navHTML(it,cur){
   if(fi<0)return `<nav class="tnav" aria-label="Huvudmeny"><div class="wrap">${it.map(x=>A(x)).join('')}</div></nav>`;
   const L=it.slice(0,fi),R=it.slice(fi+1),cut=R.length>L.length?Math.max(0,L.length-1):R.length,main=R.slice(0,cut),more=R.slice(cut);
   const mer=more.length?`<details class="am tmore"><summary${more.some(x=>x[0]===cur)?' aria-current="page"':''} aria-label="Mer: ${esc(more.map(x=>x[2]).join(', '))}">${navIc('mer')}<span class="nl">Mer</span></summary><div class="amenu tmm">${more.map(([k,h,l])=>`<a href="${h}" data-navm="${k}"${k===cur?' aria-current="page"':''}>${navIc(k)}<span>${esc(l)}</span></a>`).join('')}</div></details>`:'';
-  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
+  return `<nav class="tnav hasfeed" aria-label="Huvudmeny"><div class="wrap"><span class="tg" style="--n:${L.length}">${L.map(x=>A(x)).join('')}</span>${A(it[fi],'tfeed')}<span class="tg" style="--n:${main.length+(more.length?1:0)}">${main.map(x=>A(x)).join('')}${more.map(x=>A(x,'nx')).join('')}${mer}</span></div></nav>`}
 /* Mer-knappen visar summan av det nya i det som ligger under den, och menyn visar varje siffra */
 function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)return;let n=0;
   document.querySelectorAll('.tnav a.nx').forEach(a=>{const b=a.querySelector('.bdg'),m=document.querySelector(`.tmm a[data-navm="${a.dataset.nav}"]`);let mb=m&&m.querySelector('.bdg');
