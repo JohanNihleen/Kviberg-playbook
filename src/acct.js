@@ -8,7 +8,7 @@ const canManage=()=>ROLE==='coach'||ROLE==='clubadmin';
 const isAdminAny=()=>!!(ME&&ME.admin_clubs&&ME.admin_clubs.length);
 const POS=['LW','LB','CB','RB','RW','LP','GK'];
 const ROLEN={coach:'Tränare',player:'Spelare',clubadmin:'Klubbadmin',view:'Läsläge',relative:'Anhörig'};
-const HERE=()=>location.origin+location.pathname;
+const HERE=()=>NATIVE?WEB_URL:location.origin+location.pathname;
 /* släpp in en väntande spelare och mejla hen om det (member-notify, en gång per medlemskap) */
 async function memberApprove(team,user){
   await rpc('member_set',{p_team:team,p_user:user,p_status:'active'});

@@ -78,11 +78,11 @@ function nfOpen(e){const r=e.target.closest('[data-nf]');if(!r||!NF)return;const
   x.new=false;NF.at=0}
 /* ---------- pushnotiser ---------- */
 const PUSH_URL=SB_BASE+'/functions/v1/push';
-const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
+const pushOk=()=>!NATIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
 const pushIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const pushStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushStandalone=()=>NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let PUSHREG=null;
-if('serviceWorker' in navigator&&isSecureContext){
+if(!NATIVE&&'serviceWorker' in navigator&&isSecureContext){
   navigator.serviceWorker.register('sw.js').then(r=>{PUSHREG=r}).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{const h=e.data&&e.data.kvNav;if(typeof h==='string'&&h.startsWith('#')&&location.hash!==h)location.hash=h})}
 async function pushCall(o){const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(await token()||SB_KEY)},body:JSON.stringify(o)});
@@ -120,7 +120,7 @@ async function pushSettings(){
   const rel=ROLE==='relative';
   const T=[['chat','Chatt','Nya meddelanden i dina chattar'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
   const body=`<div class="nfps">
-    <div class="nfpdev"><div><b>Den här enheten</b><span>${has?'Push är på':pushOk()?'Push är av':pushIOS()&&!pushStandalone()?'Lägg appen på hemskärmen först':'Stöds inte i den här webbläsaren'}</span></div>${pushOk()?`<button type="button" class="btn sm${has?'':' pri'}" id="psdev">${has?'Stäng av':'Aktivera'}</button>`:''}</div>
+    <div class="nfpdev"><div><b>Den här enheten</b><span>${has?'Push är på':pushOk()?'Push är av':pushIOS()&&!pushStandalone()?'Lägg appen på hemskärmen först':NATIVE?'Push i appen kommer snart':'Stöds inte i den här webbläsaren'}</span></div>${pushOk()?`<button type="button" class="btn sm${has?'':' pri'}" id="psdev">${has?'Stäng av':'Aktivera'}</button>`:''}</div>
     <h3>Skicka push om</h3>${T.map(([k,l,d])=>`<label class="nfpt"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-pk="${k}"${P[k]?' checked':''}></label>`).join('')}
     ${has?'<button type="button" class="btn sm" id="pstest">Skicka en testnotis</button>':''}<p class="nfpst" id="psst" role="status"></p></div>`;
   chSheet('Notisinställningar',body);

@@ -5,6 +5,8 @@ const SB_BASE='https://rqmiagzfetlrnztrttmz.supabase.co';
 const SB_URL=SB_BASE+'/rest/v1/rpc/';
 const FN_URL=SB_BASE+'/functions/v1/interpret';
 const SB_KEY='sb_publishable_vFrBWXU9j7dFyqNNWy4xUA_yZYderdM';
+/* körs vi i iOS-/Android-appen (Capacitor)? Då pekar länkar vi delar på webbadressen och webbpush/service worker används inte */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());const WEB_URL='https://app.e-playbook.org/';if(NATIVE)document.documentElement.classList.add('native');
 let DATA={tactics:[],glossary:'',pending:0},LANDED=false;
 async function rpc(fn,args){
   const h={apikey:SB_KEY,'Content-Type':'application/json'},tk=await token();if(tk)h.Authorization='Bearer '+tk;

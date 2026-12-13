@@ -1,0 +1,20 @@
+{
+  "name": "e-playbook-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kvibergs HK e-Playbook som app för iOS och Android (Capacitor). Webbkoden byggs från ../src med ../build.sh.",
+  "scripts": {
+    "web": "bash prepare-web.sh",
+    "sync": "bash prepare-web.sh && npx cap sync",
+    "ios": "bash prepare-web.sh && npx cap sync ios && npx cap open ios",
+    "android": "bash prepare-web.sh && npx cap sync android && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  }
+}

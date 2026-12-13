@@ -1,0 +1,10 @@
+{
+  "appId": "org.eplaybook.app",
+  "appName": "e-Playbook",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#c8102e" },
+  "android": { "backgroundColor": "#c8102e" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 600, "backgroundColor": "#c8102e", "showSpinner": false }
+  }
+}
