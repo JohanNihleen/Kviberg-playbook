@@ -173,9 +173,11 @@ function bindVtl(){
 /* rörelse 1 i listan ska börja i höjd med planen (bara när kolumnerna står bredvid varandra) */
 function alignSide(){
   const a=$('#tl'),c=$('#cv'),v=$('.vctl'),p=$('.tvhead p');if(!a||!c)return;a.style.marginTop='';if(v)v.style.marginTop='';
-  if(!matchMedia('(min-width:900px)').matches)return;
+  if(FS||!matchMedia('(min-width:900px)').matches)return;
   if(v&&p&&v.getBoundingClientRect().left>p.getBoundingClientRect().right){const d=p.getBoundingClientRect().top-v.getBoundingClientRect().top;if(d>0)v.style.marginTop=d+'px'}
-  const d=(c.closest('.courtwrap')||c).getBoundingClientRect().top-a.getBoundingClientRect().top;if(d>0)a.style.marginTop=d+'px'}
+  /* planen är sticky: mät i vila, annars blir avståndet fel om sidan är scrollad (t.ex. när helskärm stängs) */
+  const st=c.closest('.stage'),ps=st&&st.style.position;if(st)st.style.position='static';
+  const d=(c.closest('.courtwrap')||c).getBoundingClientRect().top-a.getBoundingClientRect().top;if(st)st.style.position=ps;if(d>0)a.style.marginTop=d+'px'}
 addEventListener('resize',()=>{if(VW)alignSide()});
 function drawView(){
   const{t,sim,steps,role}=VW,tm=VW.tm,k=stepIdx(steps,Math.min(tm,sim.T-.001)),N=steps.length;
