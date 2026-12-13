@@ -217,9 +217,10 @@ async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';LA
   try{await openTeam(id)}catch(e){NOTE='Kunde inte byta lag – '+errMsg(e);route()}}
 async function logout(){
   stopView();stopEd();ED=null;
+  if(NATIVE&&ME&&typeof npDisable==='function'&&ls.get('kv-ntok')){try{await npDisable()}catch(e){}}
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
   if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;DATA.cnew=0;DATA.nnew=0;NF=null;DATA.reports=0;MN=null;PPL=null;CH=null;chLeave();chRtStop();DATA.training=null;TR=null;PE=null;applyTeam(null);
-  GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
+  GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',location.pathname);route();
 }
 
 /* inloggad men inte (godkänd) i något lag */

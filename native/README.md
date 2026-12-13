@@ -14,8 +14,12 @@ Samma webbapp som app.e-playbook.org, paketerad med Capacitor 9. Webbkoden ändr
 - `npm run sync` – bygg webben och kopiera in i båda apparna
 - `npm run ios` / `npm run android` – bygg, synka och öppna i Xcode / Android Studio
 
+## Klart
+- Ikoner och startbilder (genererade från `../logo.png`; en skarpare källbild av klubbmärket ger skarpare ikon).
+- Push: `@capacitor/push-notifications`. Appen sparar enhetens token med `push_native_save` (tabell `push_native`); `push`-funktionen skickar via APNs (iOS) och FCM (Android). Xcode-byggen (sandlåda) känns igen automatiskt.
+- Länkar till app.e-playbook.org öppnar appen (iOS Associated Domains i `App.entitlements`, Android App Links i manifestet) och Androids bakåtknapp går bakåt i appen.
+
 ## Kvar att göra
-1. Ikoner och startbild: `assets/icon-only.png` (1024 px) finns; generera med `npx @capacitor/assets generate` (bättre källbild än 512 px önskas).
-2. Riktig push (APNs/FCM) via `@capacitor/push-notifications` + tillägg i `push`-funktionen.
-3. Universella länkar/App Links (`.well-known/apple-app-site-association`, `assetlinks.json`).
-4. Butiksmaterial: integritetspolicy, åldersklassning, skärmbilder, testkonto för Apples granskning.
+1. **Apple (när utvecklarkontot finns):** skapa en APNs-nyckel (.p8) under Certificates, Identifiers & Profiles → Keys. Lägg in Supabase-hemligheterna `APNS_KEY` (filens innehåll), `APNS_KEY_ID` och `APNS_TEAM_ID`. Byt `TEAMID` i `well-known/apple-app-site-association` och lägg filen på webbplatsen som `/.well-known/apple-app-site-association`.
+2. **Android (när Play-kontot finns):** skapa ett Firebase-projekt, lägg `google-services.json` i `android/app/` (krävs innan push kan slås på i Android-appen) och lägg tjänstkontots JSON som Supabase-hemligheten `FCM_SERVICE_ACCOUNT`. Fyll i SHA-256 från Play Console i `well-known/assetlinks.json` och lägg den som `/.well-known/assetlinks.json`.
+3. Butiksmaterial: integritetspolicy, åldersklassning, skärmbilder, testkonto för Apples granskning.

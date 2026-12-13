@@ -848,6 +848,13 @@ async function boot(){
   if(CODE){try{const d=await rpc('code_playbook',{p_name:CODE.n,p_pin:CODE.p});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagnamnet eller PIN gäller inte längre – be tränaren om de nya.')}return}
   gate();
 }
+/* iOS-/Android-appen: länkar till app.e-playbook.org öppnas här, och Androids bakåtknapp går bakåt i appen */
+if(NATIVE){const CA=(window.Capacitor.Plugins||{}).App||(window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('App'):null);
+  if(CA){
+    CA.addListener('appUrlOpen',e=>{try{const u=new URL(e.url);if(u.hostname!=='app.e-playbook.org')return;
+      if(u.search)location.href=location.origin+location.pathname+u.search+u.hash;else if(u.hash&&u.hash!==location.hash)location.hash=u.hash}catch(x){}});
+    CA.addListener('backButton',e=>{if(e&&e.canGoBack)history.back();else if(location.hash&&location.hash!=='#start'&&location.hash!=='#')location.hash='#start';else CA.minimizeApp?CA.minimizeApp().catch(()=>CA.exitApp()):CA.exitApp()});
+  }}
 thInit();
 boot();
 }

@@ -2585,9 +2585,10 @@ async function switchTeam(id){stopView();stopEd();ED=null;HS.tag=null;HS.q='';LA
   try{await openTeam(id)}catch(e){NOTE='Kunde inte byta lag – '+errMsg(e);route()}}
 async function logout(){
   stopView();stopEd();ED=null;
+  if(NATIVE&&ME&&typeof npDisable==='function'&&ls.get('kv-ntok')){try{await npDisable()}catch(e){}}
   if(SB&&ME){try{await SB.auth.signOut()}catch(e){}}
   if(TOUR)tourEnd(false);TOURCHK=false;LANDED=false;ME=null;CUR=null;ROLE=null;CODE=null;ss.del('kv-code');DATA.tactics=[];DATA.glossary='';DATA.pending=0;DATA.vnew=0;DATA.tnew=0;DATA.mnew=0;DATA.cnew=0;DATA.nnew=0;NF=null;DATA.reports=0;MN=null;PPL=null;CH=null;chLeave();chRtStop();DATA.training=null;TR=null;PE=null;applyTeam(null);
-  GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',HERE());route();
+  GS.m='in';GS.msg='';if(location.hash)history.replaceState(null,'',location.pathname);route();
 }
 
 /* inloggad men inte (godkänd) i något lag */
@@ -4296,10 +4297,32 @@ function nfOpen(e){const r=e.target.closest('[data-nf]');if(!r||!NF)return;const
   x.new=false;NF.at=0}
 /* ---------- pushnotiser ---------- */
 const PUSH_URL=SB_BASE+'/functions/v1/push';
-const pushOk=()=>!NATIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
+const pushOk=()=>NATIVE?!!NPN:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&isSecureContext;
 const pushIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const pushStandalone=()=>NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let PUSHREG=null;
+/* ---------- push i iOS-/Android-appen (@capacitor/push-notifications) ---------- */
+const NPN=NATIVE?((window.Capacitor.Plugins||{}).PushNotifications||(window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('PushNotifications'):null)):null;
+const NPLAT=NATIVE&&window.Capacitor.getPlatform?window.Capacitor.getPlatform():'';
+let NPWAIT=null;
+async function npSave(tok){for(let i=0;i<60&&!ME;i++)await new Promise(r=>setTimeout(r,1000));if(!ME||!tok)return;
+  try{await rpc('push_native_save',{p_token:tok,p_platform:NPLAT==='ios'?'ios':'android',p_sandbox:false});ls.set('kv-ntok',tok)}catch(e){}}
+if(NPN){
+  NPN.addListener('registration',t=>{const tok=t&&t.value;if(NPWAIT){NPWAIT.ok(tok);NPWAIT=null;return}npSave(tok)});
+  NPN.addListener('registrationError',e=>{if(NPWAIT){NPWAIT.no(new Error('Kunde inte aktivera push på enheten.'));NPWAIT=null}});
+  NPN.addListener('pushNotificationActionPerformed',a=>{const n=a&&a.notification,d=(n&&n.data)||{},h=d.url||(d.aps&&d.url);if(typeof h==='string'&&h.startsWith('#')&&location.hash!==h)location.hash=h});
+  if(NPLAT==='android'&&NPN.createChannel)NPN.createChannel({id:'default',name:'Notiser',importance:4,visibility:1}).catch(()=>{});
+  /* tokens kan bytas: registrera om vid start om push redan är på */
+  NPN.checkPermissions().then(p=>{if(p.receive==='granted'&&ls.get('kv-ntok'))NPN.register().catch(()=>{})}).catch(()=>{});
+}
+async function npPerm(){try{return (await NPN.checkPermissions()).receive}catch(e){return 'denied'}}
+async function npEnable(){
+  let p=await npPerm();if(p==='prompt'||p==='prompt-with-rationale')p=(await NPN.requestPermissions()).receive;
+  if(p!=='granted')throw new Error(p==='denied'?'Notiser är avstängda för e-Playbook. Slå på dem i telefonens Inställningar.':'Du behöver tillåta notiser för att få push.');
+  const tok=await new Promise((ok,no)=>{NPWAIT={ok,no};NPN.register().catch(no);setTimeout(()=>{if(NPWAIT){NPWAIT=null;no(new Error('Telefonen svarade inte. Försök igen.'))}},15000)});
+  await rpc('push_native_save',{p_token:tok,p_platform:NPLAT==='ios'?'ios':'android',p_sandbox:false});ls.set('kv-ntok',tok);return tok}
+async function npDisable(){const t=ls.get('kv-ntok');ls.del('kv-ntok');if(t){try{await rpc('push_native_del',{p_token:t})}catch(e){}}try{await NPN.unregister()}catch(e){}}
+async function npHas(){return !!ls.get('kv-ntok')&&(await npPerm())==='granted'}
 if(!NATIVE&&'serviceWorker' in navigator&&isSecureContext){
   navigator.serviceWorker.register('sw.js').then(r=>{PUSHREG=r}).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{const h=e.data&&e.data.kvNav;if(typeof h==='string'&&h.startsWith('#')&&location.hash!==h)location.hash=h})}
@@ -4307,9 +4330,10 @@ async function pushCall(o){const r=await fetch(PUSH_URL,{method:'POST',headers:{
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'push_failed');return d}
 /* berätta för servern att något hänt; den räknar själv ut vilka som ska få push (tyst, i bakgrunden) */
 function pushSend(kind,ref){if(!ME||ref==null||ref==='')return;pushCall({a:'send',kind,ref:String(ref)}).catch(()=>{})}
-async function pushSub(){if(!pushOk())return null;const r=PUSHREG||await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
+async function pushSub(){if(NATIVE)return (await npHas())?{native:1}:null;if(!pushOk())return null;const r=PUSHREG||await navigator.serviceWorker.ready;return r.pushManager.getSubscription()}
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function pushEnable(){
+  if(NATIVE){if(!NPN)throw new Error('Push stöds inte i den här versionen av appen.');return npEnable()}
   if(!pushOk())throw new Error('Den här webbläsaren stöder inte pushnotiser.');
   const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
   if(perm!=='granted')throw new Error(perm==='denied'?'Notiser är blockerade. Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar.':'Du behöver tillåta notiser för att få push.');
@@ -4320,20 +4344,21 @@ async function pushEnable(){
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
   const j=sub.toJSON();await rpc('push_sub_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)});
   return sub}
-async function pushDisable(){const s=await pushSub();if(!s)return;try{await rpc('push_sub_del',{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}
+async function pushDisable(){if(NATIVE)return npDisable();const s=await pushSub();if(!s)return;try{await rpc('push_sub_del',{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}
 /* kort överst i notiscentret */
 async function pushCard(){const el=$('#nfpush');if(!el)return;
   if(!pushOk()){
     el.innerHTML=pushIOS()&&!pushStandalone()?`<div class="nfpc"><b>Få notiser i mobilen</b><p>På iPhone fungerar push när appen ligger på hemskärmen: tryck på <b>Dela</b> <span aria-hidden="true">⬆︎</span> i Safari, välj <b>Lägg till på hemskärmen</b> och öppna e-Playbook därifrån. Aktivera sedan här.</p></div>`:'';return}
   const s=await pushSub().catch(()=>null);
-  if(s&&Notification.permission==='granted'){el.innerHTML='';rpc('push_sub_save',(j=>({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)}))(s.toJSON())).catch(()=>{});return}
-  if(Notification.permission==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är blockerade</b><p>Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar för att få push.</p></div>';return}
+  if(NATIVE){if(s){el.innerHTML='';return}if((await npPerm())==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är avstängda</b><p>Slå på notiser för e-Playbook i telefonens Inställningar för att få push.</p></div>';return}}
+  else if(s&&Notification.permission==='granted'){el.innerHTML='';rpc('push_sub_save',(j=>({p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent.slice(0,300)}))(s.toJSON())).catch(()=>{});return}
+  if(!NATIVE&&Notification.permission==='denied'){el.innerHTML='<div class="nfpc"><b>Notiser är blockerade</b><p>Tillåt notiser för e-Playbook i telefonens eller webbläsarens inställningar för att få push.</p></div>';return}
   el.innerHTML=`<div class="nfpc"><div><b>Få notiser i mobilen</b><p>Chattmeddelanden, nya pass, media och taggningar – direkt i telefonen.</p></div><button type="button" class="btn pri" id="nfpon">Aktivera</button><p class="nfpst" id="nfpst" role="status"></p></div>`;
   $('#nfpon').onclick=async e=>{const b=e.currentTarget;b.disabled=true;$('#nfpst').textContent='Aktiverar…';
     try{await pushEnable();el.innerHTML='<div class="nfpc ok"><b>Push är på för den här enheten</b><p>Ändra vad du får notiser om under Inställningar.</p></div>'}catch(x){b.disabled=false;$('#nfpst').textContent=x.message||errMsg(x)}}}
 /* inställningar (blad) */
 async function pushSettings(){
-  const has=pushOk()&&!!(await pushSub().catch(()=>null))&&Notification.permission==='granted';
+  const has=pushOk()&&!!(await pushSub().catch(()=>null))&&(NATIVE||Notification.permission==='granted');
   let P={chat:true,pass:true,media:true,tag:true,devices:0};try{P=await rpc('push_prefs_get')}catch(e){}
   const rel=ROLE==='relative';
   const T=[['chat','Chatt','Nya meddelanden i dina chattar'],...(rel?[]:[['pass','Pass','När tränarna lägger ut ett pass'],['media','Media','Nya videor och bilder i laget'],['tag','Taggningar och kommentarer','När någon taggar dig eller kommenterar det du lagt upp']])];
@@ -6494,6 +6519,13 @@ async function boot(){
   if(CODE){try{const d=await rpc('code_playbook',{p_name:CODE.n,p_pin:CODE.p});if(d.error)throw d;load(d);route()}catch(e){ss.del('kv-code');CODE=null;GS.m='code';gate('Lagnamnet eller PIN gäller inte längre – be tränaren om de nya.')}return}
   gate();
 }
+/* iOS-/Android-appen: länkar till app.e-playbook.org öppnas här, och Androids bakåtknapp går bakåt i appen */
+if(NATIVE){const CA=(window.Capacitor.Plugins||{}).App||(window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('App'):null);
+  if(CA){
+    CA.addListener('appUrlOpen',e=>{try{const u=new URL(e.url);if(u.hostname!=='app.e-playbook.org')return;
+      if(u.search)location.href=location.origin+location.pathname+u.search+u.hash;else if(u.hash&&u.hash!==location.hash)location.hash=u.hash}catch(x){}});
+    CA.addListener('backButton',e=>{if(e&&e.canGoBack)history.back();else if(location.hash&&location.hash!=='#start'&&location.hash!=='#')location.hash='#start';else CA.minimizeApp?CA.minimizeApp().catch(()=>CA.exitApp()):CA.exitApp()});
+  }}
 thInit();
 boot();
 }
