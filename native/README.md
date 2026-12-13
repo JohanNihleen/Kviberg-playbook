@@ -23,3 +23,9 @@ Samma webbapp som app.e-playbook.org, paketerad med Capacitor 9. Webbkoden ändr
 1. **Apple (när utvecklarkontot finns):** skapa en APNs-nyckel (.p8) under Certificates, Identifiers & Profiles → Keys. Lägg in Supabase-hemligheterna `APNS_KEY` (filens innehåll), `APNS_KEY_ID` och `APNS_TEAM_ID`. Byt `TEAMID` i `well-known/apple-app-site-association` och lägg filen på webbplatsen som `/.well-known/apple-app-site-association`.
 2. **Android (när Play-kontot finns):** skapa ett Firebase-projekt, lägg `google-services.json` i `android/app/` (krävs innan push kan slås på i Android-appen) och lägg tjänstkontots JSON som Supabase-hemligheten `FCM_SERVICE_ACCOUNT`. Fyll i SHA-256 från Play Console i `well-known/assetlinks.json` och lägg den som `/.well-known/assetlinks.json`.
 3. Butiksmaterial: integritetspolicy, åldersklassning, skärmbilder, testkonto för Apples granskning.
+
+## Butiksmaterial (native/store/)
+- `integritetspolicy.md` – utkast; fyll i kontaktadress, granska, publiceras sedan på /integritet (krävs av både Apple och Google).
+- `butikstexter.md` – namn, undertitel, nyckelord, beskrivning, granskaranteckningar.
+- `integritetsuppgifter-butiker.md` – svar till Apples "App Privacy" och Googles "Data safety".
+- `skarmbilder/ios-6.9/` (1320×2868, iPhone 6,9") och `skarmbilder/android/` (1080×1920). Tagna med demodata, inga riktiga spelare.
