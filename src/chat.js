@@ -175,6 +175,9 @@ function chCard(k){if(!k)return'';
   const lab=k.k==='v'?(k.media==='image'?'Bild':'Video'):k.k==='t'?'Kombination':k.k==='x'?'Övning':'Träningspass';
   const sub=k.k==='x'?(k.cats||[]).slice(0,3).join(', '):k.k==='v'?[k.played_on?fmtDay(k.played_on):'',k.media==='image'?'':fmtDur(k.duration_s)].filter(Boolean).join(' · '):k.k==='t'?(k.call?'“'+k.call+'”':(k.type==='off'?'Anfall':'Försvar')):[k.day?fmtDay(k.day):'',k.start||'',k.place||''].filter(Boolean).join(' · ');
   const th=k.k==='v'?(k.yt?`<span class="chcth" data-yt="${esc(k.yt)}"></span>`:k.thumb?`<span class="chcth" data-thumb="${esc(k.thumb)}"></span>`:`<span class="chcth ico">${navIc('videor')}</span>`):`<span class="chcth ico">${navIc(k.k==='t'?'home':k.k==='x'?'ovningar':'traning')}</span>`;
+  /* kombination som finns i laget: visa animationen (spelar av sig själv när den syns) */
+  const tt=k.k==='t'&&(DATA.tactics||[]).find(x=>x.id===k.id);
+  if(tt)return `<a class="chcard tac" href="${href}"><span class="chcth anim">${tacThumb(tt)}</span><span class="chct"><small>${lab}</small><b>${esc(k.title||tt.name||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></a>`;
   return `<a class="chcard" href="${href}">${th}<span class="chct"><small>${lab}</small><b>${esc(k.title||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></a>`}
 function chMsgHTML(m,prev){const me=m.mine,d=m.deleted;
   if(m.sys)return `<div class="chsys" data-id="${m.id}">${esc(m.by?chWho(m.by,true):'Någon')} ${esc(m.body)}</div>`;

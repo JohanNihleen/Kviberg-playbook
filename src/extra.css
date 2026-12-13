@@ -1450,4 +1450,9 @@ html[data-design=match] .chcard{background:var(--panel);border-color:transparent
 html[data-design=match] .chf textarea{background:var(--card);border-color:transparent;border-radius:16px}
 /* notiser */
 html[data-design=match] .nfr{border-radius:16px}
+/* chattkort för kombination: animerad plan överst */
+.chcard.tac{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;width:min(280px,100%)}
+.chcard.tac .chcth.anim{width:100%;height:auto;aspect-ratio:20.6/16.4;border-radius:0;background:var(--panel);display:block}
+.chcard.tac .chcth.anim svg{display:block;width:100%;height:100%}
+.chcard.tac .chct{padding:8px 12px 10px}
 </style>
