@@ -769,7 +769,7 @@ function xAiUI(){
   if(ROLE!=='coach'){el.innerHTML='';return}
   const q=XE.aiQ||'';
   el.innerHTML=`<div class="aitop"><div class="ai"><textarea id="xaiq" placeholder="Beskriv övningen med egna ord – t.ex. ”skott i två led från nio meter, alla med boll, byt led efter skott” eller ”Barcakontring 3 mot 2”. Finns det redan en övning kan du be om ändringar: ”lägg till en passare i mitten”.">${esc(q)}</textarea><button class="btn pri" id="xaig">Skapa med AI</button></div>
-  <div class="aist${XE.aiErr?' err':''}" id="xaist">${esc(XE.aiMsg||'Playbook AI bygger hela övningen – plan, uppställning, rörelser och texter. Ångra tar tillbaka det som var.')}</div></div>`;
+  <div class="aist${XE.aiErr?' err':''}" id="xaist">${esc(XE.aiMsg||'Playbook AI bygger hela övningen – plan, uppställning, rörelser och texter. Ångra tar tillbaka det som var. Texten du skriver skickas till Anthropic (Claude) för att tolkas.')}</div></div>`;
   const ta=$('#xaiq');ta.oninput=()=>{XE.aiQ=ta.value};
   ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();xInterpret()}};
   $('#xaig').onclick=xInterpret;

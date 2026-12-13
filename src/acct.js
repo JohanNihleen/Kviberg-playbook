@@ -100,6 +100,12 @@ function navMore(){const s=document.querySelector('.tnav .tmore summary');if(!s)
   let sb=s.querySelector('.bdg');if(!n){if(sb)sb.remove();return}
   if(!sb){sb=document.createElement('span');sb.className='bdg';sb.setAttribute('aria-hidden','true');s.appendChild(sb)}sb.textContent=n>99?'99+':n}
 /* administration ligger i kontomenyn */
+/* användargenererat innehåll (Apple 1.2 / Google UGC): anmäl och blockera, bekräfta med andra klicket */
+const TERMS=false; /* slå på när användarvillkoren är granskade och publicerade på /villkor */
+async function ugcBlock(b,st,p,done){if(!p||!p.id)return;if(!b.dataset.c){b.dataset.c=1;b.textContent=`Blockera ${p.first_name||'personen'}? Klicka igen`;return}
+  st.textContent='Blockerar…';try{await rpc('user_block',{p_user:p.id});b.remove();if(done)await done();st.textContent=`${p.first_name||'Personen'} är blockerad. Du ser inte längre deras meddelanden och kommentarer, och ni kan inte skriva privat till varandra. Ångra under Min profil.`}catch(x){st.textContent=errMsg(x)}}
+async function ugcReport(b,st,kind,id){if(!b.dataset.c){b.dataset.c=1;b.textContent='Skicka anmälan till lagets tränare?';return}
+  st.textContent='Skickar…';try{await rpc('content_report',{p_kind:kind,p_id:String(id)});b.remove();st.textContent='Tack – tränarna har fått anmälan och tittar på det.'}catch(x){st.textContent=errMsg(x)}}
 function acctItems(){const it=[];
   if(ME&&ROLE&&canManage())it.push(['laget','#laget','Laget',(DATA.pending||0)+(DATA.reports||0),'väntar på dig']);
   if(ME&&libClubs().length)it.push(['klubbkomb','#klubbkomb','Klubbens kombinationer']);
@@ -151,7 +157,7 @@ function gate(msg){
   const tabs=['in','up','code'].includes(m)?`<div class="ltabs" role="tablist">${[['in','Logga in'],['up','Skapa konto'],['code','Lagkod']].map(([k,l])=>`<button type="button" role="tab" data-m="${k}" aria-selected="${m===k}">${l}</button>`).join('')}</div>`:'';
   const F={
     in:`<label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><label class="lbl" for="pw">Lösenord</label><input id="pw" type="password" autocomplete="current-password"><button class="go wide">Logga in</button><button type="button" class="lnk" data-m="forgot">Glömt lösenordet?</button>`,
-    up:`<div class="r2"><div><label class="lbl" for="fn">Förnamn</label><input id="fn" autocomplete="given-name" maxlength="60"></div><div><label class="lbl" for="ln">Efternamn</label><input id="ln" autocomplete="family-name" maxlength="60"></div></div><label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><label class="lbl" for="pw">Lösenord (minst 8 tecken)</label><input id="pw" type="password" autocomplete="new-password" minlength="8"><button class="go wide">Skapa konto</button><p class="fine">Vi sparar ditt namn och din e-post, inget mer. Du kan radera kontot när du vill under Min profil. <a href="integritet/" target="_blank" rel="noopener">Integritetspolicy</a></p>`,
+    up:`<div class="r2"><div><label class="lbl" for="fn">Förnamn</label><input id="fn" autocomplete="given-name" maxlength="60"></div><div><label class="lbl" for="ln">Efternamn</label><input id="ln" autocomplete="family-name" maxlength="60"></div></div><label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><label class="lbl" for="pw">Lösenord (minst 8 tecken)</label><input id="pw" type="password" autocomplete="new-password" minlength="8">${TERMS?'<label class="chk"><input type="checkbox" id="terms">Jag godkänner <a href="villkor/" target="_blank" rel="noopener">användarvillkoren</a></label>':''}<button class="go wide">Skapa konto</button><p class="fine">Vi sparar ditt namn och din e-post, inget mer. Du kan radera kontot när du vill under Min profil. <a href="integritet/" target="_blank" rel="noopener">Integritetspolicy</a></p>`,
     code:`<label class="lbl" for="cname">Lagnamn</label><input id="cname" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="t.ex. kvibergs-p12" value="${esc(GS.cname||'')}"><label class="lbl" for="pin">PIN</label><div class="prow"><input id="pin" class="code" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="••••"><button class="go" type="submit">Öppna</button></div><p class="fine">För ungdomsspelare (U13 och yngre) utan konto. Lagnamn och PIN får du av din tränare – de visar lagets kombinationer i läsläge.</p>`,
     forgot:`<h2 class="lh">Glömt lösenordet</h2><p class="fine">Ange din e-post så skickar vi en länk där du väljer ett nytt lösenord.</p><label class="lbl" for="em">E-post</label><input id="em" type="email" autocomplete="email" value="${ev}"><button class="go wide">Skicka länk</button><button type="button" class="lnk" data-m="in">Tillbaka till inloggning</button>`,
     newpw:`<h2 class="lh">Välj nytt lösenord</h2><label class="lbl" for="pw">Nytt lösenord (minst 8 tecken)</label><input id="pw" type="password" autocomplete="new-password" minlength="8"><button class="go wide">Spara lösenord</button>`,
@@ -176,6 +182,7 @@ function gate(msg){
       if(!SB)throw new Error('network');
       if(m==='in'){if(!pw){er.textContent='Ange ditt lösenord.';return}busy('Loggar in…');const{error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;await afterLogin();return}
       if(m==='up'){const fn=v('fn').trim(),ln=v('ln').trim();if(!fn||!ln){er.textContent='Fyll i för- och efternamn.';return}
+        if(TERMS&&!($('#terms')||{}).checked){er.textContent='Du behöver godkänna användarvillkoren.';return}
         busy('Skapar konto…');const J2=joinTok();
         const{data,error}=await SB.auth.signUp({email,password:pw,options:{data:Object.assign({first_name:fn,last_name:ln},J2?{join:J2}:{}),emailRedirectTo:HERE()+(J2?'?join='+encodeURIComponent(J2):'')}});
         if(error)throw error;if(data.session){await afterLogin();return}
@@ -237,6 +244,9 @@ function noTeam(){
 }
 
 /* ---------- Min profil ---------- */
+async function profBlocks(){const l=$('#blkl');if(!l)return;let L;try{L=await rpc('my_blocks')}catch(e){l.innerHTML='<p class="muted">Kunde inte läsa listan.</p>';return}
+  if(!$('#blkl'))return;l.innerHTML=L.length?L.map(p=>`<div class="mrow" data-bu="${esc(p.id)}">${avHTML(p,'sm')}<div class="mt"><b>${esc(fullName(p))}</b></div><button class="btn sm" data-unb>Sluta blockera</button></div>`).join(''):'<p class="muted">Du har inte blockerat någon.</p>';fillAv();
+  l.onclick=async e=>{const b=e.target.closest('[data-unb]');if(!b)return;const id=b.closest('[data-bu]').dataset.bu;try{await rpc('user_unblock',{p_user:id});await profBlocks();$('#blkst').textContent='Blockeringen är borttagen.'}catch(x){$('#blkst').textContent=errMsg(x)}}}
 function profilePage(){
   const p=ME.profile,mine=ME.teams.filter(t=>t.member);
   root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="#">← Tillbaka</a><h1>Min profil</h1>
@@ -247,7 +257,9 @@ function profilePage(){
   ${designPick()}
   ${mine.length?`<section class="panel"><h3>Mina lag</h3><p class="fine">Tröjnummer och position. Din position väljs automatiskt i “Min vy”.</p>${mine.map(t=>`<div class="mrow" data-team="${esc(t.id)}"><div class="mt"><b>${esc(t.name)}</b> <span class="muted">${esc(t.club_name)} · ${t.status==='pending'?'väntar på godkännande':esc(ROLEN[t.role]||t.role)}</span></div><input type="number" min="0" max="999" class="num" aria-label="Tröjnummer i ${esc(t.name)}" value="${t.number??''}" placeholder="Nr"${t.role==='relative'?' hidden':''}><select class="pos" aria-label="Position i ${esc(t.name)}"${t.role==='relative'?' hidden':''}><option value="">Position</option>${POS.map(x=>`<option${t.position===x?' selected':''}>${x}</option>`).join('')}</select><button class="btn sm leave">Lämna laget</button></div>`).join('')}<div class="status" id="mst"></div></section>`:''}
   <section class="panel"><h3>Byt lösenord</h3><div class="lrow"><input type="password" id="npw" autocomplete="new-password" minlength="8" placeholder="Nytt lösenord (minst 8 tecken)"><button class="btn sm" id="pwsave">Byt lösenord</button></div><div class="status" id="pwst"></div></section>
+  <section class="panel"><h3>Blockerade personer</h3><p class="fine">Du ser inte deras meddelanden och kommentarer, och ni kan inte skriva privat till varandra.</p><div id="blkl"><p class="muted">Laddar…</p></div><div class="status" id="blkst" role="status"></div></section>
   <section class="panel"><h3>Radera mitt konto</h3><p class="fine">Tar bort ditt konto, namn, bild och alla lagmedlemskap direkt. Det går inte att ångra. <a href="integritet/" target="_blank" rel="noopener">Integritetspolicy</a></p><button class="btn sm danger" id="del">Radera mitt konto</button><div class="status" id="dst"></div></section>
+  <p class="fine">Frågor, problem eller något olämpligt i appen? <a href="mailto:johan.nihleen@gmail.com">Kontakta oss</a> · <a href="integritet/" target="_blank" rel="noopener">Integritetspolicy</a></p>
   </div></main>`;
   bindHeader();
   const st=$('#pst');
@@ -270,6 +282,7 @@ function profilePage(){
       ms.textContent='Lämnar…';try{await rpc('team_leave',{p_team:id});if(CUR&&CUR.id===id)ls.del('kv-cur');await afterLogin();if(ROLE)location.hash='profil'}catch(x){ms.textContent=errMsg(x)}}});
   $('#pwsave').onclick=async()=>{const v=$('#npw').value,s=$('#pwst');if(v.length<8){s.textContent='Minst 8 tecken.';return}
     s.textContent='Sparar…';try{const{error}=await SB.auth.updateUser({password:v});if(error)throw error;$('#npw').value='';s.textContent='Lösenordet är bytt.'}catch(e){s.textContent=authErr(e)}};
+  profBlocks();
   $('#del').onclick=async e=>{const b=e.target,s=$('#dst');if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Allt raderas – klicka igen';return}
     s.textContent='Raderar…';try{if(p.avatar_path)await SB.storage.from('avatars').remove([p.avatar_path]).catch(()=>{});
       await rpc('account_delete');ls.del('kv-cur');await logout();GS.m='sent';GS.ok='Ditt konto och alla dina uppgifter är raderade.';gate()}
@@ -286,15 +299,18 @@ async function teamPage(){
 async function reloadTeam(msg){try{TA=await rpc('team_admin',{p_team:CUR.id});DATA.pending=TA.members.filter(m=>m.status==='pending').length;DATA.reports=new Set((TA.reports||[]).map(r=>r.msg_id)).size;renderTeam();bindHeaderOnly();if(msg)$('#tst').textContent=msg}catch(e){$('#tst').textContent=errMsg(e)}}
 function renderTeam(){
   const A=TA,isCA=A.role==='clubadmin',me=ME.profile.id;
-  const pend=A.members.filter(m=>m.status==='pending'),all=A.members.filter(m=>m.status==='active'),act=all.filter(m=>m.role!=='relative'),rels=all.filter(m=>m.role==='relative'),reps=A.reports||[];
+  const pend=A.members.filter(m=>m.status==='pending'),all=A.members.filter(m=>m.status==='active'),act=all.filter(m=>m.role!=='relative'),rels=all.filter(m=>m.role==='relative'),reps=A.reports||[],creps=A.creports||[];
   const plink=HERE()+'?join='+A.player_token,clink=A.coach_token?HERE()+'?join='+A.coach_token:'',rlink=A.relative_token?HERE()+'?join='+A.relative_token:'';
   const kidsLine=m=>m.kids&&m.kids.length?'anhörig till '+esc(kidsTxt(m.kids)):'<b class="err">har inte valt spelare än</b>';
   const relRow=m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="rb relative">Anhörig</span><div class="fine">${kidsLine(m)}</div></div><button class="btn sm" data-act="kids">Ändra spelare</button><button class="btn sm danger" data-act="rm">Ta bort</button></div><div class="kidsed" id="kids-${esc(m.user_id)}" hidden></div>`;
+  const CRK={fc:'Kommentar i flödet',vc:'Kommentar på en video',video:'Video eller bild'};
+  const crepRow=r=>`<div class="mrow rep" data-crep="${esc(r.id)}"><div class="mt"><div class="fine">${esc(CRK[r.kind]||'Innehåll')} av ${esc(r.by?fullName(r.by):'Borttagen användare')} · anmält av ${esc(r.reporter?fullName(r.reporter):'okänd')}${r.n>1?` och ${r.n-1} till`:''}</div><p class="reptx">${r.deleted?'<i>Det är redan borttaget</i>':esc(r.body||'')}</p></div>${!r.deleted&&r.video_id?`<a class="btn sm" href="#v-${esc(r.video_id)}">Öppna</a>`:''}${r.deleted||r.kind==='video'?'':'<button class="btn sm danger" data-act="crepdel">Ta bort</button>'}<button class="btn sm" data-act="crepok">${r.deleted?'Klar':'Behåll'}</button></div>`;
   const repRow=r=>`<div class="mrow rep" data-rep="${esc(r.id)}"><div class="mt"><div class="fine">${esc(r.by?fullName(r.by):'Borttagen användare')} i ${esc(r.kind==='team'?'lagchatten':r.kind==='rel'?'anhörigchatten':r.kind==='group'?'gruppen '+(r.name||''):'en privat chatt')} · anmält av ${esc(r.reporter?fullName(r.reporter):'okänd')}</div><p class="reptx">${r.deleted?'<i>Meddelandet är redan borttaget</i>':r.body?esc(r.body):r.img?'📷 Bild':'🔗 Delat innehåll'}</p></div>${r.deleted?'':'<button class="btn sm danger" data-act="repdel">Ta bort meddelandet</button>'}<button class="btn sm" data-act="repok">${r.deleted?'Klar':'Behåll'}</button></div>`;
   const row=m=>`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b>${m.user_id===me?' <span class="muted">(du)</span>':''} <span class="rb ${m.role}">${m.role==='coach'?'Tränare':'Spelare'}</span></div>
     <input type="number" min="0" max="999" class="num" aria-label="Tröjnummer för ${esc(fullName(m))}" value="${m.number??''}" placeholder="Nr"><select class="pos" aria-label="Position för ${esc(fullName(m))}"><option value="">Position</option>${POS.map(x=>`<option${m.position===x?' selected':''}>${x}</option>`).join('')}</select>
     ${isCA&&m.user_id!==me?`<button class="btn sm" data-act="role">${m.role==='coach'?'Gör till spelare':'Gör till tränare'}</button>`:''}${(isCA||m.role!=='coach')&&m.user_id!==me?'<button class="btn sm danger" data-act="rm">Ta bort</button>':''}</div>`;
   $('#tp').innerHTML=`${reps.length?`<section class="panel hi" id="reps"><h3>Anmälda chattmeddelanden (${reps.length})</h3><p class="fine">Någon i laget har anmält meddelandena. Ta bort dem eller behåll dem.</p>${reps.map(repRow).join('')}</section>`:''}
+  ${creps.length?`<section class="panel hi" id="creps"><h3>Anmälda kommentarer och media (${creps.length})</h3><p class="fine">Någon i laget har anmält det här. Ta bort det eller behåll det. En anmäld video tar du bort under Hantera på videons sida.</p>${creps.map(crepRow).join('')}</section>`:''}
   ${pend.length?`<section class="panel hi"><h3>Väntar på godkännande (${pend.length})</h3>${pend.map(m=>m.role==='relative'?`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">– vill bli anhörig${m.kids&&m.kids.length?' till '+esc(kidsTxt(m.kids)):''}</span>${m.kids&&m.kids.length?'':'<div class="fine err">Har inte valt spelare än – välj med “Ändra spelare”.</div>'}</div><button class="btn sm pri" data-act="ok">Godkänn</button><button class="btn sm" data-act="kids">Ändra spelare</button><button class="btn sm" data-act="no">Avvisa</button></div><div class="kidsed" id="kids-${esc(m.user_id)}" hidden></div>`
     :`<div class="mrow" data-u="${esc(m.user_id)}">${avHTML(m,'sm')}<div class="mt"><b>${esc(fullName(m))}</b> <span class="muted">vill gå med som ${m.role==='coach'?'tränare':'spelare'} · ansökte ${esc(fmtDate(m.created_at))}</span></div><button class="btn sm pri" data-act="ok">Godkänn</button><button class="btn sm" data-act="no">Avvisa</button></div>`).join('')}</section>`:''}
   <section class="panel"><h3>Spelare och tränare (${act.length})</h3>${act.map(row).join('')||'<p class="muted">Inga medlemmar ännu.</p>'}</section>
@@ -320,6 +336,8 @@ function renderTeam(){
       if(a==='kidsave'){const box=$('#kids-'+u),ids=[...box.querySelectorAll('input:checked')].map(i=>i.value);if(!ids.length){box.querySelector('.status').textContent='Välj minst en spelare.';return}
         await rpc('rel_links_set',{p_team:CUR.id,p_user:u,p_players:ids});return reloadTeam('Spelarna är sparade.')}
       if(a==='kidsx'){const box=$('#kids-'+u);box.hidden=true;box.innerHTML='';return}
+      if(a==='crepdel'||a==='crepok'){const id=+b.closest('[data-crep]').dataset.crep;st.textContent='Sparar…';await rpc('content_report_handle',{p_report:id,p_delete:a==='crepdel'});
+        DATA.reports=Math.max(0,(DATA.reports||0)-1);return reloadTeam(a==='crepdel'?'Det anmälda är borttaget.':'Anmälan är avklarad – innehållet ligger kvar.')}
       if(a==='repdel'||a==='repok'){const id=+b.closest('[data-rep]').dataset.rep;st.textContent='Sparar…';await rpc('chat_report_handle',{p_report:id,p_delete:a==='repdel'});
         if(a==='repdel'){try{const L=await rpc('chat_list',{p_team:CUR.id});if(L.orphans&&L.orphans.length){await SB.storage.from('chat').remove(L.orphans);await rpc('chat_orphans_done',{p_paths:L.orphans})}}catch(x){}}
         DATA.reports=Math.max(0,(DATA.reports||0)-1);return reloadTeam(a==='repdel'?'Meddelandet är borttaget.':'Anmälan är avklarad – meddelandet ligger kvar.')}

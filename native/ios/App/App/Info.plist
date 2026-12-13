@@ -20,6 +20,14 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>e-Playbook använder kameran när du tar bilder eller filmar till laget, chatten eller din profilbild.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>e-Playbook använder mikrofonen när du spelar in video till laget.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>e-Playbook behöver dina bilder och videor när du väljer något att ladda upp till laget, chatten eller din profilbild.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

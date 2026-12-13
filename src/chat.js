@@ -206,9 +206,9 @@ function chMsgClick(e){const V=CHV;if(!V)return;
 const chMsgOf=el=>{const w=el.closest('.chm');return w&&CHV?CHV.msgs.find(x=>x.id===+w.dataset.id):null};
 function chLightbox(u){const w=document.createElement('div');w.className='chlb';w.innerHTML=`<img src="${esc(u)}" alt=""><button type="button" class="chsx" aria-label="Stäng">✕</button>`;
   w.onclick=()=>w.remove();document.body.appendChild(w)}
-function chActions(m,anchor){const V=CHV,c=V.c,canR=c.can_post,canRep=!m.mine&&!m.sys;
+function chActions(m,anchor){const V=CHV,c=V.c,canR=c.can_post,canRep=!m.mine&&!m.sys,canBlk=canRep&&m.by&&m.by.id;
   const w=chSheet('Meddelande',`${canR?`<div class="chemo">${CHE.map(x=>`<button type="button" data-e="${x}" aria-label="Reagera med ${x}">${x}</button>`).join('')}</div>`:''}
-    <div class="chact">${canR?'<button type="button" data-a="reply">↩︎ Svara</button>':''}${m.body?'<button type="button" data-a="copy">⧉ Kopiera text</button>':''}${m.can_edit?'<button type="button" data-a="edit">✎ Redigera</button>':''}${m.can_delete?`<button type="button" data-a="del" class="dng">🗑 ${m.mine?'Ta bort':'Ta bort (som tränare)'}</button>`:''}${canRep?'<button type="button" data-a="rep" class="dng">⚑ Anmäl till tränarna</button>':''}</div><p class="status" id="chast" role="status"></p>`);
+    <div class="chact">${canR?'<button type="button" data-a="reply">↩︎ Svara</button>':''}${m.body?'<button type="button" data-a="copy">⧉ Kopiera text</button>':''}${m.can_edit?'<button type="button" data-a="edit">✎ Redigera</button>':''}${m.can_delete?`<button type="button" data-a="del" class="dng">🗑 ${m.mine?'Ta bort':'Ta bort (som tränare)'}</button>`:''}${canRep?'<button type="button" data-a="rep" class="dng">⚑ Anmäl till tränarna</button>':''}${canBlk?`<button type="button" data-a="blk" class="dng">⊘ Blockera ${esc(m.by.first_name||'personen')}</button>`:''}</div><p class="status" id="chast" role="status"></p>`);
   w.querySelector('.chsp').classList.add('small');
   w.addEventListener('click',async e=>{const st=w.querySelector('#chast');
     const em=e.target.closest('[data-e]');if(em){chSheetClose();const mine=(m.reactions||[]).find(r=>r.e===em.dataset.e&&r.mine);chReact(m,em.dataset.e,!mine);return}
@@ -218,6 +218,7 @@ function chActions(m,anchor){const V=CHV,c=V.c,canR=c.can_post,canRep=!m.mine&&!
     if(a==='edit'){chSheetClose();V.reply=null;V.edit=m;const i=$('#chin');i.value=m.body;chGrow(i);chCtx();i.focus();return}
     if(a==='del'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker? Klicka igen';return}st.textContent='Tar bort…';
       try{const p=await rpc('chat_delete',{p_id:m.id});if(p)try{await SB.storage.from('chat').remove([p]);await rpc('chat_orphans_done',{p_paths:[p]})}catch(x){}chSheetClose();chFetchNew(true)}catch(x){st.textContent=errMsg(x)}return}
+    if(a==='blk'){ugcBlock(b,st,m.by,()=>chFetch());return}
     if(a==='rep'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Skicka anmälan till lagets tränare?';return}st.textContent='Skickar…';
       try{await rpc('chat_report',{p_id:m.id});st.textContent='Tack – tränarna har fått meddelandet och tittar på det.';b.remove()}catch(x){st.textContent=errMsg(x)}}});
 }

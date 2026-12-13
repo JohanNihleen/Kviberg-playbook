@@ -122,7 +122,7 @@ async function videoPlay(arg){
   </div>
   ${REL?'':'<section class="panel vcomtop" id="vcom"><h3>Kommentarer</h3><p class="muted">Laddar…</p></section>'}
   <div class="vinfo"><div class="vtxt"><h1>${esc(v.title)}</h1><div class="vmeta">${esc(vMeta(v))}${v.public&&!REL?' <span class="tag vpub">Publikt</span>':''}</div>${v.src_team_name?`<p class="fine srcnote">Från <b>${esc(v.src_team_name)}</b> – delad i klubben.</p>`:''}${v.description?`<p>${pBody(v.description,v.people)}</p>`:''}<div class="vppl" id="vppl">${vPplInner(v)}</div><p class="fine">${v.by?(v.yt?'Länkad av ':'Uppladdad av ')+esc(v.by)+' · ':''}${fmtDay(v.created_at)}${img?'':' · '+fmtDur(v.duration_s)}${v.yt?` · <a href="https://www.youtube.com/watch?v=${esc(v.yt)}" target="_blank" rel="noopener">Öppna på YouTube</a>`:''}</p></div>
-    <div class="vact"><button class="vlike" id="vlike" aria-pressed="${v.liked}" aria-label="Gilla">♥ <span>${v.likes}</span></button>${REL?'':`<span class="muted" id="vviews">👁 ${v.views} ${v.views===1?'visning':'visningar'}</span>`}${own||REL?chShareBtn('v',v.id,v.public,'btn sm'):''}</div></div>
+    <div class="vact"><button class="vlike" id="vlike" aria-pressed="${v.liked}" aria-label="Gilla">♥ <span>${v.likes}</span></button>${REL?'':`<span class="muted" id="vviews">👁 ${v.views} ${v.views===1?'visning':'visningar'}</span>`}${own||REL?chShareBtn('v',v.id,v.public,'btn sm'):''}${own||v.can_manage||mgr?'':'<button class="btn sm" id="vrep">⚑ Anmäl</button>'}</div><div class="status" id="vrepst" role="status"></div></div>
   ${VNOTE?`<p class="note">${esc(VNOTE)}</p>`:''}
   <div class="vcols"><div>
   <section class="panel" id="vlinks"${!v.links.length&&!canLink?' hidden':''}></section>
@@ -132,6 +132,7 @@ async function videoPlay(arg){
   </div></div>
   </div></main>`;
   bindHeader();VNOTE='';
+  const vr=$('#vrep');if(vr)vr.onclick=()=>ugcReport(vr,$('#vrepst'),'video',v.id);
   const el=$('#vv');if(v.yt)ytShim(el);if(img)stillShim(el);
   if(!REL){vLinksUI();vExLoad();vComments();vDrawings()}
   if(!v.yt){
@@ -234,7 +235,7 @@ async function vComments(){const box=$('#vcom');if(!box||!VP)return;const P=VP;
 function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com,el=$('#vv');
   box.innerHTML=`<h3>Kommentarer${C.length?` <span class="muted">(${C.length})</span>`:''}</h3>
   <div class="vcin">${avHTML(ME&&ME.profile,'sm')}<div><label class="f" for="vctx">${isImg(VP.v)?'Kommentar':`Kommentar vid <b id="vcat">${fmtDur(VP.cat!=null?VP.cat:el?el.currentTime:0)}</b>`}</label><textarea id="vctx" rows="2" maxlength="1000" placeholder="Skriv en kommentar – eller bara @namn för att tagga någon som är med"></textarea><div class="lrow"><button class="btn sm pri" id="vcsend">Kommentera</button><button class="btn sm" id="vcnow" hidden>Använd tiden där videon är nu</button></div></div></div>
-  ${C.length?`<ol class="vcl">${C.map(c=>`<li class="vc" data-cid="${c.id}">${avHTML(c,'sm')}<div class="vcb"><div class="vch"><b>${esc(fullName(c))}</b>${isImg(VP.v)?'':`<button class="vts" data-at="${c.at}" aria-label="Hoppa till ${fmtDur(c.at)}">${fmtDur(c.at)}</button>`}<span class="fine">${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span></div><p class="vct">${mBody(c.body,c.mentions)}</p>${c.mine||c.can_delete?`<div class="vca">${c.mine?'<button class="lnk" data-ca="edit">Ändra</button>':''}${c.can_delete?'<button class="lnk" data-ca="del">Ta bort</button>':''}</div>`:''}</div></li>`).join('')}</ol>`:'<p class="muted">Inga kommentarer än – skriv den första.</p>'}
+  ${C.length?`<ol class="vcl">${C.map(c=>`<li class="vc" data-cid="${c.id}">${avHTML(c,'sm')}<div class="vcb"><div class="vch"><b>${esc(fullName(c))}</b>${isImg(VP.v)?'':`<button class="vts" data-at="${c.at}" aria-label="Hoppa till ${fmtDur(c.at)}">${fmtDur(c.at)}</button>`}<span class="fine">${fmtDay(c.created_at)}${c.edited?' · ändrad':''}</span></div><p class="vct">${mBody(c.body,c.mentions)}</p><div class="vca">${c.mine?'<button class="lnk" data-ca="edit">Ändra</button>':''}${c.can_delete?'<button class="lnk" data-ca="del">Ta bort</button>':''}${c.mine?'':'<button class="lnk" data-ca="rep">Anmäl</button><button class="lnk" data-ca="blk">Blockera</button>'}</div></div></li>`).join('')}</ol>`:'<p class="muted">Inga kommentarer än – skriv den första.</p>'}
   <div class="status" id="vcst" role="status">${esc(msg||'')}</div>`;
   fillAv();
   const tx=$('#vctx'),now=$('#vcnow');mAttach(tx);
@@ -247,6 +248,8 @@ function vComRender(msg){const box=$('#vcom');if(!box||!VP)return;const C=VP.com
   box.querySelector('.vcl')&&(box.querySelector('.vcl').onclick=async e=>{const t=e.target.closest('[data-at]');if(t){vJump(+t.dataset.at);return}
     const a=e.target.closest('[data-ca]');if(!a)return;const li=a.closest('[data-cid]'),id=+li.dataset.cid,c=VP.com.find(x=>x.id===id);
     if(a.dataset.ca==='del'){if(!a.dataset.ok){a.dataset.ok=1;a.textContent='Säker?';return}try{await rpc('video_comment_delete',{p_id:id});VP.com=VP.com.filter(x=>x.id!==id);VP.v.comments=VP.com.length;vComRender('Kommentaren är borttagen.');vMarks()}catch(er){$('#vcst').textContent=errMsg(er)}return}
+    if(a.dataset.ca==='rep'){ugcReport(a,$('#vcst'),'vc',id);return}
+    if(a.dataset.ca==='blk'){const nm=c.first_name||'Personen';ugcBlock(a,$('#vcst'),{id:c.user_id,first_name:c.first_name},async()=>{await vComments()});return}
     if(a.dataset.ca==='edit'){const p=li.querySelector('.vct');p.outerHTML=`<div class="vced"><textarea rows="2" maxlength="1000" aria-label="Ändra kommentar">${esc(c.body)}</textarea><div class="lrow"><button class="btn sm pri" data-ca="save">Spara</button><button class="btn sm" data-ca="cancel">Avbryt</button></div></div>`;li.querySelector('.vca').hidden=true;li.querySelector('textarea').focus();return}
     if(a.dataset.ca==='cancel'){vComRender();return}
     if(a.dataset.ca==='save'){const b=li.querySelector('textarea').value.trim();try{await rpc('video_comment_edit',{p_id:id,p_body:b});c.body=b;c.edited=true;vComRender('Ändrad.');vMarks()}catch(er){$('#vcst').textContent=errMsg(er)}}});

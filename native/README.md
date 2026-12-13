@@ -29,3 +29,9 @@ Samma webbapp som app.e-playbook.org, paketerad med Capacitor 9. Webbkoden ändr
 - `butikstexter.md` – namn, undertitel, nyckelord, beskrivning, granskaranteckningar.
 - `integritetsuppgifter-butiker.md` – svar till Apples "App Privacy" och Googles "Data safety".
 - `skarmbilder/ios-6.9/` (1320×2868, iPhone 6,9") och `skarmbilder/android/` (1080×1920). Tagna med demodata, inga riktiga spelare.
+
+## Butiksfixar (2026-12-13)
+- iOS: texter för kamera/mikrofon/bilder, ITSAppUsesNonExemptEncryption=false, bara iPhone (TARGETED_DEVICE_FAMILY=1), App/PrivacyInfo.xcprivacy.
+- Egen logga (förslag C): native/assets/logo.svg + logo-mark.svg; ikoner/startbilder/PWA-ikoner genererade från den.
+- Blockera (user_blocks) och anmäl kommentarer/media (content_reports) – tränarna hanterar under Laget. "Kontakta oss" i Min profil. AI-rutorna säger att texten går till Anthropic.
+- Användarvillkor: utkast i store/anvandarvillkor.md. Rutan vid Skapa konto är avstängd (TERMS=false i src/acct.js) tills villkoren är godkända och publicerade på /villkor.
