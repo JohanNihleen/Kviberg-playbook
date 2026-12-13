@@ -1457,5 +1457,5 @@ html[data-design=match] .nfr{border-radius:16px}
 .chcard.tac .chct{padding:8px 12px 10px}
 /* chattbubblor: andras lite ljusare grå (mörkt läge), mina lite dovare röd – gäller båda designerna */
 html .chm:not(.me):not(.gone) .chbub{background:light-dark(#fff,#2f2f2f)}
-html .chm.me:not(.gone) .chbub{background:color-mix(in oklab,var(--red) 80%,#2a2a2a)}
+html .chm.me:not(.gone) .chbub{background:color-mix(in oklab,var(--red) 64%,#2a2a2a)}
 </style>
