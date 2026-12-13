@@ -1,13 +1,11 @@
 # Integritetspolicy för e-Playbook
 
-*UTKAST 2026-12-13 – granska och fyll i [KONTAKT-E-POST] innan den publiceras på https://app.e-playbook.org/integritet*
-
-Senast uppdaterad: [DATUM]
+Senast uppdaterad: 13 december 2026
 
 e-Playbook är en app för handbollslag: kombinationer, övningar, träningspass, media och chatt för spelare, tränare och anhöriga. Appen finns på webben (app.e-playbook.org) och som app för iPhone och Android.
 
 ## Vem ansvarar för dina uppgifter?
-Johan Nihleen tillhandahåller e-Playbook och är personuppgiftsansvarig. Kontakt: [KONTAKT-E-POST].
+Johan Nihleen tillhandahåller e-Playbook och är personuppgiftsansvarig. Kontakt: johan.nihleen@gmail.com.
 Klubben och tränarna bestämmer vem som får vara med i laget och vad som läggs upp där.
 
 ## Vilka uppgifter vi sparar
@@ -47,11 +45,11 @@ Vissa leverantörer kan behandla uppgifter utanför EU. Då används EU-kommissi
 - Kontot och det du lagt upp finns kvar tills du raderar kontot, eller tills tränaren eller du själv tar bort innehållet.
 - Pushtoken tas bort när du stänger av notiser, loggar ut i appen eller när enheten slutar ta emot notiser.
 
-## Radera ditt konto
-I appen: **Min profil → Radera mitt konto** (öppna kontomenyn via din profilbild uppe till höger). Då raderas ditt konto och dina uppgifter direkt. Om du inte kommer åt appen kan du mejla [KONTAKT-E-POST] från kontots e-postadress, så raderar vi kontot inom 30 dagar.
+## Radera ditt konto {#radera}
+I appen: **Min profil → Radera mitt konto** (öppna kontomenyn via din profilbild uppe till höger). Då raderas ditt konto och dina uppgifter direkt. Om du inte kommer åt appen kan du mejla johan.nihleen@gmail.com från kontots e-postadress, så raderar vi kontot inom 30 dagar.
 
 ## Dina rättigheter
-Du har rätt att få veta vilka uppgifter vi har om dig, få dem rättade eller raderade, invända mot behandling och få ut dina uppgifter. Kontakta [KONTAKT-E-POST]. Är du missnöjd kan du klaga hos Integritetsskyddsmyndigheten (imy.se).
+Du har rätt att få veta vilka uppgifter vi har om dig, få dem rättade eller raderade, invända mot behandling och få ut dina uppgifter. Kontakta johan.nihleen@gmail.com. Är du missnöjd kan du klaga hos Integritetsskyddsmyndigheten (imy.se).
 
 ## Ändringar
 Om policyn ändras uppdaterar vi datumet ovan och berättar om större ändringar i appen.
