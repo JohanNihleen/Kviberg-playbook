@@ -23,10 +23,10 @@ function bindZoom(svg,dragPan){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>d=null);
 }
 const spLab=v=>String(v).replace('.',',')+'×';
-/* mobil: plan + knappar först, sedan Start/Jag är, beskrivning och rörelser */
+/* mobil: plan + knappar först, sedan Start/Jag är och rörelser (beskrivningen visas inte) */
 function mobLayout(){const st=$('.stage'),cw=st&&st.querySelector('.courtwrap');if(!cw)return;
   const vis=cw.querySelector('.vis'),zc=cw.querySelector('.zoomc'),fb=cw.querySelector('#fsb');if(vis){if(zc)vis.append(zc);if(fb)vis.append(fb)}
-  const vc=$('.vctl'),vp=$('.vpick'),p=$('.tvhead p');if(vc)cw.after(vc);if(vp)(vc||cw).after(vp);if(p)(vp||vc||cw).after(p)}
+  const vc=$('.vctl'),vp=$('.vpick'),p=$('.tvhead p');if(vc)cw.after(vc);if(vp)(vc||cw).after(vp);if(p)p.remove()}
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);if(D3.mod)D3.mod.detach();VW=null;FS=false;fsDrop()}
 /* fullskärm: planen + draglinjen + knapparna flyttas in i en modal ovanpå sidan */
 let FS=false;
