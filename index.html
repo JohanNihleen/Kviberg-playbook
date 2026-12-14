@@ -2316,7 +2316,7 @@ window.addEventListener('hashchange',()=>{if(!ED)route()});
 
 /* ---------- home ---------- */
 let HS={tab:'off',q:'',tag:null};
-function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
+function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
 function bindTCards(){
   root.querySelectorAll('.card[data-tid]').forEach(a=>{
     a.onpointerenter=e=>{if(e.pointerType==='mouse'&&!MOB)cardPlay(a)};
@@ -3730,9 +3730,9 @@ function vfList(){const q=VS.q.toLowerCase();
   return VD.videos.filter(v=>v.status==='ready'&&(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)))}
 function fiVideo(v){return{k:'v',id:v.id,key:'v-'+v.id,o:v,title:v.title,desc:v.description,meta:vMeta(v),by:v.by,by_p:v.by_p||{first_name:v.by||'?'},src:v.src_team_name,
   likes:v.likes,liked:!!v.liked,comments:v.comments||0,views:v.views||0,at:fms(v.created_at),last:fms(FD&&FD.vlast&&FD.vlast[v.id]),open:'#v-'+v.id}}
-function fiTactic(t,s){return{k:'t',id:t.id,key:'t-'+t.id,o:t,title:t.name+(t.call?' – '+t.call:''),desc:t.desc||'',meta:[t.type==='off'?'Anfall':'Försvar',t.system,nMoves(t)].filter(Boolean).join(' · '),
+function fiTactic(t,s){return{k:'t',id:t.id,key:'t-'+t.id,o:t,title:t.name+(t.call?' – '+t.call:''),desc:'',meta:[t.type==='off'?'Anfall':'Försvar',t.system,nMoves(t)].filter(Boolean).join(' · '),
   by:t.src_team_name||CUR.name,by_p:null,src:null,likes:s.likes|0,liked:!!s.liked,comments:s.comments|0,views:s.views|0,at:fms(s.at),last:fms(s.last_com),open:'#t-'+encodeURIComponent(t.id)}}
-function fiEx(e){const d=e.data||{};return{k:'x',id:e.id,key:'x-'+e.id,o:e,title:e.name,desc:d.desc||'',meta:[(d.cats||[])[0],d.min?d.min+' min':''].filter(Boolean).join(' · '),
+function fiEx(e){const d=e.data||{};return{k:'x',id:e.id,key:'x-'+e.id,o:e,title:e.name,desc:'',meta:[(d.cats||[])[0],d.min?d.min+' min':''].filter(Boolean).join(' · '),
   by:e.by,by_p:e.by_p||{first_name:e.by||'?'},src:null,likes:e.likes|0,liked:!!e.liked,comments:e.comments|0,views:e.views|0,at:fms(e.at),last:fms(e.last_com),open:(xCanBank()?'#o-':'#to-')+e.id}}
 function fSort(L,m){const by={new:(a,b)=>b.at-a.at,views:(a,b)=>b.views-a.views||b.at-a.at,likes:(a,b)=>b.likes-a.likes||b.at-a.at,com:(a,b)=>b.last-a.last||b.at-a.at}[m]||((a,b)=>b.at-a.at);return L.sort(by)}
 
@@ -4644,7 +4644,7 @@ async function xBankPage(){
 function xMeta(e){const d=e.data||{},o=[];if(d.pmin||d.pmax)o.push((d.pmin&&d.pmax&&d.pmin!==d.pmax?d.pmin+'–'+d.pmax:d.pmax||d.pmin)+' spelare');if(d.min)o.push(d.min+' min');return o.join(' · ')}
 function xCard(e){
   const d=e.data;
-  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
+  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div><div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
 }
 function xRenderBank(msg){
   const L=XB.exercises,q=XS.q.toLowerCase(),n=+XS.n||0;
@@ -4706,7 +4706,7 @@ function xView(e,preview){
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="xbk">Tillbaka till editorn</button></div>':''}
   <div class="tvhead">${!preview&&e.can_edit?gearBtn('xed','Redigera övningen'):''}<div>${preview?'':`<a class="back" href="${(XBACK||['#ovningar'])[0]}">${esc((XBACK||[0,'← Övningsbank'])[1])}</a>`}<h1>${esc(e.name)}</h1>
   <div style="margin-top:8px">${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}${(d.tags||[]).map(c=>`<span class="tag">#${esc(c)}</span>`).join('')}</div>
-  ${d.desc?`<p>${esc(d.desc)}</p>`:''}<p class="muted xfacts">${esc([xMeta(e),eq?'Utrustning: '+eq:''].filter(Boolean).join(' · '))}${e.team_name?`<br>Skapad av ${esc(e.team_name)}${e.by?' ('+esc(e.by)+')':''}`:''}</p></div>
+  <p class="muted xfacts">${esc([xMeta(e),eq?'Utrustning: '+eq:''].filter(Boolean).join(' · '))}${e.team_name?`<br>Skapad av ${esc(e.team_name)}${e.by?' ('+esc(e.by)+')':''}`:''}</p></div>
   <div class="vpick"><div class="xbtns">${!preview&&xCanBank()?'<button class="btn" id="xcp">Gör egen kopia</button>':''}<button class="btn" id="xpr">Skriv ut</button>${!preview&&e.can_edit?'<button class="btn danger" id="xdel">Ta bort</button>':''}</div>
   <div class="roles"><h3>Sida</h3><div class="chips"><button class="chip" id="xmir" aria-pressed="${mir}">⇋ Spegla</button><button class="chip" data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button class="chip" data-vis="path" aria-pressed="${VIS.path}">↗ Banor</button></div></div>
   ${roles.length?`<div class="roles"><h3>Jag är</h3><div class="chips" id="xrch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${roles.map(p=>`<button class="chip me" data-r="${esc(p.id)}" aria-pressed="${role===p.id}">${xSw(p)}${esc(p.lab||(p.k==='gk'?'MV':'?'))}</button>`).join('')}</div></div>`:''}
@@ -5742,10 +5742,10 @@ function bindZoom(svg,dragPan){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>d=null);
 }
 const spLab=v=>String(v).replace('.',',')+'×';
-/* mobil: plan + knappar först, sedan Start/Jag är och rörelser (beskrivningen visas inte) */
+/* mobil: plan + knappar först, sedan Start/Jag är och rörelser */
 function mobLayout(){const st=$('.stage'),cw=st&&st.querySelector('.courtwrap');if(!cw)return;
   const vis=cw.querySelector('.vis'),zc=cw.querySelector('.zoomc'),fb=cw.querySelector('#fsb');if(vis){if(zc)vis.append(zc);if(fb)vis.append(fb)}
-  const vc=$('.vctl'),vp=$('.vpick'),p=$('.tvhead p');if(vc)cw.after(vc);if(vp)(vc||cw).after(vp);if(p)p.remove()}
+  const vc=$('.vctl'),vp=$('.vpick');if(vc)cw.after(vc);if(vp)(vc||cw).after(vp)}
 function stopView(){if(VW&&VW.raf)cancelAnimationFrame(VW.raf);if(D3.mod)D3.mod.detach();VW=null;FS=false;fsDrop()}
 /* fullskärm: planen + draglinjen + knapparna flyttas in i en modal ovanpå sidan */
 let FS=false;
@@ -5784,7 +5784,7 @@ function openView(t0,preview,side,keepTm){
   VW={t,t0,side,alt:ak,sim,steps,tm:keepTm||0,playing:false,until:null,speed:.5,role,raf:0,last:null,preview,lastK:-1};
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="bk">Tillbaka till editorn</button></div>':''}
-  <div class="tvhead">${canEdit()&&!preview&&!t0.src_team?gearBtn('edit','Redigera kombinationen'):''}<div>${preview?'':t0.from_lib?'<a class="back" href="#klubbkomb" id="bklib">← Klubbens kombinationer</a>':'<a class="back" href="#kombinationer">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${!preview&&!t0.from_lib&&!t0.draft?chShareBtn('t',t0.id,false,'btn sm tvshare'):''}${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div>${t.desc?`<p>${hl(t.desc)}</p>`:''}</div><div class="vpick">${t0.src_team?`<p class="fine srcnote">Från <b>${esc(t0.src_team_name||'ett annat lag')}</b> – bara det laget kan ändra den.</p>`:''}${canEdit()&&!preview&&t0.src_team?'<button class="btn" id="cpy">Gör egen kopia</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div>${B?`<div class="roles alts"><h3>Avslut</h3><div class="chips" id="ach">${B.alts.map((a,i)=>`<button class="chip alt" data-alt="${i}" aria-pressed="${i===ak}">⑂ ${esc(altName(B,i))}</button>`).join('')}</div>${B.alts[ak].read?`<p class="aread"><b>När:</b> ${hl(B.alts[ak].read.replace(/^när\s+/i,''))}</p>`:''}</div>`:''}<div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div><div class="vctl">
+  <div class="tvhead">${canEdit()&&!preview&&!t0.src_team?gearBtn('edit','Redigera kombinationen'):''}<div>${preview?'':t0.from_lib?'<a class="back" href="#klubbkomb" id="bklib">← Klubbens kombinationer</a>':'<a class="back" href="#kombinationer">← Alla kombinationer</a>'}<h1>${esc(t.name)}</h1>${!preview&&!t0.from_lib&&!t0.draft?chShareBtn('t',t0.id,false,'btn sm tvshare'):''}${t.call?`<div class="cs big">Call-sign: “${esc(t.call)}”</div>`:''}<div style="margin-top:8px">${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div></div><div class="vpick">${t0.src_team?`<p class="fine srcnote">Från <b>${esc(t0.src_team_name||'ett annat lag')}</b> – bara det laget kan ändra den.</p>`:''}${canEdit()&&!preview&&t0.src_team?'<button class="btn" id="cpy">Gör egen kopia</button>':''}<div class="roles"><h3>Start</h3><div class="chips" id="sch"><button class="chip" data-sd="V" aria-pressed="${side==='V'}">▶ Start vänster</button><button class="chip" data-sd="H" aria-pressed="${side==='H'}">Start höger ◀</button></div></div>${B?`<div class="roles alts"><h3>Avslut</h3><div class="chips" id="ach">${B.alts.map((a,i)=>`<button class="chip alt" data-alt="${i}" aria-pressed="${i===ak}">⑂ ${esc(altName(B,i))}</button>`).join('')}</div>${B.alts[ak].read?`<p class="aread"><b>När:</b> ${hl(B.alts[ak].read.replace(/^när\s+/i,''))}</p>`:''}</div>`:''}<div class="roles"><h3>Jag är</h3><div class="chips" id="rch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${ourIds(t).map(id=>`<button class="chip me" data-r="${id}" aria-pressed="${role===id}">${id}</button>`).join('')}</div></div><div class="vctl">
     <div class="scrub" id="scrub" role="slider" aria-label="Tid" tabindex="0"><div class="segs">${steps.map((s,i)=>`<div style="flex:${Math.max(.001,s.t1-s.t0)}" title="Rörelse ${i+1}"><b></b></div>`).join('')}</div><i id="knob"></i></div>
     <div class="ctrl"><button class="ib" id="rs" aria-label="Börja om">↺</button><button class="ib" id="pv" aria-label="Föregående rörelse">‹</button><button class="pb" id="pp" aria-label="Spela">▶</button><button class="ib" id="nx" aria-label="Nästa rörelse">›</button><span class="stepno" id="sn"></span><span class="tm" id="tmx"></span>
     <div class="sp">${SPEEDS.map(v=>`<button data-sp="${v}" aria-pressed="${v===.5}" title="${v<1?'Slow motion ':''}${String(v).replace('.',',')}×">${spLab(v)}</button>`).join('')}</div></div>
@@ -5891,9 +5891,8 @@ function bindVtl(){
 }
 /* rörelse 1 i listan ska börja i höjd med planen (bara när kolumnerna står bredvid varandra) */
 function alignSide(){
-  const a=$('#tl'),c=$('#cv'),v=$('.vctl'),p=$('.tvhead p');if(!a||!c)return;a.style.marginTop='';if(v)v.style.marginTop='';
+  const a=$('#tl'),c=$('#cv'),v=$('.vctl');if(!a||!c)return;a.style.marginTop='';if(v)v.style.marginTop='';
   if(FS||!matchMedia('(min-width:900px)').matches)return;
-  if(v&&p&&v.getBoundingClientRect().left>p.getBoundingClientRect().right){const d=p.getBoundingClientRect().top-v.getBoundingClientRect().top;if(d>0)v.style.marginTop=d+'px'}
   /* planen är sticky: mät i vila, annars blir avståndet fel om sidan är scrollad (t.ex. när helskärm stängs) */
   const st=c.closest('.stage'),ps=st&&st.style.position;if(st)st.style.position='static';
   const d=(c.closest('.courtwrap')||c).getBoundingClientRect().top-a.getBoundingClientRect().top;if(st)st.style.position=ps;if(d>0)a.style.marginTop=d+'px'}

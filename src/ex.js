@@ -220,7 +220,7 @@ async function xBankPage(){
 function xMeta(e){const d=e.data||{},o=[];if(d.pmin||d.pmax)o.push((d.pmin&&d.pmax&&d.pmin!==d.pmax?d.pmin+'–'+d.pmax:d.pmax||d.pmin)+' spelare');if(d.min)o.push(d.min+' min');return o.join(' · ')}
 function xCard(e){
   const d=e.data;
-  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div>${d.desc?`<p>${esc(d.desc)}</p>`:''}<div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
+  return `<a class="card xcard" href="#o-${esc(e.id)}"><div class="cimg xcimg">${xThumb(e.anim)}</div><div class="cbody"><h3>${esc(e.name)}</h3><div>${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}</div><div class="cmeta">${esc([xMeta(e),e.team_name?'Skapad av '+e.team_name:e.club_id?'':'e-Playbook'].filter(Boolean).join(' · '))}</div></div></a>`;
 }
 function xRenderBank(msg){
   const L=XB.exercises,q=XS.q.toLowerCase(),n=+XS.n||0;
@@ -282,7 +282,7 @@ function xView(e,preview){
   ${preview?'<div class="banner">Förhandsgranskning – inte sparad<button class="btn sm" id="xbk">Tillbaka till editorn</button></div>':''}
   <div class="tvhead">${!preview&&e.can_edit?gearBtn('xed','Redigera övningen'):''}<div>${preview?'':`<a class="back" href="${(XBACK||['#ovningar'])[0]}">${esc((XBACK||[0,'← Övningsbank'])[1])}</a>`}<h1>${esc(e.name)}</h1>
   <div style="margin-top:8px">${e.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(d.cats||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${(d.levels||[]).map(c=>`<span class="tag xlev">${esc(c)}</span>`).join('')}${(d.tags||[]).map(c=>`<span class="tag">#${esc(c)}</span>`).join('')}</div>
-  ${d.desc?`<p>${esc(d.desc)}</p>`:''}<p class="muted xfacts">${esc([xMeta(e),eq?'Utrustning: '+eq:''].filter(Boolean).join(' · '))}${e.team_name?`<br>Skapad av ${esc(e.team_name)}${e.by?' ('+esc(e.by)+')':''}`:''}</p></div>
+  <p class="muted xfacts">${esc([xMeta(e),eq?'Utrustning: '+eq:''].filter(Boolean).join(' · '))}${e.team_name?`<br>Skapad av ${esc(e.team_name)}${e.by?' ('+esc(e.by)+')':''}`:''}</p></div>
   <div class="vpick"><div class="xbtns">${!preview&&xCanBank()?'<button class="btn" id="xcp">Gör egen kopia</button>':''}<button class="btn" id="xpr">Skriv ut</button>${!preview&&e.can_edit?'<button class="btn danger" id="xdel">Ta bort</button>':''}</div>
   <div class="roles"><h3>Sida</h3><div class="chips"><button class="chip" id="xmir" aria-pressed="${mir}">⇋ Spegla</button><button class="chip" data-vis="grid" aria-pressed="${VIS.grid}">▦ Rutnät</button><button class="chip" data-vis="path" aria-pressed="${VIS.path}">↗ Banor</button></div></div>
   ${roles.length?`<div class="roles"><h3>Jag är</h3><div class="chips" id="xrch"><button class="chip" data-r="" aria-pressed="${!role}">Alla</button>${roles.map(p=>`<button class="chip me" data-r="${esc(p.id)}" aria-pressed="${role===p.id}">${xSw(p)}${esc(p.lab||(p.k==='gk'?'MV':'?'))}</button>`).join('')}</div></div>`:''}

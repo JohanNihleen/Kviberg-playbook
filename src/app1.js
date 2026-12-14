@@ -686,7 +686,7 @@ window.addEventListener('hashchange',()=>{if(!ED)route()});
 
 /* ---------- home ---------- */
 let HS={tab:'off',q:'',tag:null};
-function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><p>${esc(t.desc||'')}</p><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
+function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
 function bindTCards(){
   root.querySelectorAll('.card[data-tid]').forEach(a=>{
     a.onpointerenter=e=>{if(e.pointerType==='mouse'&&!MOB)cardPlay(a)};

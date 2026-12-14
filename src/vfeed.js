@@ -13,9 +13,9 @@ function vfList(){const q=VS.q.toLowerCase();
   return VD.videos.filter(v=>v.status==='ready'&&(!VS.kind||v.kind===VS.kind)&&(!q||(v.title+' '+(v.opponent||'')+' '+v.description).toLowerCase().includes(q)))}
 function fiVideo(v){return{k:'v',id:v.id,key:'v-'+v.id,o:v,title:v.title,desc:v.description,meta:vMeta(v),by:v.by,by_p:v.by_p||{first_name:v.by||'?'},src:v.src_team_name,
   likes:v.likes,liked:!!v.liked,comments:v.comments||0,views:v.views||0,at:fms(v.created_at),last:fms(FD&&FD.vlast&&FD.vlast[v.id]),open:'#v-'+v.id}}
-function fiTactic(t,s){return{k:'t',id:t.id,key:'t-'+t.id,o:t,title:t.name+(t.call?' – '+t.call:''),desc:t.desc||'',meta:[t.type==='off'?'Anfall':'Försvar',t.system,nMoves(t)].filter(Boolean).join(' · '),
+function fiTactic(t,s){return{k:'t',id:t.id,key:'t-'+t.id,o:t,title:t.name+(t.call?' – '+t.call:''),desc:'',meta:[t.type==='off'?'Anfall':'Försvar',t.system,nMoves(t)].filter(Boolean).join(' · '),
   by:t.src_team_name||CUR.name,by_p:null,src:null,likes:s.likes|0,liked:!!s.liked,comments:s.comments|0,views:s.views|0,at:fms(s.at),last:fms(s.last_com),open:'#t-'+encodeURIComponent(t.id)}}
-function fiEx(e){const d=e.data||{};return{k:'x',id:e.id,key:'x-'+e.id,o:e,title:e.name,desc:d.desc||'',meta:[(d.cats||[])[0],d.min?d.min+' min':''].filter(Boolean).join(' · '),
+function fiEx(e){const d=e.data||{};return{k:'x',id:e.id,key:'x-'+e.id,o:e,title:e.name,desc:'',meta:[(d.cats||[])[0],d.min?d.min+' min':''].filter(Boolean).join(' · '),
   by:e.by,by_p:e.by_p||{first_name:e.by||'?'},src:null,likes:e.likes|0,liked:!!e.liked,comments:e.comments|0,views:e.views|0,at:fms(e.at),last:fms(e.last_com),open:(xCanBank()?'#o-':'#to-')+e.id}}
 function fSort(L,m){const by={new:(a,b)=>b.at-a.at,views:(a,b)=>b.views-a.views||b.at-a.at,likes:(a,b)=>b.likes-a.likes||b.at-a.at,com:(a,b)=>b.last-a.last||b.at-a.at}[m]||((a,b)=>b.at-a.at);return L.sort(by)}
 
