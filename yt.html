@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>e-Playbook – YouTube</title>
+<!-- Mellansida för YouTube i iOS/Android-appen.
+     Appen körs som capacitor://localhost, och den adressen godtar inte YouTube ("Fel 153 – videospelarens konfiguration").
+     Här ligger spelaren på https://app.e-playbook.org, och appen styr den med postMessage (se ytShim i src/video.js).
+     Parametrar: v = YouTube-id (11 tecken), o = appens origin (svaren skickas bara dit), start = sekunder. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p,#p iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<div id="p"></div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),id=q.get('v')||'',o=q.get('o')||'',start=Math.max(0,parseInt(q.get('start')||'0',10)||0);
+  /* bara våra egna appar får styra och läsa av spelaren */
+  var okOrigin=/^(capacitor:\/\/localhost|https?:\/\/localhost(:\d+)?|https:\/\/app\.e-playbook\.org)$/.test(o);
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id)){document.body.style.color='#fff';document.body.textContent='Ogiltig video.';return}
+  var bridge=okOrigin&&window.parent!==window,P=null,tm=0;
+  function send(m){if(bridge)try{window.parent.postMessage(Object.assign({ytw:1},m),o)}catch(e){}}
+  function time(){if(P&&P.getCurrentTime)send({e:'time',t:P.getCurrentTime()||0,r:P.getPlaybackRate?P.getPlaybackRate():1})}
+  window.onYouTubeIframeAPIReady=function(){
+    P=new YT.Player('p',{videoId:id,host:'https://www.youtube-nocookie.com',
+      playerVars:Object.assign({rel:0,playsinline:1,modestbranding:1},start?{start:start}:{}),
+      events:{
+        onReady:function(){var d={};try{d=P.getVideoData()||{}}catch(e){}send({e:'ready',d:P.getDuration()||0,title:d.title||'',r:P.getPlaybackRate()||1,muted:P.isMuted()})},
+        onStateChange:function(ev){send({e:'state',s:ev.data,t:P.getCurrentTime()||0,d:P.getDuration()||0});
+          if(ev.data===1||ev.data===3){if(!tm)tm=setInterval(time,250)}else{clearInterval(tm);tm=0}},
+        onPlaybackRateChange:function(ev){send({e:'rate',r:ev.data})},
+        onError:function(ev){send({e:'error',c:ev.data})}}})};
+  window.addEventListener('message',function(ev){
+    if(!bridge||ev.source!==window.parent||ev.origin!==o||!P)return;var m=ev.data||{};if(!m.ytc)return;
+    try{switch(m.c){
+      case 'play':P.playVideo();break;
+      case 'pause':P.pauseVideo();break;
+      case 'seek':P.seekTo(+m.t||0,true);if(m.pause)P.pauseVideo();setTimeout(time,60);break;
+      case 'mute':P.mute();break;
+      case 'unmute':P.unMute();break;
+      case 'rate':P.setPlaybackRate(+m.r||1);break;
+      case 'dur':send({e:'dur',d:P.getDuration()||0});break}}catch(e){}});
+  var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=function(){send({e:'error',c:-1})};document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

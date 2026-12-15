@@ -27,6 +27,26 @@ function ytParse(s){s=String(s||'').trim();if(/^[A-Za-z0-9_-]{11}$/.test(s))retu
   return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:null}
 function ytApi(){return ytApi.p=ytApi.p||new Promise((res,rej)=>{if(window.YT&&window.YT.Player)return res(window.YT);const prev=window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}res(window.YT)};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytApi.p=null;rej(new Error('Kunde inte nå YouTube.'))};document.head.appendChild(sc)})}
+/* I appen körs sidan som capacitor://localhost, och den adressen godtar inte YouTube ("Fel 153 – videospelarens konfiguration").
+   Där går spelaren via mellansidan yt.html på webbplatsen, som styrs med postMessage. Webben spelar YouTube direkt som förut.
+   localStorage kv-ytwrap = annan adress till mellansidan (för test). */
+function ytWrapUrl(){try{const o=localStorage.getItem('kv-ytwrap');if(o)return o}catch(e){}return NATIVE?WEB_URL+'yt.html':''}
+const ytWrapSrc=(u,id,start)=>u+'?v='+encodeURIComponent(id)+'&o='+encodeURIComponent(location.origin)+(start?'&start='+start:'');
+/* samma metoder som YT.Player, de som ytShim och flödet använder */
+function ytWrapPlayer(box,id,ev,u){const fr=document.createElement('iframe'),org=new URL(u,location.href).origin;
+  fr.src=ytWrapSrc(u,id);fr.title='YouTube';fr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';fr.allowFullscreen=true;box.replaceWith(fr);
+  let t=0,at=0,r=1,d=0,s=-1,title='';
+  const cmd=(c,x)=>{try{fr.contentWindow.postMessage(Object.assign({ytc:1,c},x||{}),org)}catch(e){}};
+  const on=e=>{if(e.source!==fr.contentWindow||e.origin!==org)return;const m=e.data||{};if(!m.ytw)return;
+    if(m.t!=null){t=+m.t||0;at=performance.now()}if(m.r)r=+m.r;if(m.d)d=+m.d;
+    if(m.e==='ready'){title=m.title||'';ev.onReady()}
+    else if(m.e==='state'){s=m.s;ev.onStateChange({data:m.s})}
+    else if(m.e==='error')ev.onError({data:m.c})};
+  addEventListener('message',on);
+  return{getCurrentTime:()=>s===1?t+(performance.now()-at)/1000*r:t,getDuration:()=>d,getPlaybackRate:()=>r,getVideoData:()=>({title}),
+    setPlaybackRate:x=>{r=+x||1;cmd('rate',{r})},playVideo:()=>cmd('play'),pauseVideo:()=>cmd('pause'),
+    seekTo:x=>{t=+x||0;at=performance.now();cmd('seek',{t})},mute:()=>cmd('mute'),unMute:()=>cmd('unmute'),
+    destroy:()=>{removeEventListener('message',on);fr.remove()}}}
 /* Gör en <div> till en "video" med samma gränssnitt som <video> (currentTime, play, pause och händelserna play/pause/ended/seeked/timeupdate/loadedmetadata),
    så att kommentarer, kopplingar, ritningar, A–B-loop och visningsstatistik fungerar även för YouTube. */
 function ytShim(el){let P=null,st=-1,tm=0,last=0;
@@ -41,12 +61,14 @@ function ytShim(el){let P=null,st=-1,tm=0,last=0;
     controls:{get:()=>true,set:()=>{}}});
   el.play=()=>{if(P)P.playVideo();return Promise.resolve()};
   el.pause=()=>{if(P)P.pauseVideo()};
-  el.ytMount=async id=>{const Y=await ytApi();const box=document.createElement('div');el.appendChild(box);
-    await new Promise((res,rej)=>{const p=new Y.Player(box,{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{rel:0,playsinline:1,modestbranding:1},
-      events:{onReady:()=>{P=p;el.ytP=p;res()},onError:e=>{el.ytErr=e.data;if(!P)rej(Object.assign(new Error('yt'),{yt:e.data}));else fire('error')},
+  el.ytMount=async id=>{const W=ytWrapUrl(),Y=W?null:await ytApi();const box=document.createElement('div');el.appendChild(box);
+    await new Promise((res,rej)=>{
+      const events={onReady:()=>{P=p;el.ytP=p;res()},onError:e=>{el.ytErr=e.data;if(!P)rej(Object.assign(new Error('yt'),{yt:e.data}));else fire('error')},
         onStateChange:e=>{const s2=e.data,was=st;st=s2;
           if(s2===1||s2===3){if(was!==1&&was!==3)fire('play');if(!tm)tm=setInterval(tick,250)}
-          else if(s2===2||s2===0){clearInterval(tm);tm=0;fire('timeupdate');fire('pause');if(s2===0)fire('ended')}}}})});
+          else if(s2===2||s2===0){clearInterval(tm);tm=0;fire('timeupdate');fire('pause');if(s2===0)fire('ended')}}};
+      const p=W?ytWrapPlayer(box,id,events,W):new Y.Player(box,{videoId:id,host:'https://www.youtube-nocookie.com',playerVars:{rel:0,playsinline:1,modestbranding:1},events});
+      if(W)setTimeout(()=>{if(!P){try{p.destroy()}catch(e){}rej(new Error('yt-timeout'))}},20000)});
     fire('loadedmetadata')};
   return el}
 async function signed(paths){const now=Date.now(),need=paths.filter(p=>!VURL[p]||now-VURL[p].at>2.5*3600e3);
@@ -735,7 +757,7 @@ async function frvView(k,id,isEmpty,wrapSel,isCur){if(!isEmpty)return;const F=aw
   const st=document.querySelector(wrapSel);if(!st||st.querySelector('.frv'))return;
   const at=v.at!=null?Math.floor(v.at):0,img=v.media==='image';
   st.classList.add('frvon');const mn=st.closest('main');if(mn)mn.classList.add('frvmain');
-  st.insertAdjacentHTML('afterbegin',`<div class="frv">${v.yt?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?rel=0&playsinline=1&modestbranding=1${at?'&start='+at:''}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:img?'<img class="frvm" alt="">':'<video class="frvm" controls playsinline preload="metadata"></video>'}</div>
+  st.insertAdjacentHTML('afterbegin',`<div class="frv">${v.yt?`<iframe src="${esc(ytWrapUrl()?ytWrapSrc(ytWrapUrl(),v.yt,at):`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.yt)}?rel=0&playsinline=1&modestbranding=1${at?'&start='+at:''}`)}" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:img?'<img class="frvm" alt="">':'<video class="frvm" controls playsinline preload="metadata"></video>'}</div>
   <p class="frvcap"><span>${img?'Bild':'Video'}: <a href="#v-${esc(v.id)}${at?'@'+at:''}">${esc(v.title)}</a></span><span class="muted">Ingen plan ritad än – ${img?'bilden':'videon'} visas i stället.</span></p>`);
   if(v.yt)return;const p=frvImgPath(v),u=await signed([v.path].concat(p&&p!==v.path?[p]:[]));const m=st.querySelector('.frvm');if(!m||!u[v.path])return;
   if(img){m.alt=v.title;m.src=u[v.path]}else{if(p&&u[p])m.poster=u[p];m.src=u[v.path]+(at?'#t='+at:'')}}
