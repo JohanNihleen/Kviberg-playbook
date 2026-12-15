@@ -1,7 +1,7 @@
 {
   "applinks": {
     "details": [
-      { "appIDs": ["TEAMID.org.eplaybook.app"], "components": [ { "/": "/*" } ] }
+      { "appIDs": ["5R7AQ253R8.org.eplaybook.app"], "components": [ { "/": "/*" } ] }
     ]
   }
 }
