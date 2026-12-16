@@ -686,7 +686,7 @@ window.addEventListener('hashchange',()=>{if(!ED)route()});
 
 /* ---------- home ---------- */
 let HS={tab:'off',q:'',tag:null};
-function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}${(t.tags||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}</div><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
+function tCard(t){const T=tLen(t);return `<a class="card" href="#t-${esc(t.id)}" data-tid="${esc(t.id)}"><div class="cimg">${miniSVG(t)}<div class="cprog" aria-hidden="true">${stepList(t,T).map(s=>`<i style="flex:${Math.max(.001,s.t1-s.t0).toFixed(3)}"><b></b></i>`).join('')}</div></div><div class="cbody"><h3>${esc(t.name)}</h3>${t.call?`<div class="cs">“${esc(t.call)}”</div>`:''}<div>${t.src_team_name?`<span class="tag src">Från ${esc(t.src_team_name)}</span>`:''}${t.draft?'<span class="tag draft">UTKAST – kontrollera</span>':''}</div><div class="cmeta">${nMoves(t)} · ${fmt(T)} s${t.branch?` · ⑂ ${t.branch.alts.length} avslut`:''}</div></div></a>`}
 function bindTCards(){
   root.querySelectorAll('.card[data-tid]').forEach(a=>{
     a.onpointerenter=e=>{if(e.pointerType==='mouse'&&!MOB)cardPlay(a)};
@@ -700,13 +700,13 @@ function home(){
   const tags=[...new Set(list.flatMap(t=>t.tags||[]))];
   if(HS.tag&&!tags.includes(HS.tag))HS.tag=null;
   const q=HS.q.toLowerCase();
-  const shown=list.filter(t=>(!HS.tag||(t.tags||[]).includes(HS.tag))&&(!q||(t.name+' '+(t.call||'')+' '+(t.desc||'')).toLowerCase().includes(q)));
+  const shown=list.filter(t=>(!HS.tag||(t.tags||[]).includes(HS.tag))&&(!q||(t.name+' '+(t.call||'')+' '+(t.desc||'')+' '+(t.tags||[]).join(' ')).toLowerCase().includes(q)));
   root.innerHTML=header()+`<main class="g"><div class="wrap">
   ${NOTE?`<div class="note">${esc(NOTE)}</div>`:''}${canManage()&&DATA.pending?`<a class="note act" href="#laget">${DATA.pending} ${DATA.pending===1?'person väntar':'personer väntar'} på godkännande – öppna Laget</a>`:''}
   <div class="homehead"><div><h1>Våra kombinationer</h1><p class="muted" style="margin:6px 0 0">Välj en kombination, välj din position och följ ditt jobb rörelse för rörelse.</p></div>${canEdit()?'<button class="btn pri" id="new">+ Ny kombination</button>':''}</div>
   <div id="newf"></div>
   <div class="tabs" role="tablist"><button role="tab" aria-selected="${HS.tab==='off'}" data-tab="off">Anfall</button><button role="tab" aria-selected="${HS.tab==='def'}" data-tab="def">Försvar</button></div>
-  <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"><div class="chips">${tags.map(g=>`<button class="chip" data-tag="${esc(g)}" aria-pressed="${HS.tag===g}">${esc(g)}</button>`).join('')}</div></div>
+  <div class="filters"><input type="text" id="q" placeholder="Sök på namn eller call-sign" value="${esc(HS.q)}"></div>
   <div class="cards">${shown.map(tCard).join('')||`<div class="empty">Inga kombinationer här än${canEdit()?' – skapa en med “+ Ny kombination”.':'.'}</div>`}</div>
   ${canEdit()?settingsHTML():''}
   </div></main>`;
