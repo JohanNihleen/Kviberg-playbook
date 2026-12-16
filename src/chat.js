@@ -11,7 +11,7 @@ function chWho(p,short){if(!p)return'Borttagen användare';const n=short?(p.firs
 const chRoleTag=p=>p&&p.role==='coach'?'<span class="chrt">Tränare</span>':'';
 function chTitle(c){if(!c)return'Chatt';if(c.kind==='team')return'Lagchatt';if(c.kind==='rel')return'Anhörigchatt';if(c.kind==='group')return c.name||'Grupp';
   const me=ME.profile.id,o=(c.members||[]).find(m=>m.id!==me);return o?chWho(o):'Privat chatt'}
-function chSub(c){if(c.kind==='team')return'Tränare och spelare';if(c.kind==='rel')return'Tränare och anhöriga';if(c.kind==='group')return(c.members||[]).length+' medlemmar';return'Privat – bara ni två'}
+function chSub(c){if(c.kind==='team')return'Tränare och spelare';if(c.kind==='rel')return'Tränare och anhöriga';if(c.kind==='group'){const M=c.members||[],q=M.filter(m=>m.quiet).length;return(M.length-q)+' medlemmar'+(q?` · ${q} utan notiser`:'')}return'Privat – bara ni två'}
 function chIcon(c){if(c.kind==='dm'){const me=ME.profile.id,o=(c.members||[]).find(m=>m.id!==me);return o?avHTML(o,'chav'):'<span class="av chav">?</span>'}
   return `<span class="chic k${c.kind}" aria-hidden="true">${chSvg(c.kind)}</span>`}
 const CHI={team:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 14.3c2.4-.4 4.4 1 4.9 4.2"/>',
@@ -57,7 +57,7 @@ function chList(msg){const C=CH,me=ME.profile.id,nt=NOTE;NOTE='';
   const fixed=C.convs.filter(c=>c.kind==='team'||c.kind==='rel').sort((a,b)=>a.kind==='team'?-1:1);
   const mine=C.convs.filter(c=>(c.kind==='group'||c.kind==='dm')&&c.member);
   const other=C.convs.filter(c=>c.kind==='group'&&!c.member);
-  const row=c=>`<a class="chrow${c.unread?' unr':''}" href="#c-${esc(c.id)}">${chIcon(c)}<div class="chrm"><div class="chrt1"><b>${esc(chTitle(c))}</b><span class="chtm">${esc(chWhen(c.last&&c.last.at))}</span></div><div class="chrt2"><span class="chpv">${chPrev(c.last)}</span>${c.mention?'<span class="chat" aria-label="Du är nämnd">@</span>':''}${c.unread?`<span class="bdg" aria-label="${c.unread} olästa">${c.unread>99?'99+':c.unread}</span>`:''}</div></div></a>`;
+  const row=c=>`<a class="chrow${c.unread?' unr':''}" href="#c-${esc(c.id)}">${chIcon(c)}<div class="chrm"><div class="chrt1"><b>${esc(chTitle(c))}</b>${c.quiet?'<small class="chqm">utan notiser</small>':''}<span class="chtm">${esc(chWhen(c.last&&c.last.at))}</span></div><div class="chrt2"><span class="chpv">${chPrev(c.last)}</span>${c.mention?'<span class="chat" aria-label="Du är nämnd">@</span>':''}${c.unread?`<span class="bdg" aria-label="${c.unread} olästa">${c.unread>99?'99+':c.unread}</span>`:''}</div></div></a>`;
   const dmOk=C.people.some(p=>p.dm_ok),lock=C.youth&&C.role==='player'&&!C.has_coach;
   $('#chl').innerHTML=`${nt?`<div class="note">${esc(nt)}</div>`:''}<p class="muted chlead">${C.role==='relative'?'Prata med lagets tränare och andra anhöriga.':C.youth&&C.role==='player'?'Lagchatten med dina tränare och lagkamrater.':'Lagets chattar, grupper och privata samtal.'}</p>
   ${dmOk||chCanGroup()?`<div class="chnew">${dmOk?`<button class="chnb" id="chdm">${chSvg('dm',18)}Ny chatt</button>`:''}${chCanGroup()?`<button class="chnb" id="chgr">${chSvg('grp',18)}Ny grupp</button>`:''}</div>`:''}
@@ -84,20 +84,23 @@ function chPeopleSheet(mode,conv){
   const L=C.people.filter(p=>(mode==='dm'?p.dm_ok:p.group_ok)&&!inG.has(p.id));
   const title=mode==='dm'?'Ny privat chatt':mode==='group'?'Ny grupp':'Lägg till i gruppen';
   const roleTxt=p=>p.role==='coach'?'Tränare':p.role==='relative'?'Anhörig':p.role==='player'?'Spelare':'';
-  const w=chSheet(title,`${mode==='group'?'<label class="f" for="chgn">Gruppens namn</label><input type="text" id="chgn" maxlength="60" placeholder="t.ex. Cupresan, Målvakter">':''}
+  const qSel=p=>mode==='dm'?'':`<select class="chqs" aria-label="${esc(chWho(p))}: medlem eller utan notiser" hidden><option value="m">Medlem</option><option value="q">Utan notiser</option></select>`;
+  const w=chSheet(title,`${mode==='group'?'<label class="f" for="chgn">Gruppens namn</label><input type="text" id="chgn" maxlength="60" placeholder="t.ex. Cupresan, Målvakter">':''}${mode==='dm'?'':'<p class="fine chqh">Medlemmar får notiser. Välj <b>Utan notiser</b> för den som ska kunna läsa och skriva men inte vara med i gruppen.</p>'}
     <input type="search" id="chpq" class="chpq" placeholder="Sök namn" aria-label="Sök namn" autocomplete="off">
-    <div class="chpl" id="chpl">${L.map(p=>`<label class="chp" data-n="${esc(chWho(p).toLowerCase())}">${mode==='dm'?'':`<input type="checkbox" value="${esc(p.id)}">`}${avHTML(p,'sm')}<span><b>${esc(chWho(p))}</b><small>${roleTxt(p)}</small></span>${mode==='dm'?`<button type="button" class="btn sm" data-dm="${esc(p.id)}">Skriv</button>`:''}</label>`).join('')||'<p class="muted">Det finns ingen här som du kan lägga till.</p>'}</div>
+    <div class="chpl" id="chpl">${L.map(p=>`<label class="chp" data-n="${esc(chWho(p).toLowerCase())}">${mode==='dm'?'':`<input type="checkbox" value="${esc(p.id)}">`}${avHTML(p,'sm')}<span><b>${esc(chWho(p))}</b><small>${roleTxt(p)}</small></span>${qSel(p)}${mode==='dm'?`<button type="button" class="btn sm" data-dm="${esc(p.id)}">Skriv</button>`:''}</label>`).join('')||'<p class="muted">Det finns ingen här som du kan lägga till.</p>'}</div>
     ${mode==='dm'?'':`<div class="lrow chsfoot"><button class="btn pri" id="chsok">${mode==='group'?'Skapa gruppen':'Lägg till'}</button></div>`}<p class="status" id="chsst" role="status"></p>`);
   const q=w.querySelector('#chpq');q.oninput=()=>{const v=q.value.trim().toLowerCase();w.querySelectorAll('.chp').forEach(r=>{r.hidden=!!v&&!r.dataset.n.includes(v)})};
   const st=w.querySelector('#chsst');
+  w.querySelector('#chpl').addEventListener('change',e=>{const i=e.target.closest('.chp input[type=checkbox]');if(!i)return;const s=i.closest('.chp').querySelector('.chqs');if(s)s.hidden=!i.checked});
   w.querySelector('#chpl').addEventListener('click',async e=>{const b=e.target.closest('[data-dm]');if(!b)return;e.preventDefault();b.disabled=true;st.textContent='Öppnar…';
     try{const id=await rpc('chat_dm_open',{p_team:CUR.id,p_user:b.dataset.dm});chSheetClose();location.hash='#c-'+id}catch(x){b.disabled=false;st.textContent=errMsg(x)}});
-  const ok=w.querySelector('#chsok');if(ok)ok.onclick=async()=>{const ids=[...w.querySelectorAll('.chp input:checked')].map(i=>i.value);
-    if(!ids.length){st.textContent='Välj minst en person.';return}
+  const ok=w.querySelector('#chsok');if(ok)ok.onclick=async()=>{const pick=[...w.querySelectorAll('.chp input:checked')].map(i=>({id:i.value,q:(i.closest('.chp').querySelector('.chqs')||{}).value==='q'}));
+    const ids=pick.filter(x=>!x.q).map(x=>x.id),qs=pick.filter(x=>x.q).map(x=>x.id);
+    if(!pick.length){st.textContent='Välj minst en person.';return}
     ok.disabled=true;st.textContent='Sparar…';
     try{if(mode==='group'){const n=w.querySelector('#chgn').value.trim();if(!n){ok.disabled=false;st.textContent='Ge gruppen ett namn.';w.querySelector('#chgn').focus();return}
-        const id=await rpc('chat_group_create',{p_team:CUR.id,p_name:n,p_users:ids});chSheetClose();location.hash='#c-'+id}
-      else{await rpc('chat_group_update',{p_conv:conv.id,p_add:ids});chSheetClose();await chReloadConv()}}
+        const id=await rpc('chat_group_create',{p_team:CUR.id,p_name:n,p_users:ids,p_quiet:qs});chSheetClose();location.hash='#c-'+id}
+      else{await rpc('chat_group_update',{p_conv:conv.id,p_add:ids,p_add_quiet:qs});chSheetClose();await chReloadConv()}}
     catch(x){ok.disabled=false;st.textContent=errMsg(x)}};
 }
 
@@ -286,14 +289,16 @@ async function chImage(file){const V=CHV;if(!V)return;if(!isImgFile(file)){chToa
 
 /* ---------- gruppinfo: namn, medlemmar, lämna/stäng ---------- */
 function chGroupSheet(){const V=CHV,c=V.c,me=ME.profile.id,mgr=chMgr(),boss=mgr||(c.created_by===me&&c.member);
-  const M=c.members||[];
+  const All=c.members||[],M=All.filter(p=>!p.quiet),Q=All.filter(p=>p.quiet);
+  const pRow=p=>`<div class="chp">${avHTML(p,'sm')}<span><b>${esc(chWho(p))}</b><small>${p.id===c.created_by?'Skapade gruppen':''}</small></span>${boss&&p.id!==me?`<button type="button" class="btn sm" data-qt="${esc(p.id)}" data-q="${p.quiet?'':'1'}">${p.quiet?'Gör till medlem':'Utan notiser'}</button><button type="button" class="btn sm" data-rm="${esc(p.id)}">Ta bort</button>`:''}</div>`;
   const w=chSheet('Om gruppen',`${boss?`<label class="f" for="chrn">Namn</label><div class="lrow"><input type="text" id="chrn" maxlength="60" value="${esc(c.name||'')}"><button class="btn sm" id="chrns">Spara</button></div>`:`<p><b>${esc(c.name||'')}</b></p>`}
-    <h3 class="chh">Medlemmar (${M.length})</h3><div class="chpl">${M.map(p=>`<div class="chp">${avHTML(p,'sm')}<span><b>${esc(chWho(p))}</b><small>${p.id===c.created_by?'Skapade gruppen':''}</small></span>${boss&&p.id!==me?`<button type="button" class="btn sm" data-rm="${esc(p.id)}">Ta bort</button>`:''}</div>`).join('')}</div>
-    <div class="lrow chsfoot">${boss&&c.can_post?'<button class="btn sm" id="chadd">+ Lägg till</button>':''}${c.member?'<button class="btn sm" id="chlv">Lämna gruppen</button>':''}${mgr||c.created_by===me?'<button class="btn sm danger" id="chcl">Stäng gruppen</button>':''}</div><p class="status" id="chgst" role="status"></p>`);
+    ${c.quiet?'<p class="fine chqh">Du kan läsa och skriva här, men du är inte medlem och får inga notiser från gruppen.</p>':''}<h3 class="chh">Medlemmar (${M.length})</h3><div class="chpl">${M.map(pRow).join('')}</div>${Q.length?`<h3 class="chh">Läser och skriver utan notiser (${Q.length})</h3><div class="chpl">${Q.map(pRow).join('')}</div>`:''}
+    <div class="lrow chsfoot">${boss&&c.can_post?'<button class="btn sm" id="chadd">+ Lägg till</button>':''}${c.member?`<button class="btn sm" id="chlv">${c.quiet?'Lämna chatten':'Lämna gruppen'}</button>`:''}${mgr||c.created_by===me?'<button class="btn sm danger" id="chcl">Stäng gruppen</button>':''}</div><p class="status" id="chgst" role="status"></p>`);
   const st=w.querySelector('#chgst');
   const go=async(f,done)=>{st.textContent='Sparar…';try{await f();if(done)done();else{chSheetClose();await chReloadConv()}}catch(x){st.textContent=errMsg(x)}};
   const rs=w.querySelector('#chrns');if(rs)rs.onclick=()=>go(()=>rpc('chat_group_update',{p_conv:c.id,p_name:w.querySelector('#chrn').value}));
   w.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Säker?';return}go(()=>rpc('chat_group_update',{p_conv:c.id,p_remove:[b.dataset.rm]}))});
+  w.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>go(()=>rpc('chat_group_update',b.dataset.q?{p_conv:c.id,p_add_quiet:[b.dataset.qt]}:{p_conv:c.id,p_add:[b.dataset.qt]})));
   const ad=w.querySelector('#chadd');if(ad)ad.onclick=()=>{chSheetClose();chPeopleSheet('add',c)};
   const lv=w.querySelector('#chlv');if(lv)lv.onclick=()=>{if(!lv.dataset.c){lv.dataset.c=1;lv.textContent='Säker? Klicka igen';return}
     go(()=>rpc('chat_group_update',{p_conv:c.id,p_remove:[me]}),()=>{chSheetClose();CH=null;NOTE='Du har lämnat gruppen.';location.hash='#chatt'})};
