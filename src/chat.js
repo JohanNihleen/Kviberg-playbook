@@ -214,11 +214,12 @@ function chLightbox(u){const w=document.createElement('div');w.className='chlb';
   w.onclick=()=>w.remove();document.body.appendChild(w)}
 function chActions(m,anchor){const V=CHV,c=V.c,canR=c.can_post,canRep=!m.mine&&!m.sys,canBlk=canRep&&m.by&&m.by.id;
   const w=chSheet('Meddelande',`${canR?`<div class="chemo">${CHE.map(x=>`<button type="button" data-e="${x}" aria-label="Reagera med ${x}">${x}</button>`).join('')}</div>`:''}
-    <div class="chact">${canR?'<button type="button" data-a="reply">↩︎ Svara</button>':''}${m.body?'<button type="button" data-a="copy">⧉ Kopiera text</button>':''}${m.can_edit?'<button type="button" data-a="edit">✎ Redigera</button>':''}${m.can_delete?`<button type="button" data-a="del" class="dng">🗑 ${m.mine?'Ta bort':'Ta bort (som tränare)'}</button>`:''}${canRep?'<button type="button" data-a="rep" class="dng">⚑ Anmäl till tränarna</button>':''}${canBlk?`<button type="button" data-a="blk" class="dng">⊘ Blockera ${esc(m.by.first_name||'personen')}</button>`:''}</div><p class="status" id="chast" role="status"></p>`);
+    <div class="chact">${canR?'<button type="button" data-a="reply">↩︎ Svara</button>':''}${chFeedOk(m)?'<button type="button" data-a="feed">＋ Lägg i flödet</button>':''}${m.body?'<button type="button" data-a="copy">⧉ Kopiera text</button>':''}${m.can_edit?'<button type="button" data-a="edit">✎ Redigera</button>':''}${m.can_delete?`<button type="button" data-a="del" class="dng">🗑 ${m.mine?'Ta bort':'Ta bort (som tränare)'}</button>`:''}${canRep?'<button type="button" data-a="rep" class="dng">⚑ Anmäl till tränarna</button>':''}${canBlk?`<button type="button" data-a="blk" class="dng">⊘ Blockera ${esc(m.by.first_name||'personen')}</button>`:''}</div><p class="status" id="chast" role="status"></p>`);
   w.querySelector('.chsp').classList.add('small');
   w.addEventListener('click',async e=>{const st=w.querySelector('#chast');
     const em=e.target.closest('[data-e]');if(em){chSheetClose();const mine=(m.reactions||[]).find(r=>r.e===em.dataset.e&&r.mine);chReact(m,em.dataset.e,!mine);return}
     const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='feed'){st.textContent='Hämtar bilden…';try{await chToFeed(m)}catch(x){st.textContent='Kunde inte hämta bilden – försök igen.'}return}
     if(a==='reply'){chSheetClose();V.edit=null;V.reply=m;chCtx();$('#chin').focus();return}
     if(a==='copy'){try{await navigator.clipboard.writeText(m.body);st.textContent='Kopierat.'}catch(x){st.textContent='Kunde inte kopiera.'}return}
     if(a==='edit'){chSheetClose();V.reply=null;V.edit=m;const i=$('#chin');i.value=m.body;chGrow(i);chCtx();i.focus();return}
@@ -275,8 +276,18 @@ async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)r
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
     else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(V.card&&!extra?{p_card:{k:V.card.k,id:V.card.id}}:{}),...(extra||{})});V.reply=null;if(!extra)chCardSet(null);pushSend('chat',mid)}
-    inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
-  catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
+    inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight;return true}
+  catch(x){chToast(errMsg(x));return false}finally{V.sending=false;if(btn)btn.disabled=false}}
+/* egen bild i chatten -> uppladdningssidan för flödet, med bilden redan vald (och texten som beskrivning) */
+const chFeedOk=m=>!!(m&&m.mine&&m.img&&ROLE&&ROLE!=='relative'&&!(VD&&CUR&&VD.team===CUR.id&&VD.can_upload===false));
+async function chToFeed(m){const u=(await chSigned([m.img]))[m.img];if(!u)throw new Error('no_url');
+  const r=await fetch(u);if(!r.ok)throw new Error('fetch');const b=await r.blob();
+  const f=new File([b],'Bild från chatten.jpg',{type:b.type||'image/jpeg',lastModified:m.at?new Date(m.at).getTime():Date.now()});
+  chSheetClose();UPICK={files:[f],extra:m.body?{description:m.body.slice(0,2000)}:{}};UFROM=location.hash;location.hash='#videor-ny'}
+function chToastFeed(m){const c=$('.chcomp');if(!c||!chFeedOk(m))return;chToast('Bilden är skickad.');const s=c.querySelector('.chtoast');if(!s)return;
+  s.classList.add('ok');const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='Lägg även i flödet';
+  b.onclick=async()=>{b.disabled=true;b.textContent='Hämtar…';try{await chToFeed(m)}catch(x){b.disabled=false;b.textContent='Lägg även i flödet';chToast('Kunde inte hämta bilden – försök igen.')}};
+  s.append(' ',b);clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),10000)}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}
 async function chImage(file){const V=CHV;if(!V)return;if(!isImgFile(file)){chToast('Välj en bild (JPG, PNG eller HEIC).');return}
   const lab=$('.chimgb');if(lab)lab.classList.add('busy');chToast('Laddar upp bilden…');
@@ -284,7 +295,7 @@ async function chImage(file){const V=CHV;if(!V)return;if(!isImgFile(file)){chToa
     const rnd=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);
     const path=`${CUR.id}/${V.id}/${ME.profile.id}/${rnd}.jpg`;
     const{error}=await SB.storage.from('chat').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
-    await chSend({p_image:path,p_w:w,p_h:h});const t=$('.chtoast');if(t)t.remove()}
+    const ok=await chSend({p_image:path,p_w:w,p_h:h});const t=$('.chtoast');if(t)t.remove();if(ok)chToastFeed({img:path,mine:true,at:new Date().toISOString(),body:''})}
   catch(x){chToast(x&&x.code?errMsg(x):'Bilden kunde inte skickas – försök igen.')}finally{if(lab)lab.classList.remove('busy')}}
 
 /* ---------- gruppinfo: namn, medlemmar, lämna/stäng ---------- */

@@ -324,16 +324,17 @@ function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.va
 function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim(),...(()=>{const p=pCollect($('#vdesc'+s).value);return p?{people:p}:{}})()}}
 
 /* ---------- uppladdning: flera filer, kö som laddar upp en i taget ---------- */
-let UFROM=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null,UPUB=false;
+let UFROM=null,UPICK=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null,UPUB=false;
 const uqEdit=()=>UQ.filter(x=>x.st==='edit');
 async function uploadPage(){
   if(!ME||!ROLE){location.hash='#videor';return}
-  const fromF=UFROM&&/^#(feed|vf)/.test(UFROM)?UFROM:null;
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?'← Tillbaka till flödet':'← Media'}</a><h1>Lägg till video eller bild</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
+  const fromF=UFROM&&/^#(feed|vf|c-)/.test(UFROM)?UFROM:null;
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?(fromF.startsWith('#c-')?'← Tillbaka till chatten':'← Tillbaka till flödet'):'← Media'}</a><h1>Lägg till video eller bild</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
   if(!VD||VD.team!==CUR.id){try{VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id}catch(e){$('#vu').textContent=errMsg(e);return}}
   if(location.hash!=='#videor-ny')return;
-  if(VD.can_upload===false){$('#vu').innerHTML='<p class="note">I ungdomslag (U13 och yngre) laddar tränarna upp bilder och videor.</p>';return}
+  if(VD.can_upload===false){UPICK=null;$('#vu').innerHTML='<p class="note">I ungdomslag (U13 och yngre) laddar tränarna upp bilder och videor.</p>';return}
   if(!UP&&!URUN)vOpfsClean();
+  if(UPICK){const p=UPICK;UPICK=null;return vPick(p.files,p.extra)}
   renderUpload();
 }
 function vFree(){const D=VD;if(!D)return'';const free=Math.max(0,D.quota_gb*1073741824-D.used_bytes);return`Ledigt utrymme: ${fmtBytes(free)} av ${D.quota_gb} GB.`}
@@ -405,10 +406,10 @@ async function vDur(x){let dur=0;
   try{const M=await mb(),inp=new M.Input({source:new M.BlobSource(x.file),formats:M.ALL_FORMATS});dur=await inp.computeDuration();inp.dispose&&inp.dispose()}catch(e){}
   if(!dur){dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration||0);v.onerror=()=>r(0);v.src=x.url})}
   return dur&&isFinite(dur)?dur:0}
-async function vPick(files){
+async function vPick(files,extra){
   uqSync();const one=!uqEdit().length&&files.length===1;
   const xs=files.map(file=>{const d=new Date(file.lastModified||Date.now()),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    return{k:++UK,st:'edit',file,img:isImgFile(file),url:URL.createObjectURL(file),title:file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,120),kind:'match',played_on:iso,opponent:'',description:'',dur:0,s0:0,s1:0,open:one}});
+    return{k:++UK,st:'edit',file,img:isImgFile(file),url:URL.createObjectURL(file),title:file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,120),kind:'match',played_on:iso,opponent:'',description:'',dur:0,s0:0,s1:0,open:one,...(extra||{})}});
   UQ.push(...xs);renderUpload();
   for(const x of xs){if(x.img){const d=await imgDims(x.url);if(!UQ.includes(x)||x.st!=='edit')continue;if(!d){x.bad=true;renderUpload();continue}x.iw=d[0];x.ih=d[1];const i=$('#vi-'+x.k);if(i)i.innerHTML=uqInfo(x);continue}
     const dur=await vDur(x);if(!UQ.includes(x)||x.st!=='edit')continue;
@@ -689,7 +690,7 @@ function vdBind(){const svg=$('#vdraw');if(!svg)return;let cur=null;
     cur=null;vdRender();vdBarState()};
   svg.onpointerup=end;svg.onpointercancel=end}
 
-addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null});
+addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null;if(location.hash!=='#videor-ny')UPICK=null});
 /* ta bort någon från "Med i videon" */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-unpp]');if(!b||!VP||!b.closest('#vppl'))return;
   if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Ta bort?';return}

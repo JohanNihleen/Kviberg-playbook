@@ -1619,12 +1619,14 @@ html[data-design=match] .nfr{border-radius:16px}
 /* chattbubblor: andras lite ljusare grå (mörkt läge), mina lite dovare röd – gäller båda designerna */
 html .chm:not(.me):not(.gone) .chbub{background:light-dark(#fff,#2f2f2f)}
 html .chm.me:not(.gone) .chbub{background:color-mix(in oklab,var(--red) 64%,#2a2a2a)}
-</style>
 /* gruppchatt: deltagare utan notiser */
 .chp .chqs{flex:none;width:auto;min-height:32px;padding:4px 6px;font-size:13px;border-radius:8px}
 .chp .chqs[hidden]{display:none}
 .chqh{margin:6px 0 10px}
 .chqm{flex:none;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
+/* chatt: lägg egen bild i flödet */
+.chtoast.ok{color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
 </head>
 <body>
 <div id="splash" role="img" aria-label="Kvibergs HK e-Playbook – För din utveckling och kärlek till sporten">
@@ -3213,16 +3215,17 @@ function vFieldsBind(s=''){const k=$('#vk'+s),o=$('#vow'+s),f=()=>{o.hidden=k.va
 function vFieldsRead(s=''){const k=$('#vk'+s).value;return{title:$('#vt'+s).value.trim(),kind:k,played_on:$('#vd'+s).value||'',opponent:k==='match'?$('#vo'+s).value.trim():'',description:$('#vdesc'+s).value.trim(),...(()=>{const p=pCollect($('#vdesc'+s).value);return p?{people:p}:{}})()}}
 
 /* ---------- uppladdning: flera filer, kö som laddar upp en i taget ---------- */
-let UFROM=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null,UPUB=false;
+let UFROM=null,UPICK=null,UQ=[],URUN=false,UK=0,UMAIL={on:false,msg:''},UTERMS=false,VTERMS=false,YTF=null,UPUB=false;
 const uqEdit=()=>UQ.filter(x=>x.st==='edit');
 async function uploadPage(){
   if(!ME||!ROLE){location.hash='#videor';return}
-  const fromF=UFROM&&/^#(feed|vf)/.test(UFROM)?UFROM:null;
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?'← Tillbaka till flödet':'← Media'}</a><h1>Lägg till video eller bild</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
+  const fromF=UFROM&&/^#(feed|vf|c-)/.test(UFROM)?UFROM:null;
+  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?(fromF.startsWith('#c-')?'← Tillbaka till chatten':'← Tillbaka till flödet'):'← Media'}</a><h1>Lägg till video eller bild</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
   if(!VD||VD.team!==CUR.id){try{VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id}catch(e){$('#vu').textContent=errMsg(e);return}}
   if(location.hash!=='#videor-ny')return;
-  if(VD.can_upload===false){$('#vu').innerHTML='<p class="note">I ungdomslag (U13 och yngre) laddar tränarna upp bilder och videor.</p>';return}
+  if(VD.can_upload===false){UPICK=null;$('#vu').innerHTML='<p class="note">I ungdomslag (U13 och yngre) laddar tränarna upp bilder och videor.</p>';return}
   if(!UP&&!URUN)vOpfsClean();
+  if(UPICK){const p=UPICK;UPICK=null;return vPick(p.files,p.extra)}
   renderUpload();
 }
 function vFree(){const D=VD;if(!D)return'';const free=Math.max(0,D.quota_gb*1073741824-D.used_bytes);return`Ledigt utrymme: ${fmtBytes(free)} av ${D.quota_gb} GB.`}
@@ -3294,10 +3297,10 @@ async function vDur(x){let dur=0;
   try{const M=await mb(),inp=new M.Input({source:new M.BlobSource(x.file),formats:M.ALL_FORMATS});dur=await inp.computeDuration();inp.dispose&&inp.dispose()}catch(e){}
   if(!dur){dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration||0);v.onerror=()=>r(0);v.src=x.url})}
   return dur&&isFinite(dur)?dur:0}
-async function vPick(files){
+async function vPick(files,extra){
   uqSync();const one=!uqEdit().length&&files.length===1;
   const xs=files.map(file=>{const d=new Date(file.lastModified||Date.now()),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    return{k:++UK,st:'edit',file,img:isImgFile(file),url:URL.createObjectURL(file),title:file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,120),kind:'match',played_on:iso,opponent:'',description:'',dur:0,s0:0,s1:0,open:one}});
+    return{k:++UK,st:'edit',file,img:isImgFile(file),url:URL.createObjectURL(file),title:file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,120),kind:'match',played_on:iso,opponent:'',description:'',dur:0,s0:0,s1:0,open:one,...(extra||{})}});
   UQ.push(...xs);renderUpload();
   for(const x of xs){if(x.img){const d=await imgDims(x.url);if(!UQ.includes(x)||x.st!=='edit')continue;if(!d){x.bad=true;renderUpload();continue}x.iw=d[0];x.ih=d[1];const i=$('#vi-'+x.k);if(i)i.innerHTML=uqInfo(x);continue}
     const dur=await vDur(x);if(!UQ.includes(x)||x.st!=='edit')continue;
@@ -3578,7 +3581,7 @@ function vdBind(){const svg=$('#vdraw');if(!svg)return;let cur=null;
     cur=null;vdRender();vdBarState()};
   svg.onpointerup=end;svg.onpointercancel=end}
 
-addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null});
+addEventListener('hashchange',()=>{if(location.hash!=='#videor-ny'&&!/^#(feed|vf)/.test(location.hash))UFROM=null;if(location.hash!=='#videor-ny')UPICK=null});
 /* ta bort någon från "Med i videon" */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-unpp]');if(!b||!VP||!b.closest('#vppl'))return;
   if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Ta bort?';return}
@@ -4189,11 +4192,12 @@ function chLightbox(u){const w=document.createElement('div');w.className='chlb';
   w.onclick=()=>w.remove();document.body.appendChild(w)}
 function chActions(m,anchor){const V=CHV,c=V.c,canR=c.can_post,canRep=!m.mine&&!m.sys,canBlk=canRep&&m.by&&m.by.id;
   const w=chSheet('Meddelande',`${canR?`<div class="chemo">${CHE.map(x=>`<button type="button" data-e="${x}" aria-label="Reagera med ${x}">${x}</button>`).join('')}</div>`:''}
-    <div class="chact">${canR?'<button type="button" data-a="reply">↩︎ Svara</button>':''}${m.body?'<button type="button" data-a="copy">⧉ Kopiera text</button>':''}${m.can_edit?'<button type="button" data-a="edit">✎ Redigera</button>':''}${m.can_delete?`<button type="button" data-a="del" class="dng">🗑 ${m.mine?'Ta bort':'Ta bort (som tränare)'}</button>`:''}${canRep?'<button type="button" data-a="rep" class="dng">⚑ Anmäl till tränarna</button>':''}${canBlk?`<button type="button" data-a="blk" class="dng">⊘ Blockera ${esc(m.by.first_name||'personen')}</button>`:''}</div><p class="status" id="chast" role="status"></p>`);
+    <div class="chact">${canR?'<button type="button" data-a="reply">↩︎ Svara</button>':''}${chFeedOk(m)?'<button type="button" data-a="feed">＋ Lägg i flödet</button>':''}${m.body?'<button type="button" data-a="copy">⧉ Kopiera text</button>':''}${m.can_edit?'<button type="button" data-a="edit">✎ Redigera</button>':''}${m.can_delete?`<button type="button" data-a="del" class="dng">🗑 ${m.mine?'Ta bort':'Ta bort (som tränare)'}</button>`:''}${canRep?'<button type="button" data-a="rep" class="dng">⚑ Anmäl till tränarna</button>':''}${canBlk?`<button type="button" data-a="blk" class="dng">⊘ Blockera ${esc(m.by.first_name||'personen')}</button>`:''}</div><p class="status" id="chast" role="status"></p>`);
   w.querySelector('.chsp').classList.add('small');
   w.addEventListener('click',async e=>{const st=w.querySelector('#chast');
     const em=e.target.closest('[data-e]');if(em){chSheetClose();const mine=(m.reactions||[]).find(r=>r.e===em.dataset.e&&r.mine);chReact(m,em.dataset.e,!mine);return}
     const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='feed'){st.textContent='Hämtar bilden…';try{await chToFeed(m)}catch(x){st.textContent='Kunde inte hämta bilden – försök igen.'}return}
     if(a==='reply'){chSheetClose();V.edit=null;V.reply=m;chCtx();$('#chin').focus();return}
     if(a==='copy'){try{await navigator.clipboard.writeText(m.body);st.textContent='Kopierat.'}catch(x){st.textContent='Kunde inte kopiera.'}return}
     if(a==='edit'){chSheetClose();V.reply=null;V.edit=m;const i=$('#chin');i.value=m.body;chGrow(i);chCtx();i.focus();return}
@@ -4250,8 +4254,18 @@ async function chSend(extra){const V=CHV,inp=$('#chin');if(!V||!inp||V.sending)r
   try{
     if(V.edit){await rpc('chat_edit',{p_id:V.edit.id,p_body:body});V.edit=null}
     else{const ms=mCollect(inp);const mid=await rpc('chat_send',{p_conv:V.id,p_body:body,p_reply:V.reply?V.reply.id:null,p_mentions:ms.length?ms:null,...(V.card&&!extra?{p_card:{k:V.card.k,id:V.card.id}}:{}),...(extra||{})});V.reply=null;if(!extra)chCardSet(null);pushSend('chat',mid)}
-    inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight}
-  catch(x){chToast(errMsg(x))}finally{V.sending=false;if(btn)btn.disabled=false}}
+    inp.value='';mReset(inp);chGrow(inp);chCtx();await chFetchNew(false);const b=$('#chmsgs');if(b)b.scrollTop=b.scrollHeight;return true}
+  catch(x){chToast(errMsg(x));return false}finally{V.sending=false;if(btn)btn.disabled=false}}
+/* egen bild i chatten -> uppladdningssidan för flödet, med bilden redan vald (och texten som beskrivning) */
+const chFeedOk=m=>!!(m&&m.mine&&m.img&&ROLE&&ROLE!=='relative'&&!(VD&&CUR&&VD.team===CUR.id&&VD.can_upload===false));
+async function chToFeed(m){const u=(await chSigned([m.img]))[m.img];if(!u)throw new Error('no_url');
+  const r=await fetch(u);if(!r.ok)throw new Error('fetch');const b=await r.blob();
+  const f=new File([b],'Bild från chatten.jpg',{type:b.type||'image/jpeg',lastModified:m.at?new Date(m.at).getTime():Date.now()});
+  chSheetClose();UPICK={files:[f],extra:m.body?{description:m.body.slice(0,2000)}:{}};UFROM=location.hash;location.hash='#videor-ny'}
+function chToastFeed(m){const c=$('.chcomp');if(!c||!chFeedOk(m))return;chToast('Bilden är skickad.');const s=c.querySelector('.chtoast');if(!s)return;
+  s.classList.add('ok');const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='Lägg även i flödet';
+  b.onclick=async()=>{b.disabled=true;b.textContent='Hämtar…';try{await chToFeed(m)}catch(x){b.disabled=false;b.textContent='Lägg även i flödet';chToast('Kunde inte hämta bilden – försök igen.')}};
+  s.append(' ',b);clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),10000)}
 function chToast(t){const c=$('.chcomp')||$('#chl');if(!c)return;let s=c.querySelector('.chtoast');if(!s){s=document.createElement('p');s.className='chtoast';s.setAttribute('role','alert');c.prepend(s)}s.textContent=t;clearTimeout(chToast.t);chToast.t=setTimeout(()=>s.remove(),5000)}
 async function chImage(file){const V=CHV;if(!V)return;if(!isImgFile(file)){chToast('Välj en bild (JPG, PNG eller HEIC).');return}
   const lab=$('.chimgb');if(lab)lab.classList.add('busy');chToast('Laddar upp bilden…');
@@ -4259,7 +4273,7 @@ async function chImage(file){const V=CHV;if(!V)return;if(!isImgFile(file)){chToa
     const rnd=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);
     const path=`${CUR.id}/${V.id}/${ME.profile.id}/${rnd}.jpg`;
     const{error}=await SB.storage.from('chat').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
-    await chSend({p_image:path,p_w:w,p_h:h});const t=$('.chtoast');if(t)t.remove()}
+    const ok=await chSend({p_image:path,p_w:w,p_h:h});const t=$('.chtoast');if(t)t.remove();if(ok)chToastFeed({img:path,mine:true,at:new Date().toISOString(),body:''})}
   catch(x){chToast(x&&x.code?errMsg(x):'Bilden kunde inte skickas – försök igen.')}finally{if(lab)lab.classList.remove('busy')}}
 
 /* ---------- gruppinfo: namn, medlemmar, lämna/stäng ---------- */
