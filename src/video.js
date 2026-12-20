@@ -121,7 +121,7 @@ async function vThumbs(){document.querySelectorAll('[data-yt]').forEach(e=>{if(!
 async function vRemove(v){if(!v.yt)try{await SB.storage.from('videos').remove([v.path,thumbPath(v)])}catch(e){}await rpc('video_delete',{p_id:v.id})}
 
 /* ---------- spelare ---------- */
-function vLeave(){vfLeave();if(VP){vSendPos(true);if(VP.raf)cancelAnimationFrame(VP.raf);if(VP.ro)VP.ro.disconnect();VP=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function vLeave(){vfLeave();document.documentElement.classList.remove('vupon');if(VP){vSendPos(true);if(VP.raf)cancelAnimationFrame(VP.raf);if(VP.ro)VP.ro.disconnect();VP=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 async function videoPlay(arg){
   const[id,atS]=String(arg).split('@'),at0=atS!=null&&isFinite(+atS)?+atS:null;
   if(!VD||VD.team!==CUR.id||!VD.videos.some(v=>v.id===id)){try{await vLoad()}catch(e){NOTE='Kunde inte öppna videon. '+errMsg(e);location.hash='#videor';return}}
@@ -329,7 +329,9 @@ const uqEdit=()=>UQ.filter(x=>x.st==='edit');
 async function uploadPage(){
   if(!ME||!ROLE){location.hash='#videor';return}
   const fromF=UFROM&&/^#(feed|vf|c-)/.test(UFROM)?UFROM:null;
-  root.innerHTML=header()+`<main class="g"><div class="wrap narrow"><a class="back" href="${fromF?esc(fromF):'#videor'}">${fromF?(fromF.startsWith('#c-')?'← Tillbaka till chatten':'← Tillbaka till flödet'):'← Media'}</a><h1>Lägg till video eller bild</h1><div id="vu"><p class="muted">Laddar…</p></div></div></main>`;bindHeader();
+  /* samma mörka helskärm som flödet, utan sidhuvud: bara ✕ tillbaka dit man kom ifrån */
+  document.documentElement.classList.add('vupon');
+  root.innerHTML=`<div class="vfeed vupl" id="vupl" role="region" aria-label="Lägg till video eller bild"><div class="vftop"><a class="vfx" href="${fromF?esc(fromF):'#videor'}" aria-label="${fromF?(fromF.startsWith('#c-')?'Stäng och gå tillbaka till chatten':'Stäng och gå tillbaka till flödet'):'Stäng och gå tillbaka till Media'}">✕</a><h1 class="vfh">Lägg till video eller bild</h1><span class="vupsp" aria-hidden="true"></span></div><div class="vupw"><div id="vu"><p class="muted">Laddar…</p></div></div></div>`;
   if(!VD||VD.team!==CUR.id){try{VD=await rpc('videos_list',{p_team:CUR.id});VD.team=CUR.id}catch(e){$('#vu').textContent=errMsg(e);return}}
   if(location.hash!=='#videor-ny')return;
   if(VD.can_upload===false){UPICK=null;$('#vu').innerHTML='<p class="note">I ungdomslag (U13 och yngre) laddar tränarna upp bilder och videor.</p>';return}
@@ -339,7 +341,9 @@ async function uploadPage(){
 }
 function vFree(){const D=VD;if(!D)return'';const free=Math.max(0,D.quota_gb*1073741824-D.used_bytes);return`Ledigt utrymme: ${fmtBytes(free)} av ${D.quota_gb} GB.`}
 function uqInfo(x){if(x.img)return fmtBytes(x.file.size)+(x.bad?' · <b class="err">Går inte att läsa som bild – spara den som JPEG och försök igen</b>':x.iw?` · bild ${x.iw}×${x.ih}`:' · läser bilden…');return fmtBytes(x.file.size)+(x.bad?' · <b class="err">Går inte att läsa som video – ta bort den</b>':x.dur?' · '+fmtDur(x.dur)+((x.s0>0.5||x.s1<x.dur-0.5)?' · klippt till '+fmtDur(x.s1-x.s0):''):' · läser videon…')}
-function uqCard(x){const s='-'+x.k;return`<section class="panel vitem" data-k="${x.k}"><div class="vih">${x.img&&!x.bad?`<img class="uqimg" src="${esc(x.url)}" alt="">`:''}<div class="mt"><b>${esc(x.file.name)}</b><div class="fine" id="vi${s}">${uqInfo(x)}</div></div>
+function uqHero(x){const by=ME&&ME.profile?[ME.profile.first_name,ME.profile.last_name].filter(Boolean).join(' '):'';
+  return`<div class="uqhero"><img src="${esc(x.url)}" alt="Förhandsvisning av ${esc(x.file.name)}"><div class="uqcap" aria-hidden="true"><p class="vfby">${esc(by)}</p><h2>${esc(x.title||'')}</h2><p class="vfdesc">${esc(x.description||'')}</p></div><span class="uqtag">Så syns den i flödet</span></div>`}
+function uqCard(x){const s='-'+x.k;return`<section class="panel vitem${x.img&&!x.bad?' hasimg':''}" data-k="${x.k}">${x.img&&!x.bad?uqHero(x):''}<div class="vih"><div class="mt"><b>${esc(x.file.name)}</b><div class="fine" id="vi${s}">${uqInfo(x)}</div></div>
   ${x.bad||x.img?'':`<button class="btn sm" data-act="trim"${x.dur?'':' disabled'} aria-expanded="${x.open?'true':'false'}">Klipp</button>`}<button class="btn sm" data-act="rm" aria-label="Ta bort ${esc(x.file.name)}">Ta bort</button></div>
   ${x.bad?'':vFields(x,s)}<div id="vtrim${s}"></div></section>`}
 function uqSync(){for(const x of uqEdit()){if(x.bad)continue;const s='-'+x.k;if($('#vt'+s))Object.assign(x,vFieldsRead(s))}
@@ -349,17 +353,19 @@ function renderUpload(msg){
   const box=$('#vu');if(!box)return;uqSync();
   const D=VD||{},E=uqEdit(),n=E.length;
   box.innerHTML=`<div id="vqueue"></div>${D.terms_ok||VTERMS?'':`<section class="panel vterms"><h3>Innan du laddar upp</h3><p>Ladda bara upp film där spelarna – och för barn och ungdomar deras vårdnadshavare – vet att laget filmar. Videorna syns bara för inloggade i laget, aldrig via lagkoden, och spelare kan inte ladda ner dem.</p><label class="chk"><input type="checkbox" id="vterms"${UTERMS?' checked':''}> Jag har läst och förstått</label></section>`}
-  <section class="panel"><p class="fine"><span id="vfree">${vFree()}</span> Videorna komprimeras till 720p i din webbläsare innan de laddas upp (ca 0,5 GB per timme). Max 2 timmar per video. Bilder förminskas till högst 2048 pixlar. Du kan välja flera filer på en gång – de laddas upp en i taget.</p>
-  <label class="vdrop" id="vdrop"><input type="file" id="vfile" accept="video/*,image/*" multiple><span>${n?'Lägg till fler filer':'Välj videor eller bilder'}</span><small>eller dra och släpp dem här</small></label></section>
-  <section class="panel" id="ytp"><h3>Länka en YouTube-video</h3><p class="fine">Klistra in länken – videon spelas från YouTube och tar ingen lagring. Den måste vara offentlig eller olistad och tillåta inbäddning.</p>
-  <div class="lrow ytrow"><input type="url" id="yturl" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube-länk" value="${esc(YTF?YTF.url:'')}"><button class="btn" id="ytok">Hämta</button></div><div class="status" id="ytst0" role="status"></div><div id="ytbox"></div></section>
   <div id="vitems">${E.map(uqCard).join('')}</div>
+  <section class="panel vdropp${n?' sm':''}"><label class="vdrop" id="vdrop"><input type="file" id="vfile" accept="video/*,image/*" multiple><i class="vdpl" aria-hidden="true">+</i><span>${n?'Lägg till fler filer':'Välj videor eller bilder'}</span><small>eller dra och släpp dem här</small></label>
+  <p class="fine"><span id="vfree">${vFree()}</span> Videorna komprimeras till 720p i din webbläsare innan de laddas upp (ca 0,5 GB per timme). Max 2 timmar per video. Bilder förminskas till högst 2048 pixlar. Du kan välja flera filer på en gång – de laddas upp en i taget.</p></section>
   <section class="panel" id="vmeta"${n?'':' hidden'}>
   ${isMgr()?`<label class="chk"><input type="checkbox" id="vpub0"${UPUB?' checked':''}> Publikt – ${n>1?'filerna':'filen'} syns även för lagets anhöriga</label>`:''}
   ${D.can_notify===false?'':`<label class="chk"><input type="checkbox" id="vmail0"${UMAIL.on?' checked':''}> Mejla laget när ${n>1?'allt är klart (ett mejl per fil)':E[0]&&E[0].img?'bilden är uppladdad':'videon är klar'}</label><textarea id="vmtx0" rows="2" maxlength="1000"${UMAIL.on?'':' hidden'} aria-label="Egen text i mejlet (valfri)" placeholder="Egen text i mejlet (valfri), t.ex. Titta på andra halvlek före torsdag.">${esc(UMAIL.msg)}</textarea>`}
-  <div class="lrow" style="margin-top:16px"><button class="btn pri" id="vgo">${URUN?(n>1?`Lägg till ${n} i kön`:'Lägg till i kön'):n>1?`Ladda upp alla ${n}`:'Ladda upp'}</button></div><div class="status" id="vust" role="status">${esc(msg||'')}</div></section>`;
+  <div class="lrow" style="margin-top:16px"><button class="btn pri" id="vgo">${URUN?(n>1?`Lägg till ${n} i kön`:'Lägg till i kön'):n>1?`Ladda upp alla ${n}`:'Ladda upp'}</button></div><div class="status" id="vust" role="status">${esc(msg||'')}</div></section>
+  <section class="panel" id="ytp"><h3>Länka en YouTube-video</h3><p class="fine">Klistra in länken – videon spelas från YouTube och tar ingen lagring. Den måste vara offentlig eller olistad och tillåta inbäddning.</p>
+  <div class="lrow ytrow"><input type="url" id="yturl" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube-länk" value="${esc(YTF?YTF.url:'')}"><button class="btn" id="ytok">Hämta</button></div><div class="status" id="ytst0" role="status"></div><div id="ytbox"></div></section>`;
   renderQueue();
-  for(const x of E){if(x.bad)continue;vFieldsBind('-'+x.k);if(x.open&&x.dur)vTrimUI(x)}
+  for(const x of E){if(x.bad)continue;vFieldsBind('-'+x.k);if(x.open&&x.dur)vTrimUI(x);
+    const cap=document.querySelector(`.vitem[data-k="${x.k}"] .uqcap`);if(cap){const t=$('#vt-'+x.k),d=$('#vdesc-'+x.k);
+      t.addEventListener('input',()=>{cap.querySelector('h2').textContent=t.value});d.addEventListener('input',()=>{cap.querySelector('.vfdesc').textContent=d.value})}}
   const fi=$('#vfile'),dz=$('#vdrop');fi.onchange=()=>{const f=[...fi.files];fi.value='';if(f.length)vPick(f)};
   dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');
   dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');const f=[...e.dataTransfer.files];if(f.length)vPick(f)};

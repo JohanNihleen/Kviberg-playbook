@@ -1465,4 +1465,48 @@ html .chm.me:not(.gone) .chbub{background:color-mix(in oklab,var(--red) 64%,#2a2
 .chqm{flex:none;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
 /* chatt: lägg egen bild i flödet */
 .chtoast.ok{color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* uppladdning i flödets stil: mörk helskärm utan sidhuvud */
+html.vupon,html.vupon body{overflow:hidden;overscroll-behavior:none}
+.vupl{color-scheme:dark;--bg:#1c1c1e;--ink:#f2f2f2;--muted:#a1a1a6;--line:#38383a;--panel:#1c1c1e;--card:#161618;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.vupl .vftop{position:sticky;background:linear-gradient(#000 55%,rgba(0,0,0,0))}
+.vupl .vfh{margin:0;font:600 15px/1.2 var(--fb);opacity:1;color:#fff}
+.vupsp{width:36px;flex:none}
+.vupw{max-width:560px;margin:0 auto;padding:6px 12px calc(40px + env(safe-area-inset-bottom))}
+.vupl .panel{background:#141416;border:1px solid #2a2a2d;border-radius:18px;color:#f2f2f2}
+.vupl .panel h3{color:#fff;font-family:var(--fb);font-size:16px}
+.vupl .fine,.vupl .muted,.vupl .vdrop small{color:#a1a1a6}
+.vupl label.f{color:#d6d6d8;font-size:13px}
+.vupl :is(input[type=text],input[type=url],input[type=date],select,textarea){background:#1f1f22;border:1px solid #38383a;color:#fff;border-radius:12px}
+.vupl input[type=url]{padding:8px 10px;font-size:16px;width:100%}
+.vupl :is(input,select,textarea):focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+.vupl .btn{border-color:#5a5a5e;color:#fff}
+.vupl .btn.pri{border-color:var(--red);color:#fff}
+.vupl .vterms{border-left:6px solid var(--red)}
+/* väljaren: stor som ett flödeskort när inget är valt, liten när filer finns */
+.vupl .vdropp{padding:10px}
+.vupl .vdrop{margin:0;border:2px dashed #3a3a3d;border-radius:14px;background:#0b0b0c;min-height:min(56vh,520px);justify-content:center;gap:8px}
+.vupl .vdrop.on,.vupl .vdrop:hover{border-color:var(--red);background:#120709}
+.vupl .vdrop span{font-size:19px;color:#fff}
+.vdpl{width:64px;height:64px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:400 40px/1 var(--fb);font-style:normal;margin-bottom:6px;box-shadow:0 8px 24px rgba(200,16,46,.35)}
+.vupl .vdropp.sm .vdrop{min-height:0;flex-direction:row;padding:14px;gap:10px}
+.vupl .vdropp.sm .vdpl{width:34px;height:34px;font-size:24px;margin:0;box-shadow:none}
+.vupl .vdropp.sm .vdrop small{display:none}
+.vupl .vdropp.sm .vdrop span{font-size:16px}
+/* vald bild: förhandsvisning som i flödet */
+.vupl .vitem.hasimg{padding:0;overflow:hidden}
+.vupl .vitem.hasimg>:not(.uqhero){margin-left:14px;margin-right:14px}
+.vupl .vitem.hasimg>:last-child{margin-bottom:14px}
+.uqhero{position:relative;background:#000;aspect-ratio:4/5;max-height:62vh;width:100%;margin:0 0 12px;display:grid;place-items:center;overflow:hidden}
+.uqhero img{width:100%;height:100%;object-fit:contain}
+.uqhero::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.uqcap{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.uqcap .vfby{margin:0 0 2px;font-size:14px;font-weight:700}
+.uqcap h2{margin:0 0 2px;font:600 15px/1.3 var(--fb);color:#fff;overflow-wrap:anywhere}
+.uqcap .vfdesc{margin:0;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.uqtag{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+.vupl .vitem.hasimg .vih{margin-top:0}
+/* knappen: stor och rund som i flödet */
+.vupl #vgo{width:100%;min-height:52px;border-radius:999px;font-size:17px}
+.vupl #vmeta .lrow{display:block}
+.vupl .vql li{border-color:#2a2a2d}
 </style>
